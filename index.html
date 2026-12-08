@@ -1375,7 +1375,7 @@
                 if (enemy.isBoss) {
                     this.bossActive = false;
                     this.onSectorCleared();
-                } else if (this.wave <= WAVES_PER_SECTOR && !this.bossActive && !this.sectorCleared) {
+                    } else if (!this.endlessMode && this.wave <= WAVES_PER_SECTOR && !this.bossActive && !this.sectorCleared) {
                     this.waveKills += 1;
                     if (this.waveKills >= this.waveTarget) {
                         if (this.wave < WAVES_PER_SECTOR) {
@@ -1445,38 +1445,42 @@
         replayCurrentSector() {
             document.getElementById('sectorVictoryOverlay').classList.add('hidden');
             this.sectorCleared = false;
+            this.endlessMode = true;
+            this.bossActive = false;
+            this.isRespawning = false;
             this.wave = 1;
             this.waveKills = 0;
-            this.waveTarget = 8;
-            this.bossActive = false;
+            this.spawnTimer = 0.4;
             this.enemies = [];
             this.projectiles = [];
             this.recalculateStats(true);
+            this.spawnEnemy(false);
+            this.spawnEnemy(false);
+            this.updateEndlessNextBtn();
             this.updateHeaderHUD();
-            this.showToast('🔄 重新开始巡逻清剿本星区！');
+            this.renderTabContent();
+            this.showToast('♾️ 已开启无尽巡逻模式，攒够军衔即可进军下一战区！');
         }
 
-        advanceToNextSector() {
-            const nextIdx = this.state.sectorIdx + 1;
-            if (nextIdx < SECTORS.length) this.selectSector(nextIdx);
-        }
-
-        checkAutoPromote() {
-            let promoted = false;
-            let isMajorPromotion = false;
-
-            while (this.state.rankIdx < RANKS.length - 1) {
-                const current = RANKS[this.state.rankIdx];
-                if (this.state.xp >= current.xpReq) {
-                    const next = RANKS[this.state.rankIdx + 1];
-                    this.state.xp -= current.xpReq;
-                    this.state.rankIdx += 1;
-                    promoted = true;
-                    if (next.majorIdx > current.majorIdx) isMajorPromotion = true;
-                } else {
-                    break;
-                }
+        updateEndlessNextBtn() {
+            const btn = document.getElementById('endlessNextSectorBtn');
+            const nextSector = SECTORS[this.state.sectorIdx + 1];
+            if (!btn || !this.endlessMode || !nextSector) {
+                if (btn) btn.classList.add('hidden');
+                return;
             }
+            btn.classList.remove('hidden');
+            const rank = RANKS[this.state.rankIdx];
+            if (rank.majorIdx >= nextSector.reqMajorIdx) {
+                btn.disabled = false;
+                btn.textContent = `🚀 进军第${nextSector.id + 1}战区 ➔`;
+                btn.className = 'absolute top-3 right-3 z-10 sci-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-lg border border-amber-300 cursor-pointer animate-pulse';
+            } else {
+                btn.disabled = true;
+                btn.textContent = `🔒 需晋升【${BASE_RANKS[nextSector.reqMajorIdx].title}】进军下关`;
+                btn.className = 'absolute top-3 right-3 z-10 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-700 cursor-not-allowed';
+            }
+        }
 
             if (promoted) {
                 const finalRank = RANKS[this.state.rankIdx];
@@ -1492,6 +1496,7 @@
                     this.showToast(`⭐ 自动晋升！当前军衔：【${finalRank.title}】(${finalRank.stageTag})，状态已回满！`);
                 }
                 this.renderAllUI();
+                this.updateEndlessNextBtn();
             }
         }
 
@@ -1546,6 +1551,7 @@
             document.getElementById('sectorVictoryOverlay').classList.add('hidden');
             this.state.sectorIdx = idx;
             this.sectorCleared = false;
+            this.endlessMode = false;
             this.wave = 1;
             this.waveKills = 0;
             this.waveTarget = 8;
@@ -1555,6 +1561,7 @@
             this.recalculateStats(true);
             this.saveState();
             this.showToast(`🌌 舰队已跃迁至【${sector.name}】！`);
+            this.updateEndlessNextBtn();
             this.updateHeaderHUD();
             this.renderTabContent();
         }
@@ -1661,7 +1668,7 @@
                 }
             });
 
-            if (this.wave <= WAVES_PER_SECTOR && !this.bossActive) {
+            if ((this.endlessMode || this.wave <= WAVES_PER_SECTOR) && !this.bossActive) {
                 this.spawnTimer -= dt;
                 if (this.spawnTimer <= 0 && this.enemies.length < 10) {
                     this.spawnEnemy(false);
@@ -1973,6 +1980,8 @@
 
             if (this.sectorCleared) {
                 document.getElementById('waveText').textContent = '战区已肃清 ✓';
+            } else if (this.endlessMode) {
+                document.getElementById('waveText').textContent = '♾️ 无尽巡逻中 · 刷经验攒军衔';
             } else if (this.wave > WAVES_PER_SECTOR || this.bossActive) {
                 document.getElementById('waveText').textContent = 'WAVE 6/6 · 首领决战';
             } else {
