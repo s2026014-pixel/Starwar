@@ -1461,7 +1461,24 @@
             this.renderTabContent();
             this.showToast('♾️ 已开启无尽巡逻模式，攒够军衔即可进军下一战区！');
         }
+            if (promoted) {
+                const finalRank = RANKS[this.state.rankIdx];
+                this.recalculateStats(true);
+                this.rebuildAllyFleet();
+                this.saveState();
+                this.sound.playPromote();
+                this.spawnExplosion(this.player.x, this.player.y, '#fbbf24', 36);
 
+                if (isMajorPromotion) {
+                    this.showToast(`🎖️ 自动授勋！跨阶晋升为【${finalRank.title}】，换装【${finalRank.shipName}】！`);
+                } else {
+                    this.showToast(`⭐ 自动晋升！当前军衔：【${finalRank.title}】(${finalRank.stageTag})，状态已回满！`);
+                }
+                this.renderAllUI();
+                this.updateEndlessNextBtn();
+            }
+        }
+        
         updateEndlessNextBtn() {
             const btn = document.getElementById('endlessNextSectorBtn');
             const nextSector = SECTORS[this.state.sectorIdx + 1];
@@ -1481,25 +1498,7 @@
                 btn.className = 'absolute top-3 right-3 z-10 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-700 cursor-not-allowed';
             }
         }
-
-            if (promoted) {
-                const finalRank = RANKS[this.state.rankIdx];
-                this.recalculateStats(true);
-                this.rebuildAllyFleet();
-                this.saveState();
-                this.sound.playPromote();
-                this.spawnExplosion(this.player.x, this.player.y, '#fbbf24', 36);
-
-                if (isMajorPromotion) {
-                    this.showToast(`🎖️ 自动授勋！跨阶晋升为【${finalRank.title}】，换装【${finalRank.shipName}】！`);
-                } else {
-                    this.showToast(`⭐ 自动晋升！当前军衔：【${finalRank.title}】(${finalRank.stageTag})，状态已回满！`);
-                }
-                this.renderAllUI();
-                this.updateEndlessNextBtn();
-            }
-        }
-
+        
         buyUpgrade(id) {
             this.sound.init();
             const def = UPGRADE_DEFS.find(u => u.id === id);
