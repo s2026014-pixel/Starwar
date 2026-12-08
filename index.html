@@ -1,1 +1,2146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>星际战争晋升模拟器：从列兵五到最高指挥官</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Orbitron:wght@600;800;900&display=swap');
 
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #030712;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .font-sci {
+            font-family: 'Orbitron', 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.7);
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+        }
+
+        .sci-btn {
+            transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sci-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        #battleCanvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+    <!-- ==================== 战前开始界面 (Start Screen Overlay) ==================== -->
+    <div id="startScreenOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/92 backdrop-blur-md">
+        <div class="max-w-lg w-full glass-panel rounded-3xl p-6 sm:p-8 border border-cyan-500/40 shadow-2xl shadow-cyan-950/50 text-center space-y-5 relative overflow-hidden">
+            <div class="absolute -top-24 -left-24 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- 联邦徽标 -->
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-700/30 border border-cyan-400/50 shadow-lg text-4xl mx-auto">
+                🚀
+            </div>
+
+            <!-- 主标题 -->
+            <div class="space-y-1.5">
+                <div class="text-[11px] font-sci tracking-[0.25em] text-cyan-400 uppercase">GALACTIC COMMAND SIMULATOR</div>
+                <h1 class="text-2xl sm:text-3xl font-black text-white tracking-wide">
+                    星际战争晋升模拟器
+                </h1>
+                <p class="text-xs sm:text-sm text-amber-300/90 font-semibold">
+                    列兵五 → 列兵一 → 士官五 ··· 46阶自动晋升最高指挥官
+                </p>
+            </div>
+
+            <!-- Supabase Google 账号登录状态卡片 -->
+            <div class="bg-slate-900/95 border border-cyan-500/30 rounded-2xl p-3 flex items-center justify-between gap-3">
+                <div id="startAuthGuestBox" class="flex items-center justify-between w-full gap-2">
+                    <div class="text-left">
+                        <div class="text-xs font-bold text-slate-200">Supabase 云端存档认证</div>
+                        <div class="text-[11px] text-slate-400">登录 Google 账号自动跨设备云端同步</div>
+                    </div>
+                    <button onclick="supaManager.signInWithGoogle()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-white text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 shadow cursor-pointer sci-btn shrink-0">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+                        <span>Google 登录</span>
+                    </button>
+                </div>
+
+                <div id="startAuthUserBox" class="hidden flex items-center justify-between w-full gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img id="startUserAvatar" src="" alt="Avatar" class="w-9 h-9 rounded-full border border-cyan-400 shrink-0 object-cover">
+                        <div class="text-left min-w-0">
+                            <div id="startUserName" class="text-xs font-bold text-white truncate">指挥官</div>
+                            <div id="startUserEmail" class="text-[10px] text-emerald-400 truncate">☁️ Supabase 云端已连接</div>
+                        </div>
+                    </div>
+                    <button onclick="supaManager.signOut()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 cursor-pointer shrink-0">
+                        退出账号
+                    </button>
+                </div>
+            </div>
+
+            <!-- 当前档案状态预览 -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 text-left flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="startPreviewIcon" class="w-11 h-11 rounded-xl bg-slate-800 border border-cyan-500/30 flex items-center justify-center text-2xl shrink-0">🪖</div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] text-slate-400" id="startArchiveStatus">新兵入伍档案 · 准备登舰</div>
+                        <div class="font-bold text-sm text-white truncate" id="startPreviewRank">当前军衔：列兵五 (1-1)</div>
+                        <div class="text-[11px] text-cyan-300 truncate" id="startPreviewSector">当前战区：第1战区 · 边境小行星带</div>
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <div class="text-[10px] text-slate-400">星际金币</div>
+                    <div class="font-sci font-bold text-amber-400 text-sm" id="startPreviewGold">50</div>
+                </div>
+            </div>
+
+            <!-- 操作指南简卡 -->
+            <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+                <div class="flex flex-col items-center gap-1">
+                    <span class="text-base">🖱️🕹️</span>
+                    <span class="font-bold text-white">鼠标 / 摇杆操控</span>
+                    <span class="text-[10px] text-slate-400">指针跟随或虚拟手柄</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 border-x border-slate-800 px-1">
+                    <span class="text-base">👾☠️</span>
+                    <span class="font-bold text-white">5波清剿+首领</span>
+                    <span class="text-[10px] text-slate-400">第6波自动降临BOSS</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                    <span class="text-base">🎖️⚡</span>
+                    <span class="font-bold text-white">自动授勋晋升</span>
+                    <span class="text-[10px] text-slate-400">满军功自动跨阶升级</span>
+                </div>
+            </div>
+
+            <!-- 出击按钮组 -->
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button id="startBattleBtn" onclick="startBattleNow()" class="flex-1 py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg shadow-cyan-950/60 cursor-pointer sci-btn">
+                    🚀 立即出击 · 进入战场
+                </button>
+                <button id="startResetBtn" onclick="game && game.confirmResetFromTitle()" class="py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 hover:border-rose-500/40 cursor-pointer sci-btn">
+                    ↺ 重新开始
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 顶部指挥官状态栏 ==================== -->
+    <header class="glass-panel sticky top-0 z-30 px-3 py-2.5 sm:px-6 border-b border-cyan-500/25 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <!-- 军衔与功勋进度 -->
+            <div class="flex items-center gap-3 flex-1 min-w-[240px]">
+                <div id="rankBadge" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/30 border border-cyan-400/50 flex flex-col items-center justify-center shrink-0 shadow-inner">
+                    <span id="rankIcon" class="text-xl sm:text-2xl leading-none">🪖</span>
+                    <span id="rankLevelTag" class="text-[10px] font-sci text-cyan-300 mt-0.5">1-1</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="rankTitle" class="font-bold text-sm sm:text-base text-white tracking-wide truncate">列兵五</span>
+                        <span id="rankEn" class="text-[10px] font-sci text-cyan-400/80 uppercase tracking-widest hidden sm:inline">PRIVATE V</span>
+                        <span id="cloudSyncBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">本地存档</span>
+                    </div>
+                    <div class="mt-1">
+                        <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                            <span>军功 XP: <strong id="xpText" class="text-cyan-300 font-sci">0 / 35</strong></span>
+                            <span id="nextRankHint" class="text-amber-300/90">下一级: 列兵四</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden border border-slate-700/70">
+                            <div id="xpBar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心资源与波次信息 -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <!-- 顶部栏 Supabase 账号徽章 -->
+                <div id="headerAuthBadge" class="bg-slate-900/90 border border-cyan-500/30 rounded-xl px-2.5 py-1.5 flex items-center gap-2">
+                    <img id="headerUserAvatar" src="" alt="" class="hidden w-6 h-6 rounded-full border border-cyan-400 object-cover">
+                    <span id="headerGuestIcon" class="text-sm">👤</span>
+                    <div class="max-w-[95px]">
+                        <div id="headerUserName" class="text-[11px] font-bold text-slate-200 truncate">访客指挥官</div>
+                        <button id="headerAuthBtn" onclick="supaManager.signInWithGoogle()" class="text-[10px] text-cyan-400 hover:text-cyan-300 underline cursor-pointer block leading-none">
+                            Google 登录
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/90 border border-amber-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
+                    <span class="text-base">🪙</span>
+                    <div>
+                        <div class="text-[10px] text-slate-400 leading-none">星际金币</div>
+                        <div id="goldText" class="font-sci font-bold text-sm sm:text-base text-amber-400 leading-tight">50</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/90 border border-cyan-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
+                    <span class="text-base">⚔️</span>
+                    <div>
+                        <div class="text-[10px] text-slate-400 leading-none">总战力</div>
+                        <div id="powerText" class="font-sci font-bold text-sm sm:text-base text-cyan-300 leading-tight">120</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/90 border border-purple-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
+                    <span class="text-base">🌌</span>
+                    <div>
+                        <div id="sectorNameText" class="text-[10px] text-purple-300 leading-none">第1战区 · 边境小行星带</div>
+                        <div id="waveText" class="font-sci font-bold text-xs sm:text-sm text-white leading-tight">WAVE 1/5 (0/8)</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button id="soundToggleBtn" onclick="game.toggleSound()" title="切换音效" class="sci-btn p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-xs cursor-pointer">
+                        🔊
+                    </button>
+                    <button onclick="game.saveGame(true)" title="立即同步保存进度" class="sci-btn px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-xs font-medium text-cyan-300 cursor-pointer">
+                        💾
+                    </button>
+                    <button onclick="game.confirmReset()" title="重置游戏" class="sci-btn px-2.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/40 text-xs font-medium text-rose-300 cursor-pointer">
+                        ↺
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 主体双栏布局 ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+
+        <!-- 左侧：实时星际战场画布 (占 7 列) -->
+        <section class="lg:col-span-7 flex flex-col gap-2.5">
+            <div id="canvasContainer" class="relative w-full h-[390px] sm:h-[470px] lg:h-[550px] rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950 shadow-2xl">
+                <canvas id="battleCanvas" class="w-full h-full block"></canvas>
+
+                <!-- 左上角：装甲与护盾 HUD -->
+                <div class="absolute top-3 left-3 pointer-events-none flex flex-col gap-1.5 max-w-[235px]">
+                    <div class="glass-panel rounded-xl px-3 py-2 border border-cyan-500/30">
+                        <div class="flex justify-between items-center text-[11px] mb-1">
+                            <span id="shipClassTag" class="font-bold text-cyan-300 truncate">单兵外骨骼装甲 MK-I</span>
+                            <span id="hpText" class="font-sci text-emerald-400 ml-2">100/100</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-1.5">
+                            <div id="hpBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-150" style="width: 100%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] text-slate-400">
+                            <span>护盾: <strong id="shieldText" class="text-sky-300 font-sci">50/50</strong></span>
+                            <span>僚机舰队: <strong id="fleetCountHud" class="text-amber-300 font-sci">0</strong> 艘</span>
+                        </div>
+                    </div>
+
+                    <div id="bossHud" class="hidden glass-panel rounded-xl px-3 py-2 border border-rose-500/50">
+                        <div class="flex justify-between items-center text-[11px] mb-1">
+                            <span id="bossNameHud" class="font-bold text-rose-400">⚠️ 第6波 · 战区首领</span>
+                            <span id="bossHpText" class="font-sci text-rose-300">100%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-600 to-amber-500 transition-all duration-150" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右上角：全局战况播报 -->
+                <div id="toastBanner" class="absolute top-3 right-3 max-w-[250px] pointer-events-none opacity-0 transition-opacity duration-300">
+                    <div class="glass-panel rounded-xl px-3 py-2 border border-amber-400/50 text-xs text-amber-200 shadow-lg" id="toastBannerText">
+                        晋升成功！
+                    </div>
+                </div>
+
+                <!-- 战区通关结算浮层 -->
+                <div id="sectorVictoryOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div class="glass-panel rounded-2xl p-5 sm:p-6 max-w-md w-full border border-amber-400/60 text-center space-y-4 shadow-2xl">
+                        <div class="text-4xl">🏆</div>
+                        <div>
+                            <div class="text-xs font-sci text-amber-400 tracking-widest uppercase">SECTOR CLEARED</div>
+                            <h3 id="victoryTitle" class="text-xl font-black text-white mt-0.5">战区肃清 · 战役胜利!</h3>
+                            <p id="victoryDesc" class="text-xs text-slate-300 mt-1">已成功歼灭第6波战区终极首领！</p>
+                        </div>
+                        <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex justify-around text-xs">
+                            <div>
+                                <div class="text-slate-400">通关赏金</div>
+                                <div id="victoryGoldReward" class="font-sci font-bold text-amber-400 text-sm mt-0.5">+220 🪙</div>
+                            </div>
+                            <div class="border-l border-slate-800"></div>
+                            <div>
+                                <div class="text-slate-400">额外军功</div>
+                                <div id="victoryXpReward" class="font-sci font-bold text-cyan-300 text-sm mt-0.5">+25 XP</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2.5 pt-1">
+                            <button onclick="game.replayCurrentSector()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 cursor-pointer sci-btn">
+                                ↺ 驻守本星区刷怪
+                            </button>
+                            <button id="nextSectorActionBtn" onclick="game.advanceToNextSector()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 cursor-pointer sci-btn">
+                                进军下一战区 ➔
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 左下角：360° 虚拟摇杆手柄 -->
+                <div id="virtualJoystickZone" class="absolute bottom-14 left-3 z-10 w-24 h-24 rounded-full bg-slate-900/65 border-2 border-cyan-400/35 backdrop-blur-sm flex items-center justify-center shadow-lg touch-none select-none cursor-grab" title="按住拖动控制飞行方向">
+                    <div class="w-12 h-12 rounded-full border border-cyan-400/20 pointer-events-none"></div>
+                    <div id="virtualJoystickKnob" class="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 border border-white/60 shadow-md shadow-cyan-500/40 pointer-events-none transition-transform duration-75"></div>
+                    <span class="absolute -bottom-4 text-[9px] font-sci text-cyan-300/80 pointer-events-none whitespace-nowrap">虚拟手柄</span>
+                </div>
+
+                <!-- 底部战术动作栏 -->
+                <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <button id="autoToggleBtn" onclick="game.toggleAutoMode()" class="sci-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 text-slate-300 border border-slate-600/60 flex items-center gap-1.5 cursor-pointer shadow">
+                            <span id="autoDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                            <span id="autoLabel">自动巡航: 关</span>
+                        </button>
+
+                        <button id="bossChallengeBtn" onclick="game.summonBoss()" class="sci-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/50 cursor-pointer shadow">
+                            ☠️ 提前挑战首领
+                        </button>
+                    </div>
+
+                    <button id="ultBtn" onclick="game.triggerUltimate()" class="sci-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg cursor-pointer">
+                        ⚡ 轨道轰炸 (<span id="ultStatusText">就绪</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 操作说明栏 -->
+            <div class="glass-panel rounded-xl px-3.5 py-2 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="text-cyan-300 font-semibold">操控：</span>鼠标指针跟随/拖拽 或 左下角 <span class="text-white font-semibold">虚拟手柄</span> / 实体游戏手柄；
+                    <span class="text-amber-300 font-semibold ml-1">规则：</span>前5波清剿后自动开启 <span class="text-rose-300 font-semibold">第6波首领决战</span>。
+                </div>
+                <div id="rankPerkBanner" class="text-amber-300/90 font-medium">
+                    当前特权: 基础单兵脉冲步枪作战
+                </div>
+            </div>
+        </section>
+
+        <!-- 右侧：指挥官升级、舰队编成与军衔晋升面板 (占 5 列) -->
+        <section class="lg:col-span-5 flex flex-col glass-panel rounded-2xl overflow-hidden border border-cyan-500/30 h-[530px] lg:h-[600px]">
+            <!-- 导航标签页 -->
+            <div class="grid grid-cols-4 bg-slate-900/95 border-b border-slate-800 p-1.5 gap-1 shrink-0">
+                <button onclick="game.switchTab('upgrades')" id="tab-upgrades" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold bg-cyan-600/30 text-cyan-200 border border-cyan-400/50 cursor-pointer transition">
+                    🔫 军械改装
+                </button>
+                <button onclick="game.switchTab('fleet')" id="tab-fleet" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition">
+                    🚀 舰队指挥
+                </button>
+                <button onclick="game.switchTab('sectors')" id="tab-sectors" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition">
+                    🪐 星系战区
+                </button>
+                <button onclick="game.switchTab('ranks')" id="tab-ranks" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition">
+                    🎖️ 晋升序列
+                </button>
+            </div>
+
+            <!-- 面板动态内容区 -->
+            <div id="tabContent" class="flex-1 overflow-y-auto p-3 space-y-2.5">
+                <!-- 由 JS 动态渲染 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 自定义确认模态框 -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl p-5 max-w-sm w-full border border-rose-500/40 shadow-2xl space-y-4">
+            <h3 class="text-base font-bold text-white" id="confirmModalTitle">确认操作</h3>
+            <p class="text-xs text-slate-300 leading-relaxed" id="confirmModalDesc">确定要清空所有军衔、装备与星际金币存档，重新从「列兵五」开始吗？</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="document.getElementById('confirmModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">取消</button>
+                <button id="confirmModalAction" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500 cursor-pointer">确认重置</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ==================== Supabase 配置与云端账号管理 ====================
+    const SUPABASE_URL = 'https://rbqkkejbgyfdwceahcim.supabase.co';
+    // ⚠️ 请把下面引号里的内容替换为你在 Project Settings -> API Keys 里复制的 anon public 密钥
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+    class SupabaseManager {
+        constructor() {
+            this.client = null;
+            this.user = null;
+            this.syncTimer = null;
+            this.isConfigured = !SUPABASE_ANON_KEY.startsWith('YOUR_SUPABASE');
+
+            if (this.isConfigured && window.supabase) {
+                this.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        }
+
+        async initAuth() {
+            if (!this.client) {
+                this.updateAuthUI();
+                return;
+            }
+
+            // 获取当前登录会话
+            const { data: { session } } = await this.client.auth.getSession();
+            this.user = session?.user || null;
+            this.updateAuthUI();
+
+            if (this.user && window.game) {
+                await this.pullCloudSaveToGame();
+            }
+
+            // 监听登录状态变化（Google OAuth 回调或退出）
+            this.client.auth.onAuthStateChange(async (event, session) => {
+                const prevId = this.user?.id;
+                this.user = session?.user || null;
+                this.updateAuthUI();
+
+                if (this.user && this.user.id !== prevId && window.game) {
+                    await this.pullCloudSaveToGame();
+                    window.game.showToast(`☁️ 欢迎回来，${this.getDisplayName()}！已同步云端档案`);
+                } else if (!this.user && prevId && window.game) {
+                    window.game.reloadLocalGuestSave();
+                    window.game.showToast('👋 已退出账号，切换回本地访客存档');
+                }
+            });
+        }
+
+        getDisplayName() {
+            if (!this.user) return '访客指挥官';
+            return this.user.user_metadata?.full_name
+                || this.user.user_metadata?.name
+                || this.user.email?.split('@')[0]
+                || '联邦指挥官';
+        }
+
+        getAvatarUrl() {
+            return this.user?.user_metadata?.avatar_url
+                || this.user?.user_metadata?.picture
+                || '';
+        }
+
+        async signInWithGoogle() {
+            if (!this.client) {
+                alert('请先在代码中第 303 行填入你的 SUPABASE_ANON_KEY (anon public 密钥)！');
+                return;
+            }
+            const redirectUrl = window.location.origin + window.location.pathname;
+            const { error } = await this.client.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: redirectUrl
+                }
+            });
+            if (error) {
+                alert('Google 登录拉起失败：' + error.message);
+            }
+        }
+
+        async signOut() {
+            if (!this.client) return;
+            await this.client.auth.signOut();
+            this.user = null;
+            this.updateAuthUI();
+        }
+
+        // 从 Supabase 拉取云端存档
+        async pullCloudSaveToGame() {
+            if (!this.client || !this.user || !window.game) return;
+            this.setSyncBadge('同步中...', 'amber');
+
+            const { data, error } = await this.client
+                .from('player_saves')
+                .select('game_state')
+                .eq('user_id', this.user.id)
+                .maybeSingle();
+
+            if (error) {
+                console.error('读取云端存档失败:', error);
+                this.setSyncBadge('云端读取异常', 'rose');
+                return;
+            }
+
+            if (data && data.game_state) {
+                // 云端已有存档，应用到游戏
+                window.game.applyLoadedState(data.game_state);
+            } else {
+                // 首次登录云端无存档，把当前本地进度上传初始化
+                await this.pushSaveToCloud(window.game.state, true);
+            }
+            this.setSyncBadge('☁️ 云端已同步', 'emerald');
+        }
+
+        // 节流上传存档到 Supabase（避免每次击杀敌机都发请求）
+        scheduleCloudSave(gameState) {
+            if (!this.client || !this.user) return;
+            this.setSyncBadge('云端同步中...', 'amber');
+            clearTimeout(this.syncTimer);
+            this.syncTimer = setTimeout(() => {
+                this.pushSaveToCloud(gameState, false);
+            }, 2500);
+        }
+
+        async pushSaveToCloud(gameState, showToast = false) {
+            if (!this.client || !this.user) return;
+            clearTimeout(this.syncTimer);
+            this.setSyncBadge('云端同步中...', 'amber');
+
+            const { error } = await this.client
+                .from('player_saves')
+                .upsert({
+                    user_id: this.user.id,
+                    email: this.user.email || '',
+                    display_name: this.getDisplayName(),
+                    game_state: gameState,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'user_id' });
+
+            if (error) {
+                console.error('上传云端存档失败:', error);
+                this.setSyncBadge('同步失败', 'rose');
+                if (showToast && window.game) {
+                    window.game.showToast('❌ 云端保存失败，请检查 RLS 策略');
+                }
+            } else {
+                this.setSyncBadge('☁️ 云端已同步', 'emerald');
+                if (showToast && window.game) {
+                    window.game.showToast('☁️ 进度已安全同步至 Supabase 云端！');
+                }
+            }
+        }
+
+        setSyncBadge(text, color) {
+            const badge = document.getElementById('cloudSyncBadge');
+            if (!badge) return;
+            const styles = {
+                emerald: 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
+                amber: 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40',
+                rose: 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40',
+                slate: 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700'
+            };
+            badge.className = styles[color] || styles.slate;
+            badge.textContent = text;
+        }
+
+        updateAuthUI() {
+            const guestBox = document.getElementById('startAuthGuestBox');
+            const userBox = document.getElementById('startAuthUserBox');
+            const headerAvatar = document.getElementById('headerUserAvatar');
+            const headerGuestIcon = document.getElementById('headerGuestIcon');
+            const headerName = document.getElementById('headerUserName');
+            const headerBtn = document.getElementById('headerAuthBtn');
+
+            if (this.user) {
+                const name = this.getDisplayName();
+                const avatar = this.getAvatarUrl();
+
+                guestBox?.classList.add('hidden');
+                userBox?.classList.remove('hidden');
+                document.getElementById('startUserName').textContent = name;
+                document.getElementById('startUserEmail').textContent = this.user.email || '☁️ Supabase 云端已连接';
+                if (avatar) {
+                    document.getElementById('startUserAvatar').src = avatar;
+                    headerAvatar.src = avatar;
+                    headerAvatar.classList.remove('hidden');
+                    headerGuestIcon.classList.add('hidden');
+                }
+
+                headerName.textContent = name;
+                headerBtn.textContent = '退出账号';
+                headerBtn.onclick = () => this.signOut();
+                this.setSyncBadge('☁️ 云端已同步', 'emerald');
+            } else {
+                guestBox?.classList.remove('hidden');
+                userBox?.classList.add('hidden');
+                headerAvatar.classList.add('hidden');
+                headerGuestIcon.classList.remove('hidden');
+                headerName.textContent = '访客指挥官';
+                headerBtn.textContent = 'Google 登录';
+                headerBtn.onclick = () => this.signInWithGoogle();
+                this.setSyncBadge('本地存档', 'slate');
+            }
+        }
+    }
+
+    const supaManager = new SupabaseManager();
+    window.supaManager = supaManager;
+
+    // ==================== Web Audio API 科幻合成音效 ====================
+    class SciFiAudio {
+        constructor() {
+            this.enabled = true;
+            this.ctx = null;
+        }
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+        }
+        playLaser(freq = 560) {
+            if (!this.enabled || !this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.085);
+            } catch (e) {}
+        }
+        playExplosion(big = false) {
+            if (!this.enabled || !this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const duration = big ? 0.42 : 0.16;
+                const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(big ? 380 : 650, now);
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(big ? 0.16 : 0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            } catch (e) {}
+        }
+        playPromote() {
+            if (!this.enabled || !this.ctx) return;
+            try {
+                const notes = [440, 554.37, 659.25, 880];
+                notes.forEach((n, idx) => {
+                    const now = this.ctx.currentTime + idx * 0.08;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(n, now);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                });
+            } catch (e) {}
+        }
+        playCoin() {
+            if (!this.enabled || !this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(980, now);
+                osc.frequency.setValueAtTime(1320, now + 0.04);
+                gain.gain.setValueAtTime(0.035, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } catch (e) {}
+        }
+    }
+
+    // ==================== 游戏核心配置数据 ====================
+    const SUB_RANKS_CN = ['五', '四', '三', '二', '一'];
+    const SUB_RANKS_ROMAN = ['V', 'IV', 'III', 'II', 'I'];
+
+    const BASE_RANKS = [
+        { level: 1, title: '列兵', en: 'PRIVATE', icon: '🪖', baseXp: 35, shipName: '单兵外骨骼装甲 MK-I', shipType: 'mech', maxFleet: 0, goldBonus: 1.0, perk: '基础单兵脉冲步枪作战' },
+        { level: 2, title: '士官', en: 'SERGEANT', icon: '🎖️', baseXp: 95, shipName: '重装突击外骨骼 MK-II', shipType: 'mech', maxFleet: 2, goldBonus: 1.2, perk: '解锁 2 艘无人僚机指挥权 · 金币 +20%' },
+        { level: 3, title: '少尉', en: 'ENSIGN', icon: '✈️', baseXp: 230, shipName: '“游隼”星际截击机', shipType: 'fighter', maxFleet: 4, goldBonus: 1.45, perk: '配发单人星际战机 · 舰队上限 4 · 金币 +45%' },
+        { level: 4, title: '中尉', en: 'LIEUTENANT', icon: '🚀', baseXp: 540, shipName: '“雷霆”重型突击艇', shipType: 'fighter', maxFleet: 6, goldBonus: 1.75, perk: '解锁武装护卫舰编制 · 舰队上限 6 · 金币 +75%' },
+        { level: 5, title: '上尉', en: 'CAPTAIN', icon: '🛸', baseXp: 1250, shipName: '“无畏”快速护卫舰', shipType: 'corvette', maxFleet: 9, goldBonus: 2.2, perk: '正式晋升舰长 · 舰队上限 9 · 金币 2.2x' },
+        { level: 6, title: '少校', en: 'MAJOR', icon: '🛰️', baseXp: 2800, shipName: '“神盾”战术驱逐舰', shipType: 'corvette', maxFleet: 12, goldBonus: 2.8, perk: '解锁重型巡洋舰编制 · 舰队上限 12 · 金币 2.8x' },
+        { level: 7, title: '上校', en: 'COLONEL', icon: '⚔️', baseXp: 6200, shipName: '“征服者”重型巡洋舰', shipType: 'cruiser', maxFleet: 16, goldBonus: 3.6, perk: '分舰队指挥官 · 舰队上限 16 · 金币 3.6x' },
+        { level: 8, title: '准将', en: 'COMMODORE', icon: '🛡️', baseXp: 13500, shipName: '“泰坦尼克”战列巡洋舰', shipType: 'cruiser', maxFleet: 20, goldBonus: 4.8, perk: '解锁无畏战列舰编制 · 舰队上限 20 · 金币 4.8x' },
+        { level: 9, title: '元帅', en: 'FLEET ADMIRAL', icon: '🌟', baseXp: 29000, shipName: '“帝皇之怒”无畏战列舰', shipType: 'titan', maxFleet: 25, goldBonus: 6.5, perk: '解锁泰坦母舰编制 · 舰队上限 25 · 金币 6.5x' },
+        { level: 10, title: '最高指挥官', en: 'SUPREME COMMANDER', icon: '👑', baseXp: Infinity, shipName: '“银河主宰”终极泰坦旗舰', shipType: 'titan', maxFleet: 32, goldBonus: 9.5, perk: '联邦最高统帅 · 全舰队 32 艘满编 · 金币 9.5x' }
+    ];
+
+    const RANKS = [];
+    BASE_RANKS.forEach((base, bIdx) => {
+        if (base.level === 10) {
+            RANKS.push({
+                ...base,
+                majorIdx: bIdx,
+                subIdx: 0,
+                xpReq: Infinity,
+                stageTag: 'MAX'
+            });
+        } else {
+            for (let s = 0; s < 5; s++) {
+                const subGoldMult = Number((base.goldBonus * (1 + s * 0.04)).toFixed(2));
+                RANKS.push({
+                    ...base,
+                    majorIdx: bIdx,
+                    subIdx: s,
+                    title: `${base.title}${SUB_RANKS_CN[s]}`,
+                    majorTitle: base.title,
+                    en: `${base.en} ${SUB_RANKS_ROMAN[s]}`,
+                    xpReq: Math.round(base.baseXp * Math.pow(1.18, s)),
+                    goldBonus: subGoldMult,
+                    stageTag: `${base.level}-${5 - s}`,
+                    perk: s === 4
+                        ? `${base.perk} · 晋升下一大军衔前最后考核`
+                        : `${base.perk} · 本阶全属性加成 +${s * 8}%`
+                });
+            }
+        }
+    });
+
+    const UPGRADE_DEFS = [
+        { id: 'weaponDmg', name: '高能粒子主炮', icon: '🔫', desc: '提升单发激光/等离子主炮基础伤害', baseCost: 25, costMult: 1.38, maxLv: 99 },
+        { id: 'fireRate', name: '超频冷却装填器', icon: '⚡', desc: '大幅缩短主武器射击间隔，倾泻弹幕', baseCost: 40, costMult: 1.48, maxLv: 30 },
+        { id: 'multiShot', name: '多联装平行炮管', icon: '🔱', desc: '增加正前方同时发射的弹道数量 (最高7连发)', baseCost: 180, costMult: 2.6, maxLv: 7 },
+        { id: 'maxHp', name: '纳米泰坦合金装甲', icon: '🛡️', desc: '大幅提高座驾最大装甲耐久度', baseCost: 30, costMult: 1.36, maxLv: 99 },
+        { id: 'shield', name: '偏导能量护盾发生器', icon: '💠', desc: '增加能量护盾上限并加快每秒充能速度', baseCost: 35, costMult: 1.4, maxLv: 99 },
+        { id: 'goldTech', name: '战利品纳米回收仪', icon: '🪙', desc: '摧毁敌舰时额外解析并掠夺更多星际金币', baseCost: 60, costMult: 1.55, maxLv: 50 }
+    ];
+
+    const FLEET_DEFS = [
+        { id: 'drone', name: '“黄蜂”无人战术僚机', icon: '🛸', unlockMajorIdx: 1, baseCost: 80, costMult: 1.25, dps: 16, color: '#38bdf8', size: 7, desc: '自动环绕旗舰索敌，提供高频点射掩护' },
+        { id: 'frigate', name: '“长矛”武装护卫舰', icon: '🚀', unlockMajorIdx: 3, baseCost: 360, costMult: 1.3, dps: 55, color: '#34d399', size: 11, desc: '配备双联装脉冲炮，负责拦截中小型敌机' },
+        { id: 'cruiser', name: '“堡垒”重型巡洋舰', icon: '🛰️', unlockMajorIdx: 5, baseCost: 1650, costMult: 1.35, dps: 210, color: '#a78bfa', size: 15, desc: '重装甲火力平台，发射高穿透重型光束' },
+        { id: 'battleship', name: '“天启”无畏战列舰', icon: '⚔️', unlockMajorIdx: 7, baseCost: 7500, costMult: 1.4, dps: 820, color: '#f472b6', size: 19, desc: '主力决战巨舰，齐射高爆等离子鱼雷' },
+        { id: 'titanShip', name: '“星河方舟”泰坦母舰', icon: '👑', unlockMajorIdx: 8, baseCost: 32000, costMult: 1.48, dps: 3200, color: '#fbbf24', size: 24, desc: '遮天蔽日的终极战争机器，毁灭一切抵抗' }
+    ];
+
+    const SECTORS = [
+        { id: 0, name: '第1战区 · 边境小行星带', reqMajorIdx: 0, hpMult: 1.0, rewardMult: 1.0, clearGold: 220, clearXp: 25, bgAccent: '#0f172a', bossName: '海盗改装采矿母舰' },
+        { id: 1, name: '第2战区 · 猎户座前哨站', reqMajorIdx: 1, hpMult: 2.6, rewardMult: 2.2, clearGold: 650, clearXp: 65, bgAccent: '#0c192c', bossName: '叛军“铁幕”巡洋舰' },
+        { id: 2, name: '第3战区 · 绯红星云要塞', reqMajorIdx: 3, hpMult: 7.0, rewardMult: 5.0, clearGold: 1800, clearXp: 160, bgAccent: '#1f1024', bossName: '异星虫巢利维坦' },
+        { id: 3, name: '第4战区 · 泰坦重工船坞', reqMajorIdx: 5, hpMult: 20.0, rewardMult: 12.0, clearGold: 5200, clearXp: 420, bgAccent: '#111c26', bossName: '失控实验型歼星舰' },
+        { id: 4, name: '第5战区 · 暗物质裂隙', reqMajorIdx: 7, hpMult: 58.0, rewardMult: 30.0, clearGold: 15000, clearXp: 1150, bgAccent: '#18102b', bossName: '虚空收割者旗舰' },
+        { id: 5, name: '第6战区 · 帝国王座星域', reqMajorIdx: 8, hpMult: 170.0, rewardMult: 75.0, clearGold: 45000, clearXp: 3000, bgAccent: '#24150e', bossName: '银河霸主·终极主宰' }
+    ];
+
+    const WAVES_PER_SECTOR = 5;
+
+    // ==================== 核心游戏模拟器引擎 ====================
+    class StarshipCommanderGame {
+        constructor() {
+            this.canvas = document.getElementById('battleCanvas');
+            this.ctx = this.canvas.getContext('2d');
+            this.sound = new SciFiAudio();
+
+            this.state = this.loadLocalState();
+            this.activeTab = 'upgrades';
+            this.autoMode = false;
+            this.gameStarted = false;
+            this.sectorCleared = false;
+            this.lastTime = performance.now();
+
+            this.width = 800;
+            this.height = 500;
+
+            this.player = {
+                x: 130,
+                y: 250,
+                radius: 18,
+                hp: 100,
+                maxHp: 100,
+                shield: 50,
+                maxShield: 50,
+                fireTimer: 0,
+                ultCooldown: 0,
+                ultMaxCooldown: 14,
+                invulnTimer: 0
+            };
+
+            this.pointerTarget = null;
+            this.joystickVec = { x: 0, y: 0, active: false };
+            this.enemies = [];
+            this.projectiles = [];
+            this.particles = [];
+            this.floatingTexts = [];
+            this.stars = [];
+            this.allies = [];
+
+            this.wave = 1;
+            this.waveKills = 0;
+            this.waveTarget = 8;
+            this.spawnTimer = 0.8;
+            this.bossActive = false;
+            this.respawnTimer = 0;
+            this.isRespawning = false;
+
+            this.initStars();
+            this.bindEvents();
+            this.handleResize();
+            this.recalculateStats(true);
+            this.rebuildAllyFleet();
+            this.syncAutoModeUI();
+            this.updateStartScreenPreview();
+            this.updateHeaderHUD();
+            this.renderAllUI();
+        }
+
+        getDefaultState() {
+            return {
+                rankIdx: 0,
+                xp: 0,
+                gold: 50,
+                sectorIdx: 0,
+                clearedSectors: [],
+                totalKills: 0,
+                upgrades: {
+                    weaponDmg: 1,
+                    fireRate: 1,
+                    multiShot: 1,
+                    maxHp: 1,
+                    shield: 1,
+                    goldTech: 1
+                },
+                fleet: {
+                    drone: 0,
+                    frigate: 0,
+                    cruiser: 0,
+                    battleship: 0,
+                    titanShip: 0
+                }
+            };
+        }
+
+        normalizeState(parsed) {
+            const def = this.getDefaultState();
+            if (!parsed || typeof parsed !== 'object') return def;
+            const safeRankIdx = Math.min(RANKS.length - 1, Math.max(0, parsed.rankIdx || 0));
+            return {
+                ...def,
+                ...parsed,
+                rankIdx: safeRankIdx,
+                clearedSectors: Array.isArray(parsed.clearedSectors) ? parsed.clearedSectors : [],
+                upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
+                fleet: { ...def.fleet, ...(parsed.fleet || {}) }
+            };
+        }
+
+        loadLocalState() {
+            try {
+                const raw = localStorage.getItem('starship_commander_save_v3');
+                if (raw) return this.normalizeState(JSON.parse(raw));
+            } catch (e) {}
+            return this.getDefaultState();
+        }
+
+        applyLoadedState(rawState) {
+            this.state = this.normalizeState(rawState);
+            this.wave = 1;
+            this.waveKills = 0;
+            this.waveTarget = 8;
+            this.enemies = [];
+            this.projectiles = [];
+            this.bossActive = false;
+            this.sectorCleared = false;
+            this.isRespawning = false;
+            document.getElementById('sectorVictoryOverlay').classList.add('hidden');
+            this.recalculateStats(true);
+            this.rebuildAllyFleet();
+            this.updateStartScreenPreview();
+            this.updateHeaderHUD();
+            this.renderAllUI();
+        }
+
+        reloadLocalGuestSave() {
+            this.applyLoadedState(this.loadLocalState());
+        }
+
+        saveState() {
+            try {
+                localStorage.setItem('starship_commander_save_v3', JSON.stringify(this.state));
+            } catch (e) {}
+            // 若已登录 Supabase，自动触发节流云端同步
+            if (supaManager.user) {
+                supaManager.scheduleCloudSave(this.state);
+            }
+        }
+
+        saveGame(showMsg = false) {
+            try {
+                localStorage.setItem('starship_commander_save_v3', JSON.stringify(this.state));
+            } catch (e) {}
+
+            if (supaManager.user) {
+                supaManager.pushSaveToCloud(this.state, showMsg);
+            } else if (showMsg) {
+                this.showToast('💾 本地存档已保存（登录 Google 可开启云端同步）');
+            }
+        }
+
+        confirmReset() {
+            document.getElementById('confirmModalTitle').textContent = '重置指挥官档案';
+            document.getElementById('confirmModalDesc').textContent = '确定要清空所有军衔、装备与星际金币存档，重新从「列兵五」开始吗？';
+            document.getElementById('confirmModalAction').onclick = () => {
+                document.getElementById('confirmModal').classList.add('hidden');
+                this.hardReset();
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        confirmResetFromTitle() {
+            document.getElementById('confirmModalTitle').textContent = '开启全新征程';
+            document.getElementById('confirmModalDesc').textContent = '将清空当前进度并从「列兵五」重新开始，确定继续吗？';
+            document.getElementById('confirmModalAction').onclick = () => {
+                document.getElementById('confirmModal').classList.add('hidden');
+                this.hardReset();
+                this.startGameFromTitle();
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        hardReset() {
+            localStorage.removeItem('starship_commander_save_v3');
+            this.state = this.getDefaultState();
+            this.wave = 1;
+            this.waveKills = 0;
+            this.waveTarget = 8;
+            this.enemies = [];
+            this.projectiles = [];
+            this.bossActive = false;
+            this.sectorCleared = false;
+            this.isRespawning = false;
+            this.pointerTarget = null;
+            this.joystickVec = { x: 0, y: 0, active: false };
+            document.getElementById('sectorVictoryOverlay').classList.add('hidden');
+            this.recalculateStats(true);
+            this.rebuildAllyFleet();
+            if (supaManager.user) {
+                supaManager.pushSaveToCloud(this.state, false);
+            }
+            this.updateStartScreenPreview();
+            this.updateHeaderHUD();
+            this.renderAllUI();
+            this.showToast('🔄 档案已重置，欢迎入伍，列兵五！');
+        }
+
+        updateStartScreenPreview() {
+            const rank = RANKS[this.state.rankIdx];
+            const sector = SECTORS[this.state.sectorIdx] || SECTORS[0];
+            const isReturning = this.state.rankIdx > 0 || this.state.xp > 0 || this.state.gold > 50 || this.state.totalKills > 0;
+
+            document.getElementById('startPreviewIcon').textContent = rank.icon;
+            document.getElementById('startArchiveStatus').textContent = isReturning ? '检测到指挥官档案 · 可继续征战' : '新兵入伍档案 · 准备登舰';
+            document.getElementById('startPreviewRank').textContent = `当前军衔：${rank.title} (${rank.stageTag})`;
+            document.getElementById('startPreviewSector').textContent = `当前战区：${sector.name}`;
+            document.getElementById('startPreviewGold').textContent = this.formatNumber(this.state.gold);
+            document.getElementById('startBattleBtn').textContent = isReturning ? '🚀 继续征战 · 立即出击' : '🚀 立即出击 · 进入战场';
+        }
+
+        startGameFromTitle() {
+            this.sound.init();
+            this.gameStarted = true;
+            const overlay = document.getElementById('startScreenOverlay');
+            if (overlay) overlay.classList.add('hidden');
+            this.handleResize();
+            this.player.x = 120;
+            this.player.y = this.height * 0.5;
+            this.spawnTimer = 0.4;
+            this.showToast(`🚀 战舰已升空！当前军衔：${RANKS[this.state.rankIdx].title}，请用鼠标或摇杆操纵！`);
+        }
+
+        initStars() {
+            this.stars = [];
+            for (let i = 0; i < 85; i++) {
+                this.stars.push({
+                    x: Math.random() * 1200,
+                    y: Math.random() * 700,
+                    size: Math.random() * 2 + 0.5,
+                    speed: Math.random() * 75 + 20,
+                    alpha: Math.random() * 0.7 + 0.2
+                });
+            }
+        }
+
+        bindEvents() {
+            window.addEventListener('resize', () => this.handleResize());
+
+            const updatePointer = (clientX, clientY) => {
+                if (!this.gameStarted) return;
+                this.sound.init();
+                const rect = this.canvas.getBoundingClientRect();
+                this.pointerTarget = {
+                    x: Math.max(30, Math.min(this.width * 0.62, clientX - rect.left)),
+                    y: Math.max(30, Math.min(this.height - 30, clientY - rect.top))
+                };
+            };
+
+            this.canvas.addEventListener('mousemove', e => updatePointer(e.clientX, e.clientY));
+            this.canvas.addEventListener('mousedown', e => updatePointer(e.clientX, e.clientY));
+            this.canvas.addEventListener('touchstart', e => {
+                if (e.touches.length > 0) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            this.canvas.addEventListener('touchmove', e => {
+                if (e.touches.length > 0) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+
+            const joyZone = document.getElementById('virtualJoystickZone');
+            const joyKnob = document.getElementById('virtualJoystickKnob');
+            const maxRadius = 32;
+
+            const handleJoyMove = (clientX, clientY) => {
+                const rect = joyZone.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                let dx = clientX - cx;
+                let dy = clientY - cy;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxRadius) {
+                    dx = (dx / dist) * maxRadius;
+                    dy = (dy / dist) * maxRadius;
+                }
+                joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+                this.joystickVec = { x: dx / maxRadius, y: dy / maxRadius, active: true };
+                this.pointerTarget = null;
+            };
+
+            const resetJoy = () => {
+                joyKnob.style.transform = 'translate(0px, 0px)';
+                this.joystickVec = { x: 0, y: 0, active: false };
+            };
+
+            joyZone.addEventListener('mousedown', e => {
+                e.stopPropagation();
+                this.sound.init();
+                this.joystickVec.active = true;
+                handleJoyMove(e.clientX, e.clientY);
+            });
+            window.addEventListener('mousemove', e => {
+                if (this.joystickVec.active) handleJoyMove(e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseup', () => {
+                if (this.joystickVec.active) resetJoy();
+            });
+
+            joyZone.addEventListener('touchstart', e => {
+                e.stopPropagation();
+                this.sound.init();
+                if (e.touches.length > 0) {
+                    this.joystickVec.active = true;
+                    handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            joyZone.addEventListener('touchmove', e => {
+                e.stopPropagation();
+                if (this.joystickVec.active && e.touches.length > 0) {
+                    handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            joyZone.addEventListener('touchend', e => {
+                e.stopPropagation();
+                resetJoy();
+            });
+        }
+
+        pollGamepadInput() {
+            if (!navigator.getGamepads) return null;
+            const pads = navigator.getGamepads();
+            for (let i = 0; i < pads.length; i++) {
+                const pad = pads[i];
+                if (!pad) continue;
+                const ax = Math.abs(pad.axes[0]) > 0.15 ? pad.axes[0] : 0;
+                const ay = Math.abs(pad.axes[1]) > 0.15 ? pad.axes[1] : 0;
+                if ((pad.buttons[0] && pad.buttons[0].pressed) || (pad.buttons[7] && pad.buttons[7].pressed)) {
+                    if (this.player.ultCooldown <= 0) this.triggerUltimate();
+                }
+                if (ax !== 0 || ay !== 0) return { x: ax, y: ay };
+            }
+            return null;
+        }
+
+        handleResize() {
+            const container = document.getElementById('canvasContainer');
+            if (!container) return;
+            const rect = container.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            this.width = Math.max(300, rect.width);
+            this.height = Math.max(300, rect.height);
+            this.canvas.width = Math.floor(this.width * dpr);
+            this.canvas.height = Math.floor(this.height * dpr);
+            this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            this.player.y = Math.min(this.height - 40, Math.max(40, this.player.y));
+        }
+
+        recalculateStats(fullHeal = false) {
+            const rank = RANKS[this.state.rankIdx];
+            const u = this.state.upgrades;
+            const rankScale = 1 + rank.majorIdx * 0.45 + rank.subIdx * 0.08;
+
+            this.stats = {
+                damage: Math.round((14 + (u.weaponDmg - 1) * 9) * Math.pow(1.08, u.weaponDmg - 1) * rankScale),
+                fireInterval: Math.max(0.08, 0.36 * Math.pow(0.935, u.fireRate - 1)),
+                multiShot: u.multiShot,
+                maxHp: Math.round((100 + (u.maxHp - 1) * 45) * rankScale),
+                maxShield: Math.round((50 + (u.shield - 1) * 30) * rankScale),
+                shieldRegen: 8 + (u.shield - 1) * 4.5,
+                goldMult: rank.goldBonus * (1 + (u.goldTech - 1) * 0.14)
+            };
+
+            this.player.maxHp = this.stats.maxHp;
+            this.player.maxShield = this.stats.maxShield;
+            if (fullHeal) {
+                this.player.hp = this.player.maxHp;
+                this.player.shield = this.player.maxShield;
+            } else {
+                this.player.hp = Math.min(this.player.hp, this.player.maxHp);
+                this.player.shield = Math.min(this.player.shield, this.player.maxShield);
+            }
+            this.player.radius = 16 + rank.majorIdx * 1.6;
+        }
+
+        rebuildAllyFleet() {
+            this.allies = [];
+            let idx = 0;
+            FLEET_DEFS.forEach(def => {
+                const count = this.state.fleet[def.id] || 0;
+                for (let i = 0; i < count; i++) {
+                    this.allies.push({
+                        def,
+                        angleOffset: (idx * 2.39996),
+                        orbitDist: 44 + (idx % 4) * 20 + def.size * 0.6,
+                        x: this.player.x,
+                        y: this.player.y,
+                        fireTimer: Math.random() * 0.8
+                    });
+                    idx++;
+                }
+            });
+        }
+
+        getTotalFleetCount() {
+            return Object.values(this.state.fleet).reduce((a, b) => a + b, 0);
+        }
+
+        getCombatPower() {
+            const dps = (this.stats.damage * this.stats.multiShot) / this.stats.fireInterval;
+            let fleetDps = 0;
+            FLEET_DEFS.forEach(def => {
+                fleetDps += (this.state.fleet[def.id] || 0) * def.dps;
+            });
+            return Math.round(dps * 4 + fleetDps * 4 + this.stats.maxHp * 0.4 + this.stats.maxShield * 0.5);
+        }
+
+        toggleSound() {
+            this.sound.enabled = !this.sound.enabled;
+            if (this.sound.enabled) this.sound.init();
+            document.getElementById('soundToggleBtn').textContent = this.sound.enabled ? '🔊' : '🔇';
+        }
+
+        syncAutoModeUI() {
+            const btn = document.getElementById('autoToggleBtn');
+            const dot = document.getElementById('autoDot');
+            const label = document.getElementById('autoLabel');
+            if (this.autoMode) {
+                btn.className = 'sci-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 flex items-center gap-1.5 cursor-pointer shadow';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+                label.textContent = '自动巡航: 开';
+            } else {
+                btn.className = 'sci-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/90 text-slate-300 border border-slate-600/60 flex items-center gap-1.5 cursor-pointer shadow';
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                label.textContent = '自动巡航: 关';
+            }
+        }
+
+        toggleAutoMode() {
+            this.sound.init();
+            this.autoMode = !this.autoMode;
+            this.syncAutoModeUI();
+        }
+
+        summonBoss() {
+            if (!this.gameStarted) return;
+            this.sound.init();
+            if (this.sectorCleared) {
+                this.showToast('当前战区已肃清，请点击进军下一战区或驻守刷怪！');
+                return;
+            }
+            if (this.bossActive) {
+                this.showToast('⚠️ 战区首领已在战场上，请全力集火！');
+                return;
+            }
+            this.wave = WAVES_PER_SECTOR + 1;
+            this.enemies = this.enemies.filter(e => e.isBoss);
+            this.spawnEnemy(true);
+            this.showToast('🚨 警告！第6波战区首领已降临！');
+            this.updateHeaderHUD();
+        }
+
+        triggerUltimate() {
+            if (!this.gameStarted) return;
+            this.sound.init();
+            if (this.player.ultCooldown > 0) {
+                this.showToast(`⏳ 轨道轰炸充能中 (${this.player.ultCooldown.toFixed(1)}s)`);
+                return;
+            }
+            this.player.ultCooldown = this.player.ultMaxCooldown;
+            this.sound.playExplosion(true);
+            const rankMult = 1 + RANKS[this.state.rankIdx].majorIdx * 0.6 + RANKS[this.state.rankIdx].subIdx * 0.1;
+            const totalBurst = Math.round((this.stats.damage * this.stats.multiShot * 9 + this.getCombatPower() * 0.65) * rankMult);
+
+            for (let i = 0; i < 6; i++) {
+                this.spawnExplosion(
+                    this.width * (0.45 + Math.random() * 0.45),
+                    this.height * (0.15 + Math.random() * 0.7),
+                    '#fbbf24',
+                    28
+                );
+            }
+
+            [...this.enemies].forEach(enemy => {
+                this.damageEnemy(enemy, totalBurst, true);
+            });
+            this.showToast('⚡ 轨道歼灭光束齐射！对全屏敌军造成毁灭打击！');
+        }
+
+        spawnEnemy(isBoss = false) {
+            const sector = SECTORS[this.state.sectorIdx] || SECTORS[0];
+            const waveScale = 1 + (this.wave - 1) * 0.16;
+            const y = 55 + Math.random() * (this.height - 110);
+
+            if (isBoss) {
+                this.bossActive = true;
+                const maxHp = Math.round(900 * sector.hpMult * waveScale);
+                this.enemies.push({
+                    x: this.width + 65,
+                    y: this.height * 0.5,
+                    vx: -48,
+                    vy: 58,
+                    radius: 44,
+                    hp: maxHp,
+                    maxHp,
+                    isBoss: true,
+                    name: sector.bossName,
+                    color: '#f43f5e',
+                    fireTimer: 1.2,
+                    goldReward: Math.round(180 * sector.rewardMult),
+                    xpReward: Math.max(15, Math.round(22 * sector.rewardMult))
+                });
+                return;
+            }
+
+            const roll = Math.random();
+            let type = 'scout';
+            let radius = 14;
+            let hpBase = 36;
+            let speed = 115 + Math.random() * 45;
+            let color = '#fb7185';
+            let goldBase = 10;
+            let xpBase = 2;
+
+            if (roll > 0.78) {
+                type = 'destroyer';
+                radius = 23;
+                hpBase = 125;
+                speed = 65 + Math.random() * 25;
+                color = '#c084fc';
+                goldBase = 28;
+                xpBase = 5;
+            } else if (roll > 0.48) {
+                type = 'interceptor';
+                radius = 16;
+                hpBase = 62;
+                speed = 92 + Math.random() * 35;
+                color = '#f97316';
+                goldBase = 16;
+                xpBase = 3;
+            }
+
+            const maxHp = Math.round(hpBase * sector.hpMult * waveScale);
+            this.enemies.push({
+                x: this.width + 35,
+                y,
+                vx: -speed,
+                vy: (Math.random() - 0.5) * 45,
+                radius,
+                hp: maxHp,
+                maxHp,
+                type,
+                isBoss: false,
+                color,
+                fireTimer: 1.0 + Math.random() * 1.4,
+                goldReward: Math.round(goldBase * sector.rewardMult),
+                xpReward: Math.max(1, Math.round(xpBase * sector.rewardMult))
+            });
+        }
+
+        fireProjectile(x, y, angle, damage, isPlayer, color, speed = 640, radius = 3.5) {
+            this.projectiles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                damage, isPlayer, color, radius,
+                life: 2.2
+            });
+        }
+
+        damageEnemy(enemy, amount, isCrit = false) {
+            enemy.hp -= amount;
+            this.spawnFloatingText(
+                enemy.x + (Math.random() - 0.5) * 14,
+                enemy.y - enemy.radius * 0.6,
+                `${isCrit ? '💥' : ''}${this.formatNumber(amount)}`,
+                isCrit ? '#fbbf24' : '#e2e8f0'
+            );
+
+            if (enemy.hp <= 0) {
+                const idx = this.enemies.indexOf(enemy);
+                if (idx !== -1) this.enemies.splice(idx, 1);
+
+                this.sound.playExplosion(enemy.isBoss);
+                this.spawnExplosion(enemy.x, enemy.y, enemy.color, enemy.isBoss ? 48 : 16);
+
+                const gainedGold = Math.max(1, Math.round(enemy.goldReward * this.stats.goldMult));
+                const gainedXp = enemy.xpReward;
+                this.state.gold += gainedGold;
+                this.state.xp += gainedXp;
+                this.state.totalKills += 1;
+
+                this.spawnFloatingText(enemy.x, enemy.y - 18, `+${this.formatNumber(gainedGold)} 🪙`, '#facc15');
+                this.sound.playCoin();
+                this.checkAutoPromote();
+                this.saveState();
+
+                if (enemy.isBoss) {
+                    this.bossActive = false;
+                    this.onSectorCleared();
+                } else if (this.wave <= WAVES_PER_SECTOR && !this.bossActive && !this.sectorCleared) {
+                    this.waveKills += 1;
+                    if (this.waveKills >= this.waveTarget) {
+                        if (this.wave < WAVES_PER_SECTOR) {
+                            this.wave += 1;
+                            this.waveKills = 0;
+                            this.waveTarget = 8 + (this.wave - 1) * 2;
+                            this.showToast(`🌊 进入第 ${this.wave}/${WAVES_PER_SECTOR} 波攻势！`);
+                        } else {
+                            this.wave = WAVES_PER_SECTOR + 1;
+                            this.waveKills = 0;
+                            this.enemies = [];
+                            this.spawnEnemy(true);
+                            this.showToast('🚨 第5波已肃清！第6波战区首领自动降临！');
+                        }
+                    }
+                }
+                this.updateHeaderHUD();
+            }
+        }
+
+        onSectorCleared() {
+            this.sectorCleared = true;
+            this.enemies = [];
+            this.projectiles = [];
+
+            const sector = SECTORS[this.state.sectorIdx] || SECTORS[0];
+            const bonusGold = Math.round(sector.clearGold * this.stats.goldMult);
+            const bonusXp = sector.clearXp;
+            this.state.gold += bonusGold;
+            this.state.xp += bonusXp;
+            if (!this.state.clearedSectors.includes(sector.id)) {
+                this.state.clearedSectors.push(sector.id);
+            }
+            this.checkAutoPromote();
+            this.saveState();
+            this.sound.playPromote();
+
+            document.getElementById('victoryTitle').textContent = `${sector.name} · 肃清!`;
+            document.getElementById('victoryDesc').textContent = `成功击破第6波首领【${sector.bossName}】！`;
+            document.getElementById('victoryGoldReward').textContent = `+${this.formatNumber(bonusGold)} 🪙`;
+            document.getElementById('victoryXpReward').textContent = `+${this.formatNumber(bonusXp)} XP`;
+
+            const nextSector = SECTORS[this.state.sectorIdx + 1];
+            const nextBtn = document.getElementById('nextSectorActionBtn');
+            if (nextSector) {
+                const rank = RANKS[this.state.rankIdx];
+                if (rank.majorIdx >= nextSector.reqMajorIdx) {
+                    nextBtn.textContent = `进军第${nextSector.id + 1}战区 ➔`;
+                    nextBtn.disabled = false;
+                    nextBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 cursor-pointer sci-btn';
+                } else {
+                    nextBtn.textContent = `需晋升【${BASE_RANKS[nextSector.reqMajorIdx].title}】解锁下关`;
+                    nextBtn.disabled = true;
+                    nextBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 text-slate-500 cursor-not-allowed';
+                }
+            } else {
+                nextBtn.textContent = '已征服全部已知星系 👑';
+                nextBtn.disabled = true;
+                nextBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50';
+            }
+
+            document.getElementById('sectorVictoryOverlay').classList.remove('hidden');
+            this.updateHeaderHUD();
+            this.renderTabContent();
+        }
+
+        replayCurrentSector() {
+            document.getElementById('sectorVictoryOverlay').classList.add('hidden');
+            this.sectorCleared = false;
+            this.wave = 1;
+            this.waveKills = 0;
+            this.waveTarget = 8;
+            this.bossActive = false;
+            this.enemies = [];
+            this.projectiles = [];
+            this.recalculateStats(true);
+            this.updateHeaderHUD();
+            this.showToast('🔄 重新开始巡逻清剿本星区！');
+        }
+
+        advanceToNextSector() {
+            const nextIdx = this.state.sectorIdx + 1;
+            if (nextIdx < SECTORS.length) this.selectSector(nextIdx);
+        }
+
+        checkAutoPromote() {
+            let promoted = false;
+            let isMajorPromotion = false;
+
+            while (this.state.rankIdx < RANKS.length - 1) {
+                const current = RANKS[this.state.rankIdx];
+                if (this.state.xp >= current.xpReq) {
+                    const next = RANKS[this.state.rankIdx + 1];
+                    this.state.xp -= current.xpReq;
+                    this.state.rankIdx += 1;
+                    promoted = true;
+                    if (next.majorIdx > current.majorIdx) isMajorPromotion = true;
+                } else {
+                    break;
+                }
+            }
+
+            if (promoted) {
+                const finalRank = RANKS[this.state.rankIdx];
+                this.recalculateStats(true);
+                this.rebuildAllyFleet();
+                this.saveState();
+                this.sound.playPromote();
+                this.spawnExplosion(this.player.x, this.player.y, '#fbbf24', 36);
+
+                if (isMajorPromotion) {
+                    this.showToast(`🎖️ 自动授勋！跨阶晋升为【${finalRank.title}】，换装【${finalRank.shipName}】！`);
+                } else {
+                    this.showToast(`⭐ 自动晋升！当前军衔：【${finalRank.title}】(${finalRank.stageTag})，状态已回满！`);
+                }
+                this.renderAllUI();
+            }
+        }
+
+        buyUpgrade(id) {
+            this.sound.init();
+            const def = UPGRADE_DEFS.find(u => u.id === id);
+            if (!def) return;
+            const lv = this.state.upgrades[id] || 1;
+            if (lv >= def.maxLv) return;
+            const cost = Math.round(def.baseCost * Math.pow(def.costMult, lv - 1));
+            if (this.state.gold < cost) return;
+
+            this.state.gold -= cost;
+            this.state.upgrades[id] = lv + 1;
+            this.recalculateStats(false);
+            this.player.hp = Math.min(this.player.maxHp, this.player.hp + this.player.maxHp * 0.25);
+            this.player.shield = this.player.maxShield;
+            this.saveState();
+            this.sound.playCoin();
+            this.updateHeaderHUD();
+            this.renderTabContent();
+        }
+
+        recruitFleet(id) {
+            this.sound.init();
+            const def = FLEET_DEFS.find(f => f.id === id);
+            const rank = RANKS[this.state.rankIdx];
+            if (!def || rank.majorIdx < def.unlockMajorIdx) return;
+            if (this.getTotalFleetCount() >= rank.maxFleet) {
+                this.showToast('⚠️ 舰队编制已满！提升大军衔可扩编上限。');
+                return;
+            }
+            const count = this.state.fleet[id] || 0;
+            const cost = Math.round(def.baseCost * Math.pow(def.costMult, count));
+            if (this.state.gold < cost) return;
+
+            this.state.gold -= cost;
+            this.state.fleet[id] = count + 1;
+            this.rebuildAllyFleet();
+            this.saveState();
+            this.sound.playPromote();
+            this.showToast(`🚀 已编入 1 艘【${def.name}】！`);
+            this.updateHeaderHUD();
+            this.renderTabContent();
+        }
+
+        selectSector(idx) {
+            const sector = SECTORS[idx];
+            const rank = RANKS[this.state.rankIdx];
+            if (!sector || rank.majorIdx < sector.reqMajorIdx) return;
+
+            document.getElementById('sectorVictoryOverlay').classList.add('hidden');
+            this.state.sectorIdx = idx;
+            this.sectorCleared = false;
+            this.wave = 1;
+            this.waveKills = 0;
+            this.waveTarget = 8;
+            this.bossActive = false;
+            this.enemies = [];
+            this.projectiles = [];
+            this.recalculateStats(true);
+            this.saveState();
+            this.showToast(`🌌 舰队已跃迁至【${sector.name}】！`);
+            this.updateHeaderHUD();
+            this.renderTabContent();
+        }
+
+        // ==================== 主循环更新与渲染 ====================
+        update(dt) {
+            this.stars.forEach(s => {
+                s.x -= s.speed * dt;
+                if (s.x < 0) {
+                    s.x = this.width + 5;
+                    s.y = Math.random() * this.height;
+                }
+            });
+
+            if (!this.gameStarted || this.sectorCleared) return;
+
+            if (this.player.shield < this.player.maxShield) {
+                this.player.shield = Math.min(this.player.maxShield, this.player.shield + this.stats.shieldRegen * dt);
+            }
+            if (this.player.ultCooldown > 0) {
+                this.player.ultCooldown = Math.max(0, this.player.ultCooldown - dt);
+                document.getElementById('ultStatusText').textContent = this.player.ultCooldown > 0
+                    ? `${this.player.ultCooldown.toFixed(1)}s`
+                    : '就绪';
+            }
+
+            if (this.isRespawning) {
+                this.respawnTimer -= dt;
+                if (this.respawnTimer <= 0) {
+                    this.isRespawning = false;
+                    this.recalculateStats(true);
+                    this.player.invulnTimer = 2.0;
+                    this.showToast('🛡️ 紧急逃生舱维修完毕，战舰重新投入战斗！');
+                }
+                this.updatePlayerBars();
+                return;
+            }
+            if (this.player.invulnTimer > 0) this.player.invulnTimer -= dt;
+
+            const moveSpeed = 320;
+            const padVec = this.pollGamepadInput();
+            if (padVec) {
+                this.player.x += padVec.x * moveSpeed * dt;
+                this.player.y += padVec.y * moveSpeed * dt;
+                this.pointerTarget = null;
+            } else if (this.joystickVec.active) {
+                this.player.x += this.joystickVec.x * moveSpeed * dt;
+                this.player.y += this.joystickVec.y * moveSpeed * dt;
+            } else if (this.pointerTarget) {
+                const dx = this.pointerTarget.x - this.player.x;
+                const dy = this.pointerTarget.y - this.player.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 3) {
+                    const step = Math.min(dist, moveSpeed * 1.35 * dt);
+                    this.player.x += (dx / dist) * step;
+                    this.player.y += (dy / dist) * step;
+                }
+            } else if (this.autoMode) {
+                const targetY = this.enemies.length > 0
+                    ? this.enemies[0].y
+                    : this.height * 0.5 + Math.sin(performance.now() * 0.002) * 90;
+                this.player.y += (targetY - this.player.y) * 3.5 * dt;
+                this.player.x += (130 - this.player.x) * 3.0 * dt;
+            }
+
+            this.player.x = Math.max(32, Math.min(this.width * 0.62, this.player.x));
+            this.player.y = Math.max(32, Math.min(this.height - 32, this.player.y));
+
+            this.player.fireTimer -= dt;
+            if (this.player.fireTimer <= 0) {
+                this.player.fireTimer = this.stats.fireInterval;
+                const count = this.stats.multiShot;
+                const spacing = 9;
+                for (let i = 0; i < count; i++) {
+                    const offsetY = (i - (count - 1) / 2) * spacing;
+                    this.fireProjectile(
+                        this.player.x + this.player.radius + 6,
+                        this.player.y + offsetY,
+                        0,
+                        this.stats.damage,
+                        true,
+                        '#38bdf8',
+                        700,
+                        3.5
+                    );
+                }
+                this.sound.playLaser(560);
+            }
+
+            const nowSec = performance.now() * 0.001;
+            this.allies.forEach((ally, idx) => {
+                const angle = nowSec * 1.4 + ally.angleOffset;
+                const tx = this.player.x + Math.cos(angle) * ally.orbitDist * 0.65;
+                const ty = this.player.y + Math.sin(angle) * ally.orbitDist;
+                ally.x += (tx - ally.x) * 6 * dt;
+                ally.y += (ty - ally.y) * 6 * dt;
+
+                ally.fireTimer -= dt;
+                if (ally.fireTimer <= 0 && this.enemies.length > 0) {
+                    ally.fireTimer = 0.75 + (idx % 3) * 0.12;
+                    const target = this.enemies[0];
+                    const aimAngle = Math.atan2(target.y - ally.y, target.x - ally.x);
+                    this.fireProjectile(ally.x + 8, ally.y, aimAngle, Math.round(ally.def.dps * 0.75), true, ally.def.color, 640, 3);
+                }
+            });
+
+            if (this.wave <= WAVES_PER_SECTOR && !this.bossActive) {
+                this.spawnTimer -= dt;
+                if (this.spawnTimer <= 0 && this.enemies.length < 10) {
+                    this.spawnEnemy(false);
+                    this.spawnTimer = Math.max(0.55, 1.35 - this.wave * 0.1);
+                }
+            }
+
+            for (let i = this.enemies.length - 1; i >= 0; i--) {
+                const e = this.enemies[i];
+                if (e.isBoss) {
+                    if (e.x > this.width * 0.76) {
+                        e.x += e.vx * dt;
+                    } else {
+                        e.y += e.vy * dt;
+                        if (e.y < 70 || e.y > this.height - 70) e.vy *= -1;
+                    }
+                } else {
+                    e.x += e.vx * dt;
+                    e.y += e.vy * dt;
+                    if (e.y < 35 || e.y > this.height - 35) e.vy *= -1;
+                }
+
+                e.fireTimer -= dt;
+                if (e.fireTimer <= 0 && e.x < this.width - 20) {
+                    if (e.isBoss) {
+                        e.fireTimer = 1.1;
+                        const baseAngle = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+                        [-0.24, 0, 0.24].forEach(spread => {
+                            this.fireProjectile(e.x - e.radius, e.y, baseAngle + spread, Math.round(14 * (SECTORS[this.state.sectorIdx].hpMult * 0.55 + 0.5)), false, '#fb7185', 340, 5);
+                        });
+                    } else {
+                        e.fireTimer = 2.1 + Math.random() * 1.2;
+                        this.fireProjectile(e.x - e.radius, e.y, Math.PI, Math.round(8 * (SECTORS[this.state.sectorIdx].hpMult * 0.45 + 0.6)), false, '#f97316', 310, 3.5);
+                    }
+                }
+
+                if (!e.isBoss && e.x < -50) this.enemies.splice(i, 1);
+            }
+
+            for (let i = this.projectiles.length - 1; i >= 0; i--) {
+                const p = this.projectiles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+
+                if (p.life <= 0 || p.x < -30 || p.x > this.width + 30 || p.y < -30 || p.y > this.height + 30) {
+                    this.projectiles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.isPlayer) {
+                    for (let j = this.enemies.length - 1; j >= 0; j--) {
+                        const e = this.enemies[j];
+                        if (Math.hypot(p.x - e.x, p.y - e.y) < e.radius + p.radius) {
+                            this.projectiles.splice(i, 1);
+                            this.spawnExplosion(p.x, p.y, p.color, 4);
+                            this.damageEnemy(e, p.damage, false);
+                            break;
+                        }
+                    }
+                } else if (this.player.invulnTimer <= 0) {
+                    if (Math.hypot(p.x - this.player.x, p.y - this.player.y) < this.player.radius + p.radius) {
+                        this.projectiles.splice(i, 1);
+                        this.damagePlayer(p.damage);
+                    }
+                }
+            }
+
+            for (let i = this.particles.length - 1; i >= 0; i--) {
+                const pt = this.particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.life -= dt;
+                if (pt.life <= 0) this.particles.splice(i, 1);
+            }
+            for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = this.floatingTexts[i];
+                ft.y -= 28 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+            }
+
+            this.updatePlayerBars();
+        }
+
+        damagePlayer(dmg) {
+            let remain = dmg;
+            if (this.player.shield > 0) {
+                const absorbed = Math.min(this.player.shield, remain);
+                this.player.shield -= absorbed;
+                remain -= absorbed;
+            }
+            if (remain > 0) this.player.hp -= remain;
+            this.spawnExplosion(this.player.x, this.player.y, '#38bdf8', 6);
+            if (this.player.hp <= 0) {
+                this.player.hp = 0;
+                this.isRespawning = true;
+                this.respawnTimer = 2.5;
+                this.sound.playExplosion(true);
+                this.spawnExplosion(this.player.x, this.player.y, '#f43f5e', 32);
+                this.showToast('💥 装甲受损！紧急维修协议启动 (2.5秒后重返战场)...');
+            }
+        }
+
+        spawnExplosion(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 30 + Math.random() * 140;
+                this.particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color,
+                    size: Math.random() * 3 + 1.5,
+                    life: 0.25 + Math.random() * 0.3,
+                    maxLife: 0.55
+                });
+            }
+        }
+
+        spawnFloatingText(x, y, text, color = '#ffffff') {
+            this.floatingTexts.push({ x, y, text, color, life: 0.75 });
+        }
+
+        render() {
+            const ctx = this.ctx;
+            const sector = SECTORS[this.state.sectorIdx] || SECTORS[0];
+
+            const bgGrad = ctx.createRadialGradient(this.width * 0.65, this.height * 0.5, 30, this.width * 0.5, this.height * 0.5, this.width * 0.8);
+            bgGrad.addColorStop(0, sector.bgAccent);
+            bgGrad.addColorStop(1, '#020617');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, this.width, this.height);
+
+            this.stars.forEach(s => {
+                ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+                ctx.fillRect(s.x, s.y, s.size, s.size);
+            });
+
+            if (!this.isRespawning) {
+                ctx.save();
+                ctx.translate(this.player.x, this.player.y);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.moveTo(-this.player.radius - 4, -5);
+                ctx.lineTo(-this.player.radius - 14 - Math.random() * 8, 0);
+                ctx.lineTo(-this.player.radius - 4, 5);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#0ea5e9';
+                ctx.strokeStyle = '#e0f2fe';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(this.player.radius + 6, 0);
+                ctx.lineTo(-this.player.radius, -this.player.radius * 0.78);
+                ctx.lineTo(-this.player.radius * 0.55, 0);
+                ctx.lineTo(-this.player.radius, this.player.radius * 0.78);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                if (this.player.shield > 0) {
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.player.radius + 7, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            this.allies.forEach(ally => {
+                ctx.save();
+                ctx.translate(ally.x, ally.y);
+                ctx.fillStyle = ally.def.color;
+                ctx.beginPath();
+                ctx.moveTo(ally.def.size + 3, 0);
+                ctx.lineTo(-ally.def.size, -ally.def.size * 0.7);
+                ctx.lineTo(-ally.def.size, ally.def.size * 0.7);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            });
+
+            this.enemies.forEach(e => {
+                ctx.save();
+                ctx.translate(e.x, e.y);
+                ctx.fillStyle = e.color;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = e.isBoss ? 2.5 : 1.2;
+
+                ctx.beginPath();
+                if (e.isBoss) {
+                    ctx.moveTo(-e.radius, 0);
+                    ctx.lineTo(-e.radius * 0.3, -e.radius * 0.85);
+                    ctx.lineTo(e.radius * 0.85, -e.radius * 0.6);
+                    ctx.lineTo(e.radius, 0);
+                    ctx.lineTo(e.radius * 0.85, e.radius * 0.6);
+                    ctx.lineTo(-e.radius * 0.3, e.radius * 0.85);
+                } else {
+                    ctx.moveTo(-e.radius, 0);
+                    ctx.lineTo(e.radius * 0.8, -e.radius * 0.75);
+                    ctx.lineTo(e.radius * 0.4, 0);
+                    ctx.lineTo(e.radius * 0.8, e.radius * 0.75);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                const bw = e.radius * 2;
+                const hpPct = Math.max(0, e.hp / e.maxHp);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.fillRect(-bw / 2, -e.radius - 11, bw, 4);
+                ctx.fillStyle = e.isBoss ? '#fbbf24' : '#fb7185';
+                ctx.fillRect(-bw / 2, -e.radius - 11, bw * hpPct, 4);
+                ctx.restore();
+            });
+
+            this.projectiles.forEach(p => {
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                if (p.isPlayer) {
+                    ctx.roundRect(p.x - 8, p.y - 2, 16, 4, 2);
+                } else {
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                }
+                ctx.fill();
+            });
+
+            this.particles.forEach(pt => {
+                ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            ctx.font = 'bold 12px Orbitron, Inter, sans-serif';
+            ctx.textAlign = 'center';
+            this.floatingTexts.forEach(ft => {
+                ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        // ==================== UI 刷新与四栏面板渲染 ====================
+        switchTab(tab) {
+            this.activeTab = tab;
+            ['upgrades', 'fleet', 'sectors', 'ranks'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (!btn) return;
+                btn.className = t === tab
+                    ? 'tab-btn py-2 px-1 rounded-xl text-xs font-bold bg-cyan-600/30 text-cyan-200 border border-cyan-400/50 cursor-pointer transition'
+                    : 'tab-btn py-2 px-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition';
+            });
+            this.renderTabContent();
+        }
+
+        updatePlayerBars() {
+            document.getElementById('hpText').textContent = `${this.formatNumber(this.player.hp)}/${this.formatNumber(this.player.maxHp)}`;
+            document.getElementById('hpBar').style.width = `${Math.max(0, Math.min(100, (this.player.hp / this.player.maxHp) * 100))}%`;
+            document.getElementById('shieldText').textContent = `${this.formatNumber(Math.round(this.player.shield))}/${this.formatNumber(this.player.maxShield)}`;
+            document.getElementById('fleetCountHud').textContent = `${this.getTotalFleetCount()}/${RANKS[this.state.rankIdx].maxFleet}`;
+
+            const boss = this.enemies.find(e => e.isBoss);
+            const bossHud = document.getElementById('bossHud');
+            if (boss) {
+                bossHud.classList.remove('hidden');
+                const pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
+                document.getElementById('bossNameHud').textContent = `⚠️ 第6波 · ${boss.name}`;
+                document.getElementById('bossHpText').textContent = `${Math.ceil(pct)}%`;
+                document.getElementById('bossHpBar').style.width = `${pct}%`;
+            } else {
+                bossHud.classList.add('hidden');
+            }
+        }
+
+        updateHeaderHUD() {
+            const rank = RANKS[this.state.rankIdx];
+            const nextRank = RANKS[this.state.rankIdx + 1];
+            const sector = SECTORS[this.state.sectorIdx] || SECTORS[0];
+
+            document.getElementById('rankIcon').textContent = rank.icon;
+            document.getElementById('rankLevelTag').textContent = rank.stageTag;
+            document.getElementById('rankTitle').textContent = rank.title;
+            document.getElementById('rankEn').textContent = rank.en;
+            document.getElementById('shipClassTag').textContent = `${rank.shipName} (${rank.title})`;
+            document.getElementById('rankPerkBanner').textContent = `当前特权: ${rank.perk}`;
+
+            if (nextRank) {
+                const pct = Math.min(100, (this.state.xp / rank.xpReq) * 100);
+                document.getElementById('xpText').textContent = `${this.formatNumber(this.state.xp)} / ${this.formatNumber(rank.xpReq)}`;
+                document.getElementById('nextRankHint').textContent = `下一级: ${nextRank.title}`;
+                document.getElementById('xpBar').style.width = `${pct}%`;
+            } else {
+                document.getElementById('xpText').textContent = `${this.formatNumber(this.state.xp)} / MAX`;
+                document.getElementById('nextRankHint').textContent = '已登顶联邦最高统帅';
+                document.getElementById('xpBar').style.width = '100%';
+            }
+
+            document.getElementById('goldText').textContent = this.formatNumber(this.state.gold);
+            document.getElementById('powerText').textContent = this.formatNumber(this.getCombatPower());
+            document.getElementById('sectorNameText').textContent = sector.name;
+
+            if (this.sectorCleared) {
+                document.getElementById('waveText').textContent = '战区已肃清 ✓';
+            } else if (this.wave > WAVES_PER_SECTOR || this.bossActive) {
+                document.getElementById('waveText').textContent = 'WAVE 6/6 · 首领决战';
+            } else {
+                document.getElementById('waveText').textContent = `WAVE ${this.wave}/${WAVES_PER_SECTOR} (${this.waveKills}/${this.waveTarget})`;
+            }
+
+            this.updatePlayerBars();
+        }
+
+        renderAllUI() {
+            this.renderTabContent();
+        }
+
+        renderTabContent() {
+            const box = document.getElementById('tabContent');
+            if (!box) return;
+            const rank = RANKS[this.state.rankIdx];
+
+            if (this.activeTab === 'upgrades') {
+                box.innerHTML = UPGRADE_DEFS.map(u => {
+                    const lv = this.state.upgrades[u.id] || 1;
+                    const isMax = lv >= u.maxLv;
+                    const cost = Math.round(u.baseCost * Math.pow(u.costMult, lv - 1));
+                    const canAfford = !isMax && this.state.gold >= cost;
+
+                    return `
+                        <div class="bg-slate-900/85 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-3 flex items-center justify-between gap-3 transition">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl shrink-0">${u.icon}</div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-xs sm:text-sm text-white truncate">${u.name}</span>
+                                        <span class="text-[10px] font-sci px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">LV.${lv}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 truncate mt-0.5">${u.desc}</p>
+                                </div>
+                            </div>
+                            <button onclick="game.buyUpgrade('${u.id}')" ${canAfford ? '' : 'disabled'}
+                                class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${isMax ? 'bg-slate-800 text-slate-500' : (canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800/80 text-slate-500 cursor-not-allowed')}">
+                                ${isMax ? '已满级' : `🪙 ${this.formatNumber(cost)}`}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            } else if (this.activeTab === 'fleet') {
+                const total = this.getTotalFleetCount();
+                const header = `
+                    <div class="bg-slate-900/90 border border-cyan-500/30 rounded-xl p-2.5 flex items-center justify-between text-xs">
+                        <span class="text-slate-300">当前舰队编制上限（随大军衔提升）</span>
+                        <span class="font-sci font-bold text-amber-300">${total} / ${rank.maxFleet} 艘</span>
+                    </div>
+                `;
+                box.innerHTML = header + FLEET_DEFS.map(f => {
+                    const unlocked = rank.majorIdx >= f.unlockMajorIdx;
+                    const count = this.state.fleet[f.id] || 0;
+                    const cost = Math.round(f.baseCost * Math.pow(f.costMult, count));
+                    const canBuy = unlocked && total < rank.maxFleet && this.state.gold >= cost;
+
+                    return `
+                        <div class="bg-slate-900/85 border ${unlocked ? 'border-slate-800' : 'border-slate-800/50 opacity-65'} rounded-xl p-3 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl shrink-0">${f.icon}</div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-xs sm:text-sm text-white truncate">${f.name}</span>
+                                        <span class="text-[10px] font-sci px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-500/30">x${count}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 truncate mt-0.5">${unlocked ? f.desc : `🔒 需晋升至【${BASE_RANKS[f.unlockMajorIdx].title}】解锁`}</p>
+                                </div>
+                            </div>
+                            <button onclick="game.recruitFleet('${f.id}')" ${canBuy ? '' : 'disabled'}
+                                class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${canBuy ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer' : 'bg-slate-800/80 text-slate-500 cursor-not-allowed'}">
+                                ${unlocked ? `🪙 ${this.formatNumber(cost)}` : '未解锁'}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            } else if (this.activeTab === 'sectors') {
+                box.innerHTML = SECTORS.map(s => {
+                    const unlocked = rank.majorIdx >= s.reqMajorIdx;
+                    const isCurrent = this.state.sectorIdx === s.id;
+                    const isCleared = this.state.clearedSectors.includes(s.id);
+
+                    return `
+                        <div class="bg-slate-900/85 border ${isCurrent ? 'border-purple-400' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-xs sm:text-sm text-white truncate">${s.name}</span>
+                                    ${isCleared ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">✓ 已肃清</span>' : ''}
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">
+                                    首领: <span class="text-rose-300">${s.bossName}</span> · 赏金倍率 <span class="text-amber-300 font-sci">${s.rewardMult}x</span>
+                                </div>
+                            </div>
+                            <button onclick="game.selectSector(${s.id})" ${unlocked ? '' : 'disabled'}
+                                class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${isCurrent ? 'bg-purple-600 text-white' : (unlocked ? 'bg-slate-800 hover:bg-purple-600 text-purple-200 cursor-pointer' : 'bg-slate-800/60 text-slate-500 cursor-not-allowed')}">
+                                ${isCurrent ? '作战中' : (unlocked ? '跃迁出击' : `需${BASE_RANKS[s.reqMajorIdx].title}`)}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            } else if (this.activeTab === 'ranks') {
+                box.innerHTML = BASE_RANKS.map((base, mIdx) => {
+                    const isCurrentMajor = mIdx === rank.majorIdx;
+                    const isPassedMajor = mIdx < rank.majorIdx;
+                    const subBadges = base.level === 10
+                        ? '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/50">联邦最高统帅独享荣耀</span>'
+                        : SUB_RANKS_CN.map((subName, sIdx) => {
+                            let badgeStyle = 'bg-slate-800/80 text-slate-500 border-slate-700/60';
+                            if (isPassedMajor || (isCurrentMajor && sIdx < rank.subIdx)) {
+                                badgeStyle = 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40';
+                            } else if (isCurrentMajor && sIdx === rank.subIdx) {
+                                badgeStyle = 'bg-amber-500/30 text-amber-200 border-amber-400 font-bold shadow';
+                            }
+                            return `<span class="text-[10px] px-1.5 py-0.5 rounded border ${badgeStyle}">${base.title}${subName}</span>`;
+                        }).join('');
+
+                    return `
+                        <div class="bg-slate-900/85 border ${isCurrentMajor ? 'border-amber-400' : 'border-slate-800'} rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-xl shrink-0">${base.icon}</div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-sm text-white">LV.${base.level} ${base.title}</span>
+                                            <span class="text-[10px] font-sci text-slate-400">${base.en}</span>
+                                        </div>
+                                        <div class="text-[11px] text-cyan-300">座驾: ${base.shipName}</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-bold shrink-0 ${isCurrentMajor ? 'text-amber-400' : (isPassedMajor ? 'text-emerald-400' : 'text-slate-500')}">
+                                    ${isCurrentMajor ? `当前: ${rank.title}` : (isPassedMajor ? '✓ 已授勋' : '未解锁')}
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800/80">
+                                ${subBadges}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            const text = document.getElementById('toastBannerText');
+            if (!banner || !text) return;
+            text.textContent = msg;
+            banner.style.opacity = '1';
+            clearTimeout(this._toastTimer);
+            this._toastTimer = setTimeout(() => {
+                banner.style.opacity = '0';
+            }, 3000);
+        }
+
+        formatNumber(n) {
+            if (!Number.isFinite(n)) return 'MAX';
+            if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+            if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+            if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+            return Math.floor(n).toString();
+        }
+
+        start() {
+            const loop = (now) => {
+                const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+                this.lastTime = now;
+                this.update(dt);
+                this.render();
+                requestAnimationFrame(loop);
+            };
+            requestAnimationFrame(loop);
+        }
+    }
+
+    let game = null;
+    function initGameInstance() {
+        if (!game) {
+            game = new StarshipCommanderGame();
+            window.game = game;
+            game.start();
+            supaManager.initAuth();
+        }
+    }
+    function startBattleNow() {
+        initGameInstance();
+        game.startGameFromTitle();
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGameInstance);
+    } else {
+        initGameInstance();
+    }
+    </script>
+</body>
+</html>
