@@ -276,14 +276,16 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- 右上角：全局战况播报 -->
-                <div id="toastBanner" class="absolute top-3 right-3 max-w-[250px] pointer-events-none opacity-0 transition-opacity duration-300">
+                <div id="toastBanner" class="absolute top-14 right-3 max-w-[250px] pointer-events-none opacity-0 transition-opacity duration-300">
                     <div class="glass-panel rounded-xl px-3 py-2 border border-amber-400/50 text-xs text-amber-200 shadow-lg" id="toastBannerText">
                         晋升成功！
                     </div>
                 </div>
-
+                <!-- 右上角：无尽刷怪时的下一战区快捷跃迁按钮 -->
+                <button id="endlessNextSectorBtn" onclick="game.advanceToNextSector()" class="hidden absolute top-3 right-3 z-10 sci-btn px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg border cursor-pointer">
+                    进军下一战区 ➔
+                </button>
                 <!-- 战区通关结算浮层 -->
                 <div id="sectorVictoryOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
                     <div class="glass-panel rounded-2xl p-5 sm:p-6 max-w-md w-full border border-amber-400/60 text-center space-y-4 shadow-2xl">
@@ -799,6 +801,7 @@
             this.autoMode = false;
             this.gameStarted = false;
             this.sectorCleared = false;
+            this.endlessMode = false;
             this.lastTime = performance.now();
 
             this.width = 800;
