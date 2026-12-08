@@ -61,18 +61,18 @@
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
     <!-- ==================== 战前开始界面 (Start Screen Overlay) ==================== -->
-    <div id="startScreenOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/92 backdrop-blur-md">
-        <div class="max-w-lg w-full glass-panel rounded-3xl p-6 sm:p-8 border border-cyan-500/40 shadow-2xl shadow-cyan-950/50 text-center space-y-5 relative overflow-hidden">
+    <div id="startScreenOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/92 backdrop-blur-md overflow-y-auto">
+        <div class="max-w-lg w-full glass-panel rounded-3xl p-5 sm:p-7 border border-cyan-500/40 shadow-2xl shadow-cyan-950/50 text-center space-y-4 relative overflow-hidden my-auto">
             <div class="absolute -top-24 -left-24 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- 联邦徽标 -->
-            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-700/30 border border-cyan-400/50 shadow-lg text-4xl mx-auto">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-700/30 border border-cyan-400/50 shadow-lg text-3xl mx-auto">
                 🚀
             </div>
 
             <!-- 主标题 -->
-            <div class="space-y-1.5">
+            <div class="space-y-1">
                 <div class="text-[11px] font-sci tracking-[0.25em] text-cyan-400 uppercase">GALACTIC COMMAND SIMULATOR</div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-wide">
                     星际战争晋升模拟器
@@ -82,22 +82,31 @@
                 </p>
             </div>
 
-            <!-- Supabase Google 账号登录状态卡片 -->
-            <div class="bg-slate-900/95 border border-cyan-500/30 rounded-2xl p-3 flex items-center justify-between gap-3">
-                <div id="startAuthGuestBox" class="flex items-center justify-between w-full gap-2">
-                    <div class="text-left">
-                        <div class="text-xs font-bold text-slate-200">Supabase 云端存档认证</div>
-                        <div class="text-[11px] text-slate-400">登录 Google 账号自动跨设备云端同步</div>
+            <!-- Supabase 邮箱登录/注册卡片 -->
+            <div class="bg-slate-900/95 border border-cyan-500/30 rounded-2xl p-3.5 text-left">
+                <div id="startAuthGuestBox" class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-cyan-300">☁️ 联邦云端指挥官账号</span>
+                        <span class="text-[10px] text-slate-400">支持跨设备同步军衔进度</span>
                     </div>
-                    <button onclick="supaManager.signInWithGoogle()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-white text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 shadow cursor-pointer sci-btn shrink-0">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
-                        <span>Google 登录</span>
-                    </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input id="authEmailInput" type="email" placeholder="输入邮箱 (如 player@qq.com)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
+                        <input id="authPasswordInput" type="password" placeholder="输入密码 (至少6位)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="emailLoginBtn" onclick="supaManager.signInWithEmail()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer sci-btn">
+                            🔑 邮箱登录
+                        </button>
+                        <button id="emailSignUpBtn" onclick="supaManager.signUpWithEmail()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 cursor-pointer sci-btn">
+                            ✨ 新兵注册并登录
+                        </button>
+                    </div>
+                    <div id="authStatusMsg" class="hidden text-[11px] text-amber-300 text-center"></div>
                 </div>
 
                 <div id="startAuthUserBox" class="hidden flex items-center justify-between w-full gap-3">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img id="startUserAvatar" src="" alt="Avatar" class="w-9 h-9 rounded-full border border-cyan-400 shrink-0 object-cover">
+                        <div class="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-base shrink-0">👨‍🚀</div>
                         <div class="text-left min-w-0">
                             <div id="startUserName" class="text-xs font-bold text-white truncate">指挥官</div>
                             <div id="startUserEmail" class="text-[10px] text-emerald-400 truncate">☁️ Supabase 云端已连接</div>
@@ -110,12 +119,12 @@
             </div>
 
             <!-- 当前档案状态预览 -->
-            <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 text-left flex items-center justify-between gap-3">
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 text-left flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div id="startPreviewIcon" class="w-11 h-11 rounded-xl bg-slate-800 border border-cyan-500/30 flex items-center justify-center text-2xl shrink-0">🪖</div>
+                    <div id="startPreviewIcon" class="w-10 h-10 rounded-xl bg-slate-800 border border-cyan-500/30 flex items-center justify-center text-xl shrink-0">🪖</div>
                     <div class="min-w-0">
                         <div class="text-[11px] text-slate-400" id="startArchiveStatus">新兵入伍档案 · 准备登舰</div>
-                        <div class="font-bold text-sm text-white truncate" id="startPreviewRank">当前军衔：列兵五 (1-1)</div>
+                        <div class="font-bold text-xs sm:text-sm text-white truncate" id="startPreviewRank">当前军衔：列兵五 (1-1)</div>
                         <div class="text-[11px] text-cyan-300 truncate" id="startPreviewSector">当前战区：第1战区 · 边境小行星带</div>
                     </div>
                 </div>
@@ -126,18 +135,18 @@
             </div>
 
             <!-- 操作指南简卡 -->
-            <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
-                <div class="flex flex-col items-center gap-1">
+            <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 bg-slate-900/60 p-2.5 rounded-2xl border border-slate-800">
+                <div class="flex flex-col items-center gap-0.5">
                     <span class="text-base">🖱️🕹️</span>
                     <span class="font-bold text-white">鼠标 / 摇杆操控</span>
                     <span class="text-[10px] text-slate-400">指针跟随或虚拟手柄</span>
                 </div>
-                <div class="flex flex-col items-center gap-1 border-x border-slate-800 px-1">
+                <div class="flex flex-col items-center gap-0.5 border-x border-slate-800 px-1">
                     <span class="text-base">👾☠️</span>
                     <span class="font-bold text-white">5波清剿+首领</span>
                     <span class="text-[10px] text-slate-400">第6波自动降临BOSS</span>
                 </div>
-                <div class="flex flex-col items-center gap-1">
+                <div class="flex flex-col items-center gap-0.5">
                     <span class="text-base">🎖️⚡</span>
                     <span class="font-bold text-white">自动授勋晋升</span>
                     <span class="text-[10px] text-slate-400">满军功自动跨阶升级</span>
@@ -145,11 +154,11 @@
             </div>
 
             <!-- 出击按钮组 -->
-            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                <button id="startBattleBtn" onclick="startBattleNow()" class="flex-1 py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg shadow-cyan-950/60 cursor-pointer sci-btn">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="startBattleBtn" onclick="startBattleNow()" class="flex-1 py-3 px-5 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg shadow-cyan-950/60 cursor-pointer sci-btn">
                     🚀 立即出击 · 进入战场
                 </button>
-                <button id="startResetBtn" onclick="game && game.confirmResetFromTitle()" class="py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 hover:border-rose-500/40 cursor-pointer sci-btn">
+                <button id="startResetBtn" onclick="game && game.confirmResetFromTitle()" class="py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 hover:border-rose-500/40 cursor-pointer sci-btn">
                     ↺ 重新开始
                 </button>
             </div>
@@ -187,12 +196,11 @@
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
                 <!-- 顶部栏 Supabase 账号徽章 -->
                 <div id="headerAuthBadge" class="bg-slate-900/90 border border-cyan-500/30 rounded-xl px-2.5 py-1.5 flex items-center gap-2">
-                    <img id="headerUserAvatar" src="" alt="" class="hidden w-6 h-6 rounded-full border border-cyan-400 object-cover">
-                    <span id="headerGuestIcon" class="text-sm">👤</span>
-                    <div class="max-w-[95px]">
+                    <span class="text-sm">👨‍🚀</span>
+                    <div class="max-w-[100px]">
                         <div id="headerUserName" class="text-[11px] font-bold text-slate-200 truncate">访客指挥官</div>
-                        <button id="headerAuthBtn" onclick="supaManager.signInWithGoogle()" class="text-[10px] text-cyan-400 hover:text-cyan-300 underline cursor-pointer block leading-none">
-                            Google 登录
+                        <button id="headerAuthBtn" onclick="supaManager.openLoginModal()" class="text-[10px] text-cyan-400 hover:text-cyan-300 underline cursor-pointer block leading-none">
+                            邮箱登录
                         </button>
                     </div>
                 </div>
@@ -385,17 +393,17 @@
     </div>
 
     <script>
-    // ==================== Supabase 配置与云端账号管理 ====================
+    // ==================== Supabase 配置与邮箱账号管理 ====================
     const SUPABASE_URL = 'https://rbqkkejbgyfdwceahcim.supabase.co';
-    // ⚠️ 请把下面引号里的内容替换为你在 Project Settings -> API Keys 里复制的 anon public 密钥
-    const SUPABASE_ANON_KEY = 'sb_secret_LXuqp8E7K0QlTje1qEzMXg_auk4AgyW';
+    // ⚠️ 请把下面引号里的内容替换为你的 sb_publishable_... 公开密钥
+    const SUPABASE_ANON_KEY = 'sb_publishable_KJkzNI3vLkB1jui9D5OEMg_5lvmfuf5';
 
     class SupabaseManager {
         constructor() {
             this.client = null;
             this.user = null;
             this.syncTimer = null;
-            this.isConfigured = !SUPABASE_ANON_KEY.startsWith('YOUR_SUPABASE');
+            this.isConfigured = !SUPABASE_ANON_KEY.startsWith('YOUR_SUPABASE') && !SUPABASE_ANON_KEY.startsWith('sb_secret_');
 
             if (this.isConfigured && window.supabase) {
                 this.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -408,7 +416,6 @@
                 return;
             }
 
-            // 获取当前登录会话
             const { data: { session } } = await this.client.auth.getSession();
             this.user = session?.user || null;
             this.updateAuthUI();
@@ -417,7 +424,6 @@
                 await this.pullCloudSaveToGame();
             }
 
-            // 监听登录状态变化（Google OAuth 回调或退出）
             this.client.auth.onAuthStateChange(async (event, session) => {
                 const prevId = this.user?.id;
                 this.user = session?.user || null;
@@ -435,32 +441,67 @@
 
         getDisplayName() {
             if (!this.user) return '访客指挥官';
-            return this.user.user_metadata?.full_name
-                || this.user.user_metadata?.name
-                || this.user.email?.split('@')[0]
-                || '联邦指挥官';
+            return this.user.email?.split('@')[0] || '联邦指挥官';
         }
 
-        getAvatarUrl() {
-            return this.user?.user_metadata?.avatar_url
-                || this.user?.user_metadata?.picture
-                || '';
+        setAuthMsg(msg, isError = false) {
+            const box = document.getElementById('authStatusMsg');
+            if (!box) return;
+            box.textContent = msg;
+            box.className = `text-[11px] text-center ${isError ? 'text-rose-400' : 'text-emerald-300'}`;
+            box.classList.remove('hidden');
         }
 
-        async signInWithGoogle() {
+        openLoginModal() {
+            const overlay = document.getElementById('startScreenOverlay');
+            if (overlay) overlay.classList.remove('hidden');
+        }
+
+        async signInWithEmail() {
             if (!this.client) {
-                alert('请先在代码中第 303 行填入你的 SUPABASE_ANON_KEY (anon public 密钥)！');
+                this.setAuthMsg('请先在代码第 309 行填入你的 sb_publishable_ 公开密钥！', true);
                 return;
             }
-            const redirectUrl = window.location.origin + window.location.pathname;
-            const { error } = await this.client.auth.signInWithOAuth({
-                provider: 'google',
-                options: {
-                    redirectTo: redirectUrl
-                }
-            });
+            const email = document.getElementById('authEmailInput')?.value.trim();
+            const password = document.getElementById('authPasswordInput')?.value;
+            if (!email || !password) {
+                this.setAuthMsg('请输入邮箱和密码', true);
+                return;
+            }
+
+            this.setAuthMsg('正在连接联邦认证中心...');
+            const { data, error } = await this.client.auth.signInWithPassword({ email, password });
             if (error) {
-                alert('Google 登录拉起失败：' + error.message);
+                this.setAuthMsg('登录失败：' + error.message, true);
+            } else {
+                this.setAuthMsg('登录成功！正在加载云端档案...');
+            }
+        }
+
+        async signUpWithEmail() {
+            if (!this.client) {
+                this.setAuthMsg('请先在代码第 309 行填入你的 sb_publishable_ 公开密钥！', true);
+                return;
+            }
+            const email = document.getElementById('authEmailInput')?.value.trim();
+            const password = document.getElementById('authPasswordInput')?.value;
+            if (!email || !password) {
+                this.setAuthMsg('请输入邮箱和密码', true);
+                return;
+            }
+            if (password.length < 6) {
+                this.setAuthMsg('密码长度至少需要 6 位', true);
+                return;
+            }
+
+            this.setAuthMsg('正在注册指挥官编号...');
+            const { data, error } = await this.client.auth.signUp({ email, password });
+            if (error) {
+                this.setAuthMsg('注册失败：' + error.message, true);
+            } else if (!data.session) {
+                this.setAuthMsg('注册成功！请前往 Supabase 后台关闭 Confirm email 或去邮箱查收确认信', false);
+            } else {
+                this.setAuthMsg('注册并登录成功！');
             }
         }
 
@@ -471,7 +512,6 @@
             this.updateAuthUI();
         }
 
-        // 从 Supabase 拉取云端存档
         async pullCloudSaveToGame() {
             if (!this.client || !this.user || !window.game) return;
             this.setSyncBadge('同步中...', 'amber');
@@ -489,16 +529,13 @@
             }
 
             if (data && data.game_state) {
-                // 云端已有存档，应用到游戏
                 window.game.applyLoadedState(data.game_state);
             } else {
-                // 首次登录云端无存档，把当前本地进度上传初始化
                 await this.pushSaveToCloud(window.game.state, true);
             }
             this.setSyncBadge('☁️ 云端已同步', 'emerald');
         }
 
-        // 节流上传存档到 Supabase（避免每次击杀敌机都发请求）
         scheduleCloudSave(gameState) {
             if (!this.client || !this.user) return;
             this.setSyncBadge('云端同步中...', 'amber');
@@ -527,7 +564,7 @@
                 console.error('上传云端存档失败:', error);
                 this.setSyncBadge('同步失败', 'rose');
                 if (showToast && window.game) {
-                    window.game.showToast('❌ 云端保存失败，请检查 RLS 策略');
+                    window.game.showToast('❌ 云端保存失败，请确认已在 SQL Editor 运行建表语句');
                 }
             } else {
                 this.setSyncBadge('☁️ 云端已同步', 'emerald');
@@ -553,25 +590,15 @@
         updateAuthUI() {
             const guestBox = document.getElementById('startAuthGuestBox');
             const userBox = document.getElementById('startAuthUserBox');
-            const headerAvatar = document.getElementById('headerUserAvatar');
-            const headerGuestIcon = document.getElementById('headerGuestIcon');
             const headerName = document.getElementById('headerUserName');
             const headerBtn = document.getElementById('headerAuthBtn');
 
             if (this.user) {
                 const name = this.getDisplayName();
-                const avatar = this.getAvatarUrl();
-
                 guestBox?.classList.add('hidden');
                 userBox?.classList.remove('hidden');
                 document.getElementById('startUserName').textContent = name;
                 document.getElementById('startUserEmail').textContent = this.user.email || '☁️ Supabase 云端已连接';
-                if (avatar) {
-                    document.getElementById('startUserAvatar').src = avatar;
-                    headerAvatar.src = avatar;
-                    headerAvatar.classList.remove('hidden');
-                    headerGuestIcon.classList.add('hidden');
-                }
 
                 headerName.textContent = name;
                 headerBtn.textContent = '退出账号';
@@ -580,11 +607,9 @@
             } else {
                 guestBox?.classList.remove('hidden');
                 userBox?.classList.add('hidden');
-                headerAvatar.classList.add('hidden');
-                headerGuestIcon.classList.remove('hidden');
                 headerName.textContent = '访客指挥官';
-                headerBtn.textContent = 'Google 登录';
-                headerBtn.onclick = () => this.signInWithGoogle();
+                headerBtn.textContent = '邮箱登录';
+                headerBtn.onclick = () => this.openLoginModal();
                 this.setSyncBadge('本地存档', 'slate');
             }
         }
@@ -897,7 +922,6 @@
             try {
                 localStorage.setItem('starship_commander_save_v3', JSON.stringify(this.state));
             } catch (e) {}
-            // 若已登录 Supabase，自动触发节流云端同步
             if (supaManager.user) {
                 supaManager.scheduleCloudSave(this.state);
             }
@@ -911,7 +935,7 @@
             if (supaManager.user) {
                 supaManager.pushSaveToCloud(this.state, showMsg);
             } else if (showMsg) {
-                this.showToast('💾 本地存档已保存（登录 Google 可开启云端同步）');
+                this.showToast('💾 本地存档已保存（登录邮箱可开启云端同步）');
             }
         }
 
