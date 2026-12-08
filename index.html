@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <script>
-    window.onerror = function(msg, url, line) { alert("报错行号: " + line + "\n原因: " + msg); };
-    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>星际战争晋升模拟器：从列兵五到最高指挥官</title>
@@ -1444,7 +1441,6 @@
             this.updateHeaderHUD();
             this.renderTabContent();
         }
-
         replayCurrentSector() {
             document.getElementById('sectorVictoryOverlay').classList.add('hidden');
             this.sectorCleared = false;
@@ -1464,6 +1460,33 @@
             this.renderTabContent();
             this.showToast('♾️ 已开启无尽巡逻模式，攒够军衔即可进军下一战区！');
         }
+
+        advanceToNextSector() {
+            const nextIdx = this.state.sectorIdx + 1;
+            if (nextIdx < SECTORS.length) {
+                this.selectSector(nextIdx);
+            }
+        }
+
+        checkAutoPromote() {
+            let promoted = false;
+            let isMajorPromotion = false;
+
+            while (this.state.rankIdx < RANKS.length - 1) {
+                const currRank = RANKS[this.state.rankIdx];
+                if (this.state.xp >= currRank.xpReq) {
+                    this.state.xp -= currRank.xpReq;
+                    const prevMajor = currRank.majorIdx;
+                    this.state.rankIdx += 1;
+                    promoted = true;
+                    if (RANKS[this.state.rankIdx].majorIdx > prevMajor) {
+                        isMajorPromotion = true;
+                    }
+                } else {
+                    break;
+                }
+            }
+
             if (promoted) {
                 const finalRank = RANKS[this.state.rankIdx];
                 this.recalculateStats(true);
@@ -1481,7 +1504,7 @@
                 this.updateEndlessNextBtn();
             }
         }
-        
+
         updateEndlessNextBtn() {
             const btn = document.getElementById('endlessNextSectorBtn');
             const nextSector = SECTORS[this.state.sectorIdx + 1];
@@ -1501,7 +1524,7 @@
                 btn.className = 'absolute top-3 right-3 z-10 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-700 cursor-not-allowed';
             }
         }
-        
+
         buyUpgrade(id) {
             this.sound.init();
             const def = UPGRADE_DEFS.find(u => u.id === id);
