@@ -362,7 +362,7 @@
         <!-- 右侧：指挥官升级、舰队编成与军衔晋升面板 (占 5 列) -->
         <section class="lg:col-span-5 flex flex-col glass-panel rounded-2xl overflow-hidden border border-cyan-500/30 h-[530px] lg:h-[600px]">
             <!-- 导航标签页 -->
-            <div class="grid grid-cols-4 bg-slate-900/95 border-b border-slate-800 p-1.5 gap-1 shrink-0">
+            <div class="grid grid-cols-5 bg-slate-900/95 border-b border-slate-800 p-1.5 gap-1 shrink-0">
                 <button onclick="game.switchTab('upgrades')" id="tab-upgrades" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold bg-cyan-600/30 text-cyan-200 border border-cyan-400/50 cursor-pointer transition">
                     🔫 军械改装
                 </button>
@@ -375,6 +375,8 @@
                 <button onclick="game.switchTab('ranks')" id="tab-ranks" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition">
                     🎖️ 晋升序列
                 </button>
+                <button id="tab-leaderboard" onclick="game.switchTab('leaderboard')" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition">
+                    🏆 排行</button>
             </div>
 
             <!-- 面板动态内容区 -->
@@ -645,6 +647,36 @@
 
     const supaManager = new SupabaseManager();
     window.supaManager = supaManager;
+            supaManager.syncLeaderboard = async function(gameInstance) {
+        if (!this.client || !this.user) return;
+        const now = Date.now();
+        if (now - (this._lastLbSync || 0) < 5000) return;
+        this._lastLbSync = now;
+
+        const rank = RANKS[gameInstance.state.rankIdx] || RANKS[0];
+        const nickname = this.user.email ? this.user.email.split('@')[0] : '联邦指挥官';
+
+        await this.client.from('leaderboard').upsert({
+            user_id: this.user.id,
+            nickname: nickname,
+            rank_idx: gameInstance.state.rankIdx,
+            rank_title: rank.title,
+            combat_power: Math.floor(gameInstance.getCombatPower()),
+            total_kills: Math.floor(gameInstance.state.totalKills || 0),
+            updated_at: new Date().toISOString()
+        });
+    };
+
+    supaManager.fetchLeaderboard = async function() {
+        if (!this.client) return [];
+        const { data, error } = await this.client
+            .from('leaderboard')
+            .select('*')
+            .order('rank_idx', { ascending: false })
+            .order('combat_power', { ascending: false })
+            .limit(20);
+        return error ? [] : (data || []);
+    };
 
     // ==================== Web Audio API 科幻合成音效 ====================
     class SciFiAudio {
@@ -963,6 +995,7 @@
             if (supaManager.user) {
                 supaManager.scheduleCloudSave(this.state);
             }
+            if (typeof supaManager !== 'undefined') supaManager.syncLeaderboard(this);
         }
 
         saveGame(showMsg = false) {
@@ -2139,7 +2172,7 @@
         // ==================== UI 刷新与四栏面板渲染 ====================
         switchTab(tab) {
             this.activeTab = tab;
-            ['upgrades', 'fleet', 'sectors', 'ranks'].forEach(t => {
+            ['upgrades', 'fleet', 'sectors', 'ranks', 'leaderboard'].forEach(t => {
                 const btn = document.getElementById(`tab-${t}`);
                 if (!btn) return;
                 btn.className = t === tab
@@ -2339,8 +2372,39 @@
                         </div>
                     `;
                 }).join('');
-            }
+                    } else if (this.activeTab === 'leaderboard') {
+            box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">正在连接星际战绩数据库...</div>`;
+            supaManager.syncLeaderboard(this).then(() => supaManager.fetchLeaderboard()).then(list => {
+                if (this.activeTab !== 'leaderboard') return;
+                if (!list.length) {
+                    box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">暂无上榜数据（登录后自动上传战绩）</div>`;
+                    return;
+                }
+                const myId = supaManager.user?.id;
+                box.innerHTML = list.map((row, idx) => {
+                    const isMe = myId && row.user_id === myId;
+                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                    return `
+                        <div class="bg-slate-900/85 border ${isMe ? 'border-amber-400 bg-amber-950/20' : 'border-slate-800'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 text-center font-sci font-bold text-sm ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">${medal}</span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-bold text-xs text-white truncate">${row.nickname}</span>${isMe ? '<span class="text-[10px] px-1 rounded bg-amber-500/30 text-amber-200">我</span>' : ''}
+                                    </div>
+                                    <div class="text-[11px] text-cyan-300">${row.rank_title} · 击杀 ${this.formatNumber(row.total_kills)}</div>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-[10px] text-slate-400">总战力</div>
+                                <div class="font-sci font-bold text-xs text-amber-300">${this.formatNumber(row.combat_power)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            });
         }
+    }
 
         showToast(msg) {
             const banner = document.getElementById('toastBanner');
