@@ -671,16 +671,17 @@
             }
         };
 
-    supaManager.fetchLeaderboard = async function() {
-        if (!this.client) return [];
-        const { data, error } = await this.client
-            .from('leaderboard')
-            .select('*')
-            .order('rank_idx', { ascending: false })
-            .order('combat_power', { ascending: false })
-            .limit(20);
-        return error ? [] : (data || []);
-    };
+         supaManager.fetchLeaderboard = async function() {
+            if (!this.client) return { error: '客户端未初始化' };
+            const { data, error } = await this.client
+                .from('leaderboard')
+                .select('*')
+                .order('rank_idx', { ascending: false })
+                .order('combat_power', { ascending: false })
+                .limit(20);
+            if (error) return { error: error.message };
+            return { data: data || [] };
+        };
 
     // ==================== Web Audio API 科幻合成音效 ====================
     class SciFiAudio {
@@ -2384,8 +2385,13 @@
                     return null;
                          }
                     return supaManager.fetchLeaderboard();
-                         }).then(list => {
-                if (!list) return;
+            }).then(res => {
+                if (!res) return;
+                if (res.error && this.activeTab === 'leaderboard') {
+                    box.innerHTML = `<div class="text-center text-xs text-rose-400 py-8 px-4">读取出错：${res.error}</div>`;
+                    return;
+                }
+                const list = res.data || [];
                 if (this.activeTab !== 'leaderboard') return;
                 if (!list.length) {
                     box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">暂无上榜数据（登录后自动上传战绩）</div>`;
