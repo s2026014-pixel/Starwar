@@ -1751,6 +1751,10 @@
 
             if (!this.gameStarted || this.sectorCleared) return;
 
+           if (this.state.xp >= RANKS[this.state.rankIdx].xpReq) {
+             this.checkAutoPromote();
+         }
+
             if (this.player.shield < this.player.maxShield) {
                 this.player.shield = Math.min(this.player.maxShield, this.player.shield + this.stats.shieldRegen * dt);
             }
