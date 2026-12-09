@@ -647,25 +647,29 @@
 
     const supaManager = new SupabaseManager();
     window.supaManager = supaManager;
-            supaManager.syncLeaderboard = async function(gameInstance) {
-        if (!this.client || !this.user) return;
-        const now = Date.now();
-        if (now - (this._lastLbSync || 0) < 5000) return;
-        this._lastLbSync = now;
-
-        const rank = RANKS[gameInstance.state.rankIdx] || RANKS[0];
-        const nickname = this.user.email ? this.user.email.split('@')[0] : '联邦指挥官';
-
-        await this.client.from('leaderboard').upsert({
-            user_id: this.user.id,
-            nickname: nickname,
-            rank_idx: gameInstance.state.rankIdx,
-            rank_title: rank.title,
-            combat_power: Math.floor(gameInstance.getCombatPower()),
-            total_kills: Math.floor(gameInstance.state.totalKills || 0),
-            updated_at: new Date().toISOString()
-        });
-    };
+        supaManager.syncLeaderboard = async function(gameInstance, force = false) {
+            if (!this.client || !this.user || !gameInstance) return '未检测到登录状态';
+            const now = Date.now();
+            if (!force && (now - (this._lastLbSync || 0) < 5000)) return null;
+            this._lastLbSync = now;
+            try {
+                const rank = (typeof RANKS !== 'undefined' && RANKS[gameInstance.state.rankIdx]) || { title: '列兵五' };
+                const nickname = this.user.email ? this.user.email.split('@')[0] : '联邦指挥官';
+                const cp = typeof gameInstance.getCombatPower === 'function' ? gameInstance.getCombatPower() : 0;
+                const { error } = await this.client.from('leaderboard').upsert({
+                    user_id: this.user.id,
+                    nickname: nickname,
+                    rank_idx: Number(gameInstance.state.rankIdx) || 0,
+                    rank_title: rank.title,
+                    combat_power: Math.floor(Number(cp) || 0),
+                    total_kills: Math.floor(Number(gameInstance.state.totalKills) || 0),
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'user_id' });
+                return error ? error.message : null;
+            } catch (e) {
+                return e.message || String(e);
+            }
+        };
 
     supaManager.fetchLeaderboard = async function() {
         if (!this.client) return [];
@@ -2374,7 +2378,14 @@
                 }).join('');
                     } else if (this.activeTab === 'leaderboard') {
             box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">正在连接星际战绩数据库...</div>`;
-            supaManager.syncLeaderboard(this).then(() => supaManager.fetchLeaderboard()).then(list => {
+            supaManager.syncLeaderboard(this, true).then(err => {
+                    if (err && this.activeTab === 'leaderboard') {
+            box.innerHTML = `<div class="text-center text-xs text-rose-400 py-8 px-4">同步出错：${err}</div>`;
+                    return null;
+                         }
+                    return supaManager.fetchLeaderboard();
+                         }).then(list => {
+                if (!list) return;
                 if (this.activeTab !== 'leaderboard') return;
                 if (!list.length) {
                     box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">暂无上榜数据（登录后自动上传战绩）</div>`;
