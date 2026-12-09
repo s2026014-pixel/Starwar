@@ -791,7 +791,7 @@
 
     const UPGRADE_DEFS = [
         { id: 'weaponDmg', name: '高能粒子主炮', icon: '🔫', desc: '提升单发激光/等离子主炮基础伤害', baseCost: 45, costMult: 1.48, maxLv: 99 },
-        { id: 'fireRate', name: '超频冷却装填器', icon: '⚡', desc: '大幅缩短主武器射击间隔，倾泻弹幕', baseCost: 70, costMult: 1.58, maxLv: 30 },
+        { id: 'fireRate', name: '超频冷却装填器', icon: '⚡', desc: '大幅缩短主武器射击间隔，倾泻弹幕', baseCost: 70, costMult: 1.58, maxLv: 999999 },
         { id: 'multiShot', name: '多联装平行炮管', icon: '🔱', desc: '增加正前方同时发射的弹道数量 (最高7连发)', baseCost: 320, costMult: 2.9, maxLv: 7 },
         { id: 'maxHp', name: '纳米泰坦合金装甲', icon: '🛡️', desc: '大幅提高座驾最大装甲耐久度', baseCost: 50, costMult: 1.45, maxLv: 99 },
         { id: 'shield', name: '偏导能量护盾发生器', icon: '💠', desc: '增加能量护盾上限并加快每秒充能速度', baseCost: 60, costMult: 1.5, maxLv: 99 },
@@ -1193,7 +1193,7 @@
 
             this.stats = {
                 damage: Math.round((14 + (u.weaponDmg - 1) * 9) * Math.pow(1.08, u.weaponDmg - 1) * rankScale),
-                fireInterval: Math.max(0.08, 0.36 * Math.pow(0.935, u.fireRate - 1)),
+                fireInterval: 36 / (100 + (u.fireRate - 1) * 20),
                 multiShot: u.multiShot,
                 maxHp: Math.round((100 + (u.maxHp - 1) * 45) * rankScale),
                 maxShield: Math.round((50 + (u.shield - 1) * 30) * rankScale),
