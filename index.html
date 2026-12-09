@@ -826,12 +826,12 @@
             return {
                 ...supremeTemplate,
                 subIdx: tier - 1,
-                title: `${supremeTemplate.title} ${tier}`,
+                title: `${supremeTemplate.title} ${tier}⭐`,
                 majorTitle: supremeTemplate.title,
-                en: `${supremeTemplate.en} ${tier}`,
+                en: `${supremeTemplate.en} ${tier}⭐`,
                 xpReq: Math.round(65000 * Math.pow(1.15, tier - 1)),
                 goldBonus: goldMult,
-                stageTag: `10-${tier}`,
+                stageTag: `10-${tier}⭐`,
                 perk: `${supremeTemplate.perk} · 巅峰第 ${tier} 阶全属性额外 +${tier * 12}%`
             };
         }
