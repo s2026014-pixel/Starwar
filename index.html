@@ -1556,7 +1556,7 @@
                 nextBtn.disabled = true;
                 nextBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50';
             }
-
+            this.checkAutoPromote();
             document.getElementById('sectorVictoryOverlay').classList.remove('hidden');
             this.updateHeaderHUD();
             this.renderTabContent();
@@ -1579,6 +1579,12 @@
             this.projectiles = [];
             this.particles = [];
             this.handleResize();
+            this.enemies = [];
+            this.projectiles = [];
+            this.particles = [];
+            this.handleResize();
+            this.checkAutoPromote();
+            this.recalculateStats(true);
             this.recalculateStats(true);
             this.spawnEnemy(false);
             this.spawnEnemy(false);
