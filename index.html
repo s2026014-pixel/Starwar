@@ -1585,16 +1585,22 @@
             }
         }
         replayCurrentSector() {
-            document.getElementById('sectorVictoryOverlay').classList.add('hidden');
+            this.sound.init();
+            const overlay = document.getElementById('sectorVictoryOverlay');
+            if (overlay) overlay.classList.add('hidden');
+            this.gameStarted = true;
             this.sectorCleared = false;
             this.endlessMode = true;
             this.bossActive = false;
             this.isRespawning = false;
+            this.respawnTimer = 0;
             this.wave = 1;
             this.waveKills = 0;
-            this.spawnTimer = 0.4;
+            this.spawnTimer = 0.2;
             this.enemies = [];
             this.projectiles = [];
+            this.particles = [];
+            this.handleResize();
             this.recalculateStats(true);
             this.spawnEnemy(false);
             this.spawnEnemy(false);
@@ -1716,17 +1722,29 @@
             const rank = RANKS[this.state.rankIdx];
             if (!sector || rank.majorIdx < sector.reqMajorIdx) return;
 
-            document.getElementById('sectorVictoryOverlay').classList.add('hidden');
+            this.sound.init();
+            const overlay = document.getElementById('sectorVictoryOverlay');
+            if (overlay) overlay.classList.add('hidden');
+            const startOverlay = document.getElementById('startScreenOverlay');
+            if (startOverlay) startOverlay.classList.add('hidden');
+
             this.state.sectorIdx = idx;
+            this.gameStarted = true;
             this.sectorCleared = false;
             this.endlessMode = false;
+            this.isRespawning = false;
+            this.respawnTimer = 0;
             this.wave = 1;
             this.waveKills = 0;
             this.waveTarget = 8;
+            this.spawnTimer = 0.2;
             this.bossActive = false;
             this.enemies = [];
             this.projectiles = [];
+            this.particles = [];
+            this.handleResize();
             this.recalculateStats(true);
+            this.spawnEnemy(false);
             this.saveState();
             this.showToast(`🌌 舰队已跃迁至【${sector.name}】！`);
             this.updateEndlessNextBtn();
