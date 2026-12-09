@@ -1605,7 +1605,7 @@
             let promoted = false;
             let isMajorPromotion = false;
 
-            while (this.state.rankIdx < RANKS.length - 1) {
+                while (Number.isFinite(RANKS[this.state.rankIdx]?.xpReq)) {
                 const currRank = RANKS[this.state.rankIdx];
                 if (this.state.xp >= currRank.xpReq) {
                     this.state.xp -= currRank.xpReq;
