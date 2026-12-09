@@ -1836,8 +1836,10 @@
         this.player.x = Math.max(32, Math.min(this.width * 0.62, this.player.x));
         this.player.y = Math.max(32, Math.min(this.height - 32, this.player.y));
             this.player.fireTimer -= dt;
-            if (this.player.fireTimer <= 0) {
-                this.player.fireTimer = this.stats.fireInterval;
+            let burstGuard = 0;
+            while (this.player.fireTimer <= 0 && burstGuard < 20) {
+                this.player.fireTimer += this.stats.fireInterval;
+                burstGuard++;
                 const count = this.stats.multiShot;
                 const spacing = 9;
                 for (let i = 0; i < count; i++) {
