@@ -718,16 +718,16 @@
     const SUB_RANKS_ROMAN = ['V', 'IV', 'III', 'II', 'I'];
 
     const BASE_RANKS = [
-        { level: 1, title: '列兵', en: 'PRIVATE', icon: '🪖', baseXp: 35, shipName: '单兵外骨骼装甲 MK-I', shipType: 'mech', maxFleet: 0, goldBonus: 1.0, perk: '基础单兵脉冲步枪作战' },
-        { level: 2, title: '士官', en: 'SERGEANT', icon: '🎖️', baseXp: 95, shipName: '重装突击外骨骼 MK-II', shipType: 'mech', maxFleet: 2, goldBonus: 1.2, perk: '解锁 2 艘无人僚机指挥权 · 金币 +20%' },
-        { level: 3, title: '少尉', en: 'ENSIGN', icon: '✈️', baseXp: 230, shipName: '“游隼”星际截击机', shipType: 'fighter', maxFleet: 4, goldBonus: 1.45, perk: '配发单人星际战机 · 舰队上限 4 · 金币 +45%' },
-        { level: 4, title: '中尉', en: 'LIEUTENANT', icon: '🚀', baseXp: 540, shipName: '“雷霆”重型突击艇', shipType: 'fighter', maxFleet: 6, goldBonus: 1.75, perk: '解锁武装护卫舰编制 · 舰队上限 6 · 金币 +75%' },
-        { level: 5, title: '上尉', en: 'CAPTAIN', icon: '🛸', baseXp: 1250, shipName: '“无畏”快速护卫舰', shipType: 'corvette', maxFleet: 9, goldBonus: 2.2, perk: '正式晋升舰长 · 舰队上限 9 · 金币 2.2x' },
-        { level: 6, title: '少校', en: 'MAJOR', icon: '🛰️', baseXp: 2800, shipName: '“神盾”战术驱逐舰', shipType: 'corvette', maxFleet: 12, goldBonus: 2.8, perk: '解锁重型巡洋舰编制 · 舰队上限 12 · 金币 2.8x' },
-        { level: 7, title: '上校', en: 'COLONEL', icon: '⚔️', baseXp: 6200, shipName: '“征服者”重型巡洋舰', shipType: 'cruiser', maxFleet: 16, goldBonus: 3.6, perk: '分舰队指挥官 · 舰队上限 16 · 金币 3.6x' },
-        { level: 8, title: '准将', en: 'COMMODORE', icon: '🛡️', baseXp: 13500, shipName: '“泰坦尼克”战列巡洋舰', shipType: 'cruiser', maxFleet: 20, goldBonus: 4.8, perk: '解锁无畏战列舰编制 · 舰队上限 20 · 金币 4.8x' },
-        { level: 9, title: '元帅', en: 'FLEET ADMIRAL', icon: '🌟', baseXp: 29000, shipName: '“帝皇之怒”无畏战列舰', shipType: 'titan', maxFleet: 25, goldBonus: 6.5, perk: '解锁泰坦母舰编制 · 舰队上限 25 · 金币 6.5x' },
-        { level: 10, title: '最高指挥官', en: 'SUPREME COMMANDER', icon: '👑', baseXp: Infinity, shipName: '“银河主宰”终极泰坦旗舰', shipType: 'titan', maxFleet: 32, goldBonus: 9.5, perk: '联邦最高统帅 · 全舰队 32 艘满编 · 金币 9.5x' }
+        { level: 1, title: '列兵', en: 'PRIVATE', icon: '🪖', baseXp: 35, shipName: '单兵外骨骼装甲 MK-I', shipType: 'mech', maxFleet: 0, goldBonus: 0.85, perk: '基础单兵脉冲步枪作战' },
+        { level: 2, title: '士官', en: 'SERGEANT', icon: '🎖️', baseXp: 95, shipName: '重装突击外骨骼 MK-II', shipType: 'mech', maxFleet: 2, goldBonus: 1.0, perk: '解锁 2 艘无人僚机指挥权 · 金币 +15%' },
+        { level: 3, title: '少尉', en: 'ENSIGN', icon: '✈️', baseXp: 230, shipName: '“游隼”星际截击机', shipType: 'fighter', maxFleet: 4, goldBonus: 1.15, perk: '配发单人星际战机 · 舰队上限 4 · 金币 +30%' },
+        { level: 4, title: '中尉', en: 'LIEUTENANT', icon: '🚀', baseXp: 540, shipName: '“雷霆”重型突击艇', shipType: 'fighter', maxFleet: 6, goldBonus: 1.35, perk: '解锁武装护卫舰编制 · 舰队上限 6 · 金币 +55%' },
+        { level: 5, title: '上尉', en: 'CAPTAIN', icon: '🛸', baseXp: 1250, shipName: '“无畏”快速护卫舰', shipType: 'corvette', maxFleet: 9, goldBonus: 1.6, perk: '正式晋升舰长 · 舰队上限 9 · 金币 1.6x' },
+        { level: 6, title: '少校', en: 'MAJOR', icon: '🛰️', baseXp: 2800, shipName: '“神盾”战术驱逐舰', shipType: 'corvette', maxFleet: 12, goldBonus: 1.95, perk: '解锁重型巡洋舰编制 · 舰队上限 12 · 金币 1.95x' },
+        { level: 7, title: '上校', en: 'COLONEL', icon: '⚔️', baseXp: 6200, shipName: '“征服者”重型巡洋舰', shipType: 'cruiser', maxFleet: 16, goldBonus: 2.4, perk: '分舰队指挥官 · 舰队上限 16 · 金币 2.4x' },
+        { level: 8, title: '准将', en: 'COMMODORE', icon: '🛡️', baseXp: 13500, shipName: '“泰坦尼克”战列巡洋舰', shipType: 'cruiser', maxFleet: 20, goldBonus: 3.0, perk: '解锁无畏战列舰编制 · 舰队上限 20 · 金币 3.0x' },
+        { level: 9, title: '元帅', en: 'FLEET ADMIRAL', icon: '🌟', baseXp: 29000, shipName: '“帝皇之怒”无畏战列舰', shipType: 'titan', maxFleet: 25, goldBonus: 3.8, perk: '解锁泰坦母舰编制 · 舰队上限 25 · 金币 3.8x' },
+        { level: 10, title: '最高指挥官', en: 'SUPREME COMMANDER', icon: '👑', baseXp: Infinity, shipName: '“银河主宰”终极泰坦旗舰', shipType: 'titan', maxFleet: 32, goldBonus: 5.0, perk: '联邦最高统帅 · 全舰队 32 艘满编 · 金币 5.0x' }
     ];
 
     const RANKS = [];
@@ -742,7 +742,7 @@
             });
         } else {
             for (let s = 0; s < 5; s++) {
-                const subGoldMult = Number((base.goldBonus * (1 + s * 0.04)).toFixed(2));
+                const subGoldMult = Number((base.goldBonus * (1 + s * 0.025)).toFixed(2));
                 RANKS.push({
                     ...base,
                     majorIdx: bIdx,
@@ -762,29 +762,29 @@
     });
 
     const UPGRADE_DEFS = [
-        { id: 'weaponDmg', name: '高能粒子主炮', icon: '🔫', desc: '提升单发激光/等离子主炮基础伤害', baseCost: 25, costMult: 1.38, maxLv: 99 },
-        { id: 'fireRate', name: '超频冷却装填器', icon: '⚡', desc: '大幅缩短主武器射击间隔，倾泻弹幕', baseCost: 40, costMult: 1.48, maxLv: 30 },
-        { id: 'multiShot', name: '多联装平行炮管', icon: '🔱', desc: '增加正前方同时发射的弹道数量 (最高7连发)', baseCost: 180, costMult: 2.6, maxLv: 7 },
-        { id: 'maxHp', name: '纳米泰坦合金装甲', icon: '🛡️', desc: '大幅提高座驾最大装甲耐久度', baseCost: 30, costMult: 1.36, maxLv: 99 },
-        { id: 'shield', name: '偏导能量护盾发生器', icon: '💠', desc: '增加能量护盾上限并加快每秒充能速度', baseCost: 35, costMult: 1.4, maxLv: 99 },
-        { id: 'goldTech', name: '战利品纳米回收仪', icon: '🪙', desc: '摧毁敌舰时额外解析并掠夺更多星际金币', baseCost: 60, costMult: 1.55, maxLv: 50 }
+        { id: 'weaponDmg', name: '高能粒子主炮', icon: '🔫', desc: '提升单发激光/等离子主炮基础伤害', baseCost: 45, costMult: 1.48, maxLv: 99 },
+        { id: 'fireRate', name: '超频冷却装填器', icon: '⚡', desc: '大幅缩短主武器射击间隔，倾泻弹幕', baseCost: 70, costMult: 1.58, maxLv: 30 },
+        { id: 'multiShot', name: '多联装平行炮管', icon: '🔱', desc: '增加正前方同时发射的弹道数量 (最高7连发)', baseCost: 320, costMult: 2.9, maxLv: 7 },
+        { id: 'maxHp', name: '纳米泰坦合金装甲', icon: '🛡️', desc: '大幅提高座驾最大装甲耐久度', baseCost: 50, costMult: 1.45, maxLv: 99 },
+        { id: 'shield', name: '偏导能量护盾发生器', icon: '💠', desc: '增加能量护盾上限并加快每秒充能速度', baseCost: 60, costMult: 1.5, maxLv: 99 },
+        { id: 'goldTech', name: '战利品纳米回收仪', icon: '🪙', desc: '摧毁敌舰时额外解析并掠夺更多星际金币', baseCost: 110, costMult: 1.68, maxLv: 50 }
     ];
 
     const FLEET_DEFS = [
-        { id: 'drone', name: '“黄蜂”无人战术僚机', icon: '🛸', unlockMajorIdx: 1, baseCost: 80, costMult: 1.25, dps: 16, color: '#38bdf8', size: 7, desc: '自动环绕旗舰索敌，提供高频点射掩护' },
-        { id: 'frigate', name: '“长矛”武装护卫舰', icon: '🚀', unlockMajorIdx: 3, baseCost: 360, costMult: 1.3, dps: 55, color: '#34d399', size: 11, desc: '配备双联装脉冲炮，负责拦截中小型敌机' },
-        { id: 'cruiser', name: '“堡垒”重型巡洋舰', icon: '🛰️', unlockMajorIdx: 5, baseCost: 1650, costMult: 1.35, dps: 210, color: '#a78bfa', size: 15, desc: '重装甲火力平台，发射高穿透重型光束' },
-        { id: 'battleship', name: '“天启”无畏战列舰', icon: '⚔️', unlockMajorIdx: 7, baseCost: 7500, costMult: 1.4, dps: 820, color: '#f472b6', size: 19, desc: '主力决战巨舰，齐射高爆等离子鱼雷' },
-        { id: 'titanShip', name: '“星河方舟”泰坦母舰', icon: '👑', unlockMajorIdx: 8, baseCost: 32000, costMult: 1.48, dps: 3200, color: '#fbbf24', size: 24, desc: '遮天蔽日的终极战争机器，毁灭一切抵抗' }
+        { id: 'drone', name: '“黄蜂”无人战术僚机', icon: '🛸', unlockMajorIdx: 1, baseCost: 150, costMult: 1.35, dps: 16, color: '#38bdf8', size: 7, desc: '自动环绕旗舰索敌，提供高频点射掩护' },
+        { id: 'frigate', name: '“长矛”武装护卫舰', icon: '🚀', unlockMajorIdx: 3, baseCost: 680, costMult: 1.4, dps: 55, color: '#34d399', size: 11, desc: '配备双联装脉冲炮，负责拦截中小型敌机' },
+        { id: 'cruiser', name: '“堡垒”重型巡洋舰', icon: '🛰️', unlockMajorIdx: 5, baseCost: 3200, costMult: 1.45, dps: 210, color: '#a78bfa', size: 15, desc: '重装甲火力平台，发射高穿透重型光束' },
+        { id: 'battleship', name: '“天启”无畏战列舰', icon: '⚔️', unlockMajorIdx: 7, baseCost: 14500, costMult: 1.5, dps: 820, color: '#f472b6', size: 19, desc: '主力决战巨舰，齐射高爆等离子鱼雷' },
+        { id: 'titanShip', name: '“星河方舟”泰坦母舰', icon: '👑', unlockMajorIdx: 8, baseCost: 62000, costMult: 1.58, dps: 3200, color: '#fbbf24', size: 24, desc: '遮天蔽日的终极战争机器，毁灭一切抵抗' }
     ];
 
     const SECTORS = [
-        { id: 0, name: '第1战区 · 边境小行星带', reqMajorIdx: 0, hpMult: 1.0, rewardMult: 1.0, clearGold: 220, clearXp: 25, bgAccent: '#0f172a', bossName: '海盗改装采矿母舰' },
-        { id: 1, name: '第2战区 · 猎户座前哨站', reqMajorIdx: 1, hpMult: 2.6, rewardMult: 2.2, clearGold: 650, clearXp: 65, bgAccent: '#0c192c', bossName: '叛军“铁幕”巡洋舰' },
-        { id: 2, name: '第3战区 · 绯红星云要塞', reqMajorIdx: 3, hpMult: 7.0, rewardMult: 5.0, clearGold: 1800, clearXp: 160, bgAccent: '#1f1024', bossName: '异星虫巢利维坦' },
-        { id: 3, name: '第4战区 · 泰坦重工船坞', reqMajorIdx: 5, hpMult: 20.0, rewardMult: 12.0, clearGold: 5200, clearXp: 420, bgAccent: '#111c26', bossName: '失控实验型歼星舰' },
-        { id: 4, name: '第5战区 · 暗物质裂隙', reqMajorIdx: 7, hpMult: 58.0, rewardMult: 30.0, clearGold: 15000, clearXp: 1150, bgAccent: '#18102b', bossName: '虚空收割者旗舰' },
-        { id: 5, name: '第6战区 · 帝国王座星域', reqMajorIdx: 8, hpMult: 170.0, rewardMult: 75.0, clearGold: 45000, clearXp: 3000, bgAccent: '#24150e', bossName: '银河霸主·终极主宰' }
+        { id: 0, name: '第1战区 · 边境小行星带', reqMajorIdx: 0, hpMult: 1.0, rewardMult: 0.75, clearGold: 150, clearXp: 25, bgAccent: '#0f172a', bossName: '海盗改装采矿母舰' },
+        { id: 1, name: '第2战区 · 猎户座前哨站', reqMajorIdx: 1, hpMult: 2.6, rewardMult: 1.6, clearGold: 420, clearXp: 65, bgAccent: '#0c192c', bossName: '叛军“铁幕”巡洋舰' },
+        { id: 2, name: '第3战区 · 绯红星云要塞', reqMajorIdx: 3, hpMult: 7.0, rewardMult: 3.4, clearGold: 1150, clearXp: 160, bgAccent: '#1f1024', bossName: '异星虫巢利维坦' },
+        { id: 3, name: '第4战区 · 泰坦重工船坞', reqMajorIdx: 5, hpMult: 20.0, rewardMult: 7.5, clearGold: 3200, clearXp: 420, bgAccent: '#111c26', bossName: '失控实验型歼星舰' },
+        { id: 4, name: '第5战区 · 暗物质裂隙', reqMajorIdx: 7, hpMult: 58.0, rewardMult: 18.0, clearGold: 9000, clearXp: 1150, bgAccent: '#18102b', bossName: '虚空收割者旗舰' },
+        { id: 5, name: '第6战区 · 帝国王座星域', reqMajorIdx: 8, hpMult: 170.0, rewardMult: 42.0, clearGold: 26000, clearXp: 3000, bgAccent: '#24150e', bossName: '银河霸主·终极主宰' }
     ];
 
     const WAVES_PER_SECTOR = 5;
