@@ -1723,8 +1723,8 @@
             if (!sector || rank.majorIdx < sector.reqMajorIdx) return;
 
             this.sound.init();
-            const overlay = document.getElementById('sectorVictoryOverlay');
-            if (overlay) overlay.classList.add('hidden');
+            const victoryOverlay = document.getElementById('sectorVictoryOverlay');
+            if (victoryOverlay) victoryOverlay.classList.add('hidden');
             const startOverlay = document.getElementById('startScreenOverlay');
             if (startOverlay) startOverlay.classList.add('hidden');
 
@@ -1742,8 +1742,12 @@
             this.enemies = [];
             this.projectiles = [];
             this.particles = [];
+            this.floatingTexts = [];
+            this.lastTime = performance.now();
+
             this.handleResize();
             this.recalculateStats(true);
+            this.spawnEnemy(false);
             this.spawnEnemy(false);
             this.saveState();
             this.showToast(`🌌 舰队已跃迁至【${sector.name}】！`);
@@ -1751,7 +1755,6 @@
             this.updateHeaderHUD();
             this.renderTabContent();
         }
-
         // ==================== 主循环更新与渲染 ====================
         update(dt) {
             this.stars.forEach(s => {
@@ -2349,10 +2352,16 @@
 
         start() {
             const loop = (now) => {
-                const dt = Math.min(0.05, (now - this.lastTime) / 1000);
-                this.lastTime = now;
-                this.update(dt);
-                this.render();
+                try {
+                    const rawDt = (now - (this.lastTime || now)) / 1000;
+                    const dt = Number.isFinite(rawDt) && rawDt > 0 ? Math.min(0.05, rawDt) : 0.016;
+                    this.lastTime = now;
+                    this.update(dt);
+                    this.render();
+                } catch (err) {
+                    console.error('主循环异常已自动恢复:', err);
+                    this.lastTime = performance.now();
+                }
                 requestAnimationFrame(loop);
             };
             requestAnimationFrame(loop);
