@@ -2366,12 +2366,26 @@
                     `;
                 }).join('');
             } else if (this.activeTab === 'ranks') {
+                const maxStarPreview = Math.max(5, rank.majorIdx === 9 ? rank.subIdx + 3 : 5);
                 box.innerHTML = BASE_RANKS.map((base, mIdx) => {
                     const isCurrentMajor = mIdx === rank.majorIdx;
                     const isPassedMajor = mIdx < rank.majorIdx;
-                    const subBadges = base.level === 10
-                        ? '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/50">联邦最高统帅独享荣耀</span>'
-                        : SUB_RANKS_CN.map((subName, sIdx) => {
+                    let subBadges = '';
+                    if (base.level === 10) {
+                        const starList = [];
+                        for (let t = 1; t <= maxStarPreview; t++) {
+                            let badgeStyle = 'bg-slate-800/80 text-slate-500 border-slate-700/60';
+                            if (isCurrentMajor && (t - 1) < rank.subIdx) {
+                                badgeStyle = 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40';
+                            } else if (isCurrentMajor && (t - 1) === rank.subIdx) {
+                                badgeStyle = 'bg-amber-500/30 text-amber-200 border-amber-400 font-bold shadow';
+                            }
+                            starList.push(`<span class="text-[10px] px-1.5 py-0.5 rounded border ${badgeStyle}">${base.title} ${t}⭐</span>`);
+                        }
+                        starList.push('<span class="text-[10px] px-1.5 py-0.5 rounded border bg-purple-950/60 text-purple-300 border-purple-500/40">♾️ 无上限</span>');
+                        subBadges = starList.join('');
+                    } else {
+                        subBadges = SUB_RANKS_CN.map((subName, sIdx) => {
                             let badgeStyle = 'bg-slate-800/80 text-slate-500 border-slate-700/60';
                             if (isPassedMajor || (isCurrentMajor && sIdx < rank.subIdx)) {
                                 badgeStyle = 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40';
@@ -2380,6 +2394,7 @@
                             }
                             return `<span class="text-[10px] px-1.5 py-0.5 rounded border ${badgeStyle}">${base.title}${subName}</span>`;
                         }).join('');
+                    }
 
                     return `
                         <div class="bg-slate-900/85 border ${isCurrentMajor ? 'border-amber-400' : 'border-slate-800'} rounded-xl p-3 space-y-2">
