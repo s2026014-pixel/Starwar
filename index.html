@@ -562,9 +562,15 @@
         }
 
         async pushSaveToCloud(gameState, showToast = false) {
-            if (!this.client || !this.user) return;
-            clearTimeout(this.syncTimer);
-            this.setSyncBadge('云端同步中...', 'amber');
+        if (!this.client || !this.user) return;
+        if (this.isPushing) return;
+        this.isPushing = true;
+        clearTimeout(this.syncTimer);
+        this.setSyncBadge('云端同步中...', 'amber');
+
+        try {
+            // 清洗存档对象，防止运行后混入循环引用或函数导致 JSON 序列化失败
+            const cleanState = JSON.parse(JSON.stringify(gameState));
 
             const { error } = await this.client
                 .from('player_saves')
@@ -572,15 +578,15 @@
                     user_id: this.user.id,
                     email: this.user.email || '',
                     display_name: this.getDisplayName(),
-                    game_state: gameState,
+                    game_state: cleanState,
                     updated_at: new Date().toISOString()
                 }, { onConflict: 'user_id' });
 
             if (error) {
                 console.error('上传云端存档失败:', error);
-                this.setSyncBadge('同步失败', 'rose');
+                this.setSyncBadge(`失败: ${error.code || error.message}`, 'rose');
                 if (showToast && window.game) {
-                    window.game.showToast('❌ 云端保存失败，请确认已在 SQL Editor 运行建表语句');
+                    window.game.showToast(`❌ 云端保存失败: ${error.message}`);
                 }
             } else {
                 this.setSyncBadge('☁️ 云端已同步', 'emerald');
@@ -588,6 +594,13 @@
                     window.game.showToast('☁️ 进度已安全同步至 Supabase 云端！');
                 }
             }
+        } catch (err) {
+            console.error('存档序列化异常:', err);
+            this.setSyncBadge('存档数据异常', 'rose');
+        } finally {
+            this.isPushing = false;
+        }
+    }
         }
 
         setSyncBadge(text, color) {
