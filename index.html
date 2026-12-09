@@ -9,6 +9,10 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Orbitron:wght@600;800;900&display=swap');
+                html, body, button, canvas, div {
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+        }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -391,8 +395,20 @@
             </div>
         </div>
     </div>
-
     <script>
+                // 彻底禁用 iOS / iPad Safari 双击放大与双指缩放
+        let lastTouchEndTime = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = Date.now();
+            if (now - lastTouchEndTime <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEndTime = now;
+        }, { passive: false });
+
+        document.addEventListener('gesturestart', function (event) {
+            event.preventDefault();
+        });
     // ==================== Supabase 配置与邮箱账号管理 ====================
     const SUPABASE_URL = 'https://rbqkkejbgyfdwceahcim.supabase.co';
     // ⚠️ 请把下面引号里的内容替换为你的 sb_publishable_... 公开密钥
