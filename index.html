@@ -795,36 +795,63 @@
         { level: 10, title: '最高指挥官', en: 'SUPREME COMMANDER', icon: '👑', baseXp: Infinity, shipName: '“银河主宰”终极泰坦旗舰', shipType: 'titan', maxFleet: 32, goldBonus: 5.0, perk: '联邦最高统帅 · 全舰队 32 艘满编 · 金币 5.0x' }
     ];
 
-    const RANKS = [];
-    BASE_RANKS.forEach((base, bIdx) => {
-        if (base.level === 10) {
-            RANKS.push({
-                ...base,
-                majorIdx: bIdx,
-                subIdx: 0,
-                xpReq: Infinity,
-                stageTag: 'MAX'
-            });
-        } else {
-            for (let s = 0; s < 5; s++) {
-                const subGoldMult = Number((base.goldBonus * (1 + s * 0.025)).toFixed(2));
-                RANKS.push({
-                    ...base,
-                    majorIdx: bIdx,
-                    subIdx: s,
-                    title: `${base.title}${SUB_RANKS_CN[s]}`,
-                    majorTitle: base.title,
-                    en: `${base.en} ${SUB_RANKS_ROMAN[s]}`,
-                    xpReq: Math.round(base.baseXp * Math.pow(1.18, s)),
-                    goldBonus: subGoldMult,
-                    stageTag: `${base.level}-${5 - s}`,
-                    perk: s === 4
-                        ? `${base.perk} · 晋升下一大军衔前最后考核`
-                        : `${base.perk} · 本阶全属性加成 +${s * 8}%`
-                });
+        const RAW_RANKS = [];
+        let supremeTemplate = null;
+        BASE_RANKS.forEach((base, bIdx) => {
+            if (base.level === 10) {
+                supremeTemplate = { ...base, majorIdx: bIdx };
+            } else {
+                for (let s = 0; s < 5; s++) {
+                    const subGoldMult = Number((base.goldBonus * (1 + s * 0.025)).toFixed(2));
+                    RAW_RANKS.push({
+                        ...base,
+                        majorIdx: bIdx,
+                        subIdx: s,
+                        title: `${base.title}${SUB_RANKS_CN[s]}`,
+                        majorTitle: base.title,
+                        en: `${base.en} ${SUB_RANKS_ROMAN[s]}`,
+                        xpReq: Math.round(base.baseXp * Math.pow(1.18, s)),
+                        goldBonus: subGoldMult,
+                        stageTag: `${base.level}-${5 - s}`,
+                        perk: s === 4
+                            ? `${base.perk} · 晋升下一大军衔前最后考核`
+                            : `${base.perk} · 本阶全属性加成 +${s * 8}%`
+                    });
+                }
             }
+        });
+
+        function buildSupremeRank(tier) {
+            const goldMult = Number((supremeTemplate.goldBonus * Math.pow(1.03, tier - 1)).toFixed(2));
+            return {
+                ...supremeTemplate,
+                subIdx: tier - 1,
+                title: `${supremeTemplate.title} ${tier}`,
+                majorTitle: supremeTemplate.title,
+                en: `${supremeTemplate.en} ${tier}`,
+                xpReq: Math.round(65000 * Math.pow(1.15, tier - 1)),
+                goldBonus: goldMult,
+                stageTag: `10-${tier}`,
+                perk: `${supremeTemplate.perk} · 巅峰第 ${tier} 阶全属性额外 +${tier * 12}%`
+            };
         }
-    });
+
+        // 预填前 5 阶最高指挥官（供晋升序列列表预览），索引 45 及以后通过 Proxy 实现真正无限无上限
+        for (let t = 1; t <= 5; t++) {
+            RAW_RANKS.push(buildSupremeRank(t));
+        }
+
+        const RANKS = new Proxy(RAW_RANKS, {
+            get(target, prop, receiver) {
+                if (typeof prop === 'string' && /^\d+$/.test(prop)) {
+                    const idx = Number(prop);
+                    if (idx >= target.length) {
+                        return buildSupremeRank(idx - 44);
+                    }
+                }
+                return Reflect.get(target, prop, receiver);
+            }
+        });
 
     const UPGRADE_DEFS = [
         { id: 'weaponDmg', name: '高能粒子主炮', icon: '🔫', desc: '提升单发激光/等离子主炮基础伤害', baseCost: 45, costMult: 1.48, maxLv: 99 },
