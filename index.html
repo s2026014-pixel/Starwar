@@ -2366,7 +2366,7 @@
                     box.innerHTML = list.map((row, idx) => {
                         const isMe = myId && row.user_id === myId;
                         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-                        const displayRankTitle = (row.rank_title || '').replace(/^(最高指挥官\s*\d+)(?!⭐)/, '$1⭐');
+                        const displayRankTitle = (row.rank_title || '').replace(/^(最高指挥官\s*\d+)(?![\d⭐])/, '$1⭐');
                         return `
                             <div class="bg-slate-900/85 border ${isMe ? 'border-amber-400 bg-amber-950/20' : 'border-slate-800'} rounded-xl p-2.5 flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2.5 min-w-0">
