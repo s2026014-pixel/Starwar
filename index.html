@@ -1775,29 +1775,45 @@
                 this.player.x += padVec.x * moveSpeed * dt;
                 this.player.y += padVec.y * moveSpeed * dt;
                 this.pointerTarget = null;
-            } else if (this.joystickVec.active) {
-                this.player.x += this.joystickVec.x * moveSpeed * dt;
-                this.player.y += this.joystickVec.y * moveSpeed * dt;
-            } else if (this.pointerTarget) {
-                const dx = this.pointerTarget.x - this.player.x;
-                const dy = this.pointerTarget.y - this.player.y;
-                const dist = Math.hypot(dx, dy);
-                if (dist > 3) {
-                    const step = Math.min(dist, moveSpeed * 1.35 * dt);
-                    this.player.x += (dx / dist) * step;
-                    this.player.y += (dy / dist) * step;
+        } else if (this.joystickVec.active) {
+            this.player.x += this.joystickVec.x * moveSpeed * dt;
+            this.player.y += this.joystickVec.y * moveSpeed * dt;
+        } else if (this.autoMode) {
+            let targetX = 140 + Math.sin(performance.now() * 0.0018) * 35;
+            let targetY = this.height * 0.5 + Math.sin(performance.now() * 0.0025) * 110;
+
+            if (this.enemies.length > 0) {
+                let bestEnemy = this.enemies[0];
+                for (const e of this.enemies) {
+                    if (e.x < bestEnemy.x) bestEnemy = e;
                 }
-            } else if (this.autoMode) {
-                const targetY = this.enemies.length > 0
-                    ? this.enemies[0].y
-                    : this.height * 0.5 + Math.sin(performance.now() * 0.002) * 90;
-                this.player.y += (targetY - this.player.y) * 3.5 * dt;
-                this.player.x += (130 - this.player.x) * 3.0 * dt;
+                targetY = bestEnemy.y;
             }
 
-            this.player.x = Math.max(32, Math.min(this.width * 0.62, this.player.x));
-            this.player.y = Math.max(32, Math.min(this.height - 32, this.player.y));
+            if (this.enemyProjectiles && this.enemyProjectiles.length > 0) {
+                for (const b of this.enemyProjectiles) {
+                    const dx = b.x - this.player.x;
+                    const dy = b.y - this.player.y;
+                    if (dx > -20 && dx < 220 && Math.abs(dy) < 55) {
+                        targetY = dy >= 0 ? this.player.y - 95 : this.player.y + 95;
+                        break;
+                    }
+                }
+            }
 
+            this.player.x += (targetX - this.player.x) * Math.min(1, 8 * dt);
+            this.player.y += (targetY - this.player.y) * Math.min(1, 9 * dt);
+
+            if (this.player.ultCooldown <= 0 && this.enemies.length >= 2 && this.triggerUltimate) {
+                this.triggerUltimate();
+            }
+        } else if (this.pointerTarget) {
+            this.player.x = this.pointerTarget.x;
+            this.player.y = this.pointerTarget.y;
+        }
+
+        this.player.x = Math.max(32, Math.min(this.width * 0.62, this.player.x));
+        this.player.y = Math.max(32, Math.min(this.height - 32, this.player.y));
             this.player.fireTimer -= dt;
             if (this.player.fireTimer <= 0) {
                 this.player.fireTimer = this.stats.fireInterval;
