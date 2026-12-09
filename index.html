@@ -2195,7 +2195,7 @@
             if (!box) return;
             const rank = RANKS[this.state.rankIdx];
 
-            if (this.activeTab === 'upgrades') {
+               if (this.activeTab === 'upgrades') {
                 box.innerHTML = UPGRADE_DEFS.map(u => {
                     const lv = this.state.upgrades[u.id] || 1;
                     const isMax = lv >= u.maxLv;
@@ -2332,51 +2332,52 @@
                         </div>
                     `;
                 }).join('');
-                    } else if (this.activeTab === 'leaderboard') {
-            box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">正在连接星际战绩数据库...</div>`;
-            supaManager.syncLeaderboard(this, true).then(err => {
+            } else if (this.activeTab === 'leaderboard') {
+                box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">正在连接星际战绩数据库...</div>`;
+                supaManager.syncLeaderboard(this, true).then(err => {
                     if (err && this.activeTab === 'leaderboard') {
-            box.innerHTML = `<div class="text-center text-xs text-rose-400 py-8 px-4">同步出错：${err}</div>`;
-                    return null;
-                         }
+                        box.innerHTML = `<div class="text-center text-xs text-rose-400 py-8 px-4">同步出错：${err}</div>`;
+                        return null;
+                    }
                     return supaManager.fetchLeaderboard();
-            }).then(res => {
-                if (!res) return;
-                if (res.error && this.activeTab === 'leaderboard') {
-                    box.innerHTML = `<div class="text-center text-xs text-rose-400 py-8 px-4">读取出错：${res.error}</div>`;
-                    return;
-                }
-                const list = res.data || [];
-                if (this.activeTab !== 'leaderboard') return;
-                if (!list.length) {
-                    box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">暂无上榜数据（登录后自动上传战绩）</div>`;
-                    return;
-                }
-                const myId = supaManager.user?.id;
-                box.innerHTML = list.map((row, idx) => {
-                    const isMe = myId && row.user_id === myId;
-                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-                    return `
-                        <div class="bg-slate-900/85 border ${isMe ? 'border-amber-400 bg-amber-950/20' : 'border-slate-800'} rounded-xl p-2.5 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-7 text-center font-sci font-bold text-sm ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">${medal}</span>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="font-bold text-xs text-white truncate">${row.nickname}</span>${isMe ? '<span class="text-[10px] px-1 rounded bg-amber-500/30 text-amber-200">我</span>' : ''}
+                }).then(res => {
+                    if (!res) return;
+                    if (res.error && this.activeTab === 'leaderboard') {
+                        box.innerHTML = `<div class="text-center text-xs text-rose-400 py-8 px-4">读取出错：${res.error}</div>`;
+                        return;
+                    }
+                    const list = res.data || [];
+                    if (this.activeTab !== 'leaderboard') return;
+                    if (!list.length) {
+                        box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">暂无上榜数据（登录后自动上传战绩）</div>`;
+                        return;
+                    }
+                    const myId = supaManager.user?.id;
+                    box.innerHTML = list.map((row, idx) => {
+                        const isMe = myId && row.user_id === myId;
+                        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                        const displayRankTitle = (row.rank_title || '').replace(/^(最高指挥官\s*\d+)(?!⭐)/, '$1⭐');
+                        return `
+                            <div class="bg-slate-900/85 border ${isMe ? 'border-amber-400 bg-amber-950/20' : 'border-slate-800'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-7 text-center font-sci font-bold text-sm ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">${medal}</span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="font-bold text-xs text-white truncate">${row.nickname}</span>${isMe ? '<span class="text-[10px] px-1 rounded bg-amber-500/30 text-amber-200">我</span>' : ''}
+                                        </div>
+                                        <div class="text-[11px] text-cyan-300">${displayRankTitle} · 击杀 ${this.formatNumber(row.total_kills)}</div>
                                     </div>
-                                    <div class="text-[11px] text-cyan-300">${row.rank_title} · 击杀 ${this.formatNumber(row.total_kills)}</div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="text-[10px] text-slate-400">总战力</div>
+                                    <div class="font-sci font-bold text-xs text-amber-300">${this.formatNumber(row.combat_power)}</div>
                                 </div>
                             </div>
-                            <div class="text-right shrink-0">
-                                <div class="text-[10px] text-slate-400">总战力</div>
-                                <div class="font-sci font-bold text-xs text-amber-300">${this.formatNumber(row.combat_power)}</div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            });
+                        `;
+                    }).join('');
+                });
+            }
         }
-    }
 
         showToast(msg) {
             const banner = document.getElementById('toastBanner');
