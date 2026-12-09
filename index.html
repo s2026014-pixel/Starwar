@@ -888,17 +888,24 @@
                 fleet: { ...def.fleet, ...(parsed.fleet || {}) }
             };
         }
-
+        getStorageKey() {
+            if (window.supaManager && window.supaManager.user) {
+                return `starship_commander_cloud_${window.supaManager.user.id}`;
+            }
+            return 'starship_commander_save_v3';
+        }
         loadLocalState() {
             try {
-                const raw = localStorage.getItem('starship_commander_save_v3');
+                const raw = localStorage.getItem(this.getStorageKey());
                 if (raw) return this.normalizeState(JSON.parse(raw));
             } catch (e) {}
             return this.getDefaultState();
         }
-
         applyLoadedState(rawState) {
             this.state = this.normalizeState(rawState);
+            try {
+                localStorage.setItem(this.getStorageKey(), JSON.stringify(this.state));
+            } catch (e) {}
             this.wave = 1;
             this.waveKills = 0;
             this.waveTarget = 8;
@@ -906,10 +913,12 @@
             this.projectiles = [];
             this.bossActive = false;
             this.sectorCleared = false;
+            this.endlessMode = false;
             this.isRespawning = false;
             document.getElementById('sectorVictoryOverlay').classList.add('hidden');
             this.recalculateStats(true);
             this.rebuildAllyFleet();
+            this.updateEndlessNextBtn();
             this.updateStartScreenPreview();
             this.updateHeaderHUD();
             this.renderAllUI();
@@ -921,7 +930,7 @@
 
         saveState() {
             try {
-                localStorage.setItem('starship_commander_save_v3', JSON.stringify(this.state));
+                localStorage.setItem(this.getStorageKey(), JSON.stringify(this.state));
             } catch (e) {}
             if (supaManager.user) {
                 supaManager.scheduleCloudSave(this.state);
@@ -930,7 +939,7 @@
 
         saveGame(showMsg = false) {
             try {
-                localStorage.setItem('starship_commander_save_v3', JSON.stringify(this.state));
+                localStorage.setItem(this.getStorageKey(), JSON.stringify(this.state));
             } catch (e) {}
 
             if (supaManager.user) {
