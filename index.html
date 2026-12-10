@@ -1669,7 +1669,9 @@
                     multiShot: 1,
                     maxHp: 1,
                     shield: 1,
-                    goldTech: 1
+                    goldTech: 1,
+                    totalKills: 0,
+                    orbitalLevel: 1,
                 },
                 fleet: {
                     drone: 0,
@@ -1704,7 +1706,8 @@
                 clearedSectors: Array.isArray(parsed.clearedSectors) ? parsed.clearedSectors : [],
                 upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
                 fleet: { ...def.fleet, ...(parsed.fleet || {}) },
-                season: savedSeason
+                season: savedSeason,
+                orbitalLevel: Math.max(1, Number(parsed.orbitalLevel) || 1)
             };
         }
         updateStartScreenPreview() {
@@ -2166,10 +2169,12 @@
                 this.showToast(`⏳ 轨道轰炸充能中 (${this.player.ultCooldown.toFixed(1)}s)`);
                 return;
             }
-            this.player.ultCooldown = this.player.ultMaxCooldown;
+            const orbStats = this.getOrbitalStats();
+            this.player.ultMaxCooldown = orbStats.cooldownSec;
+            this.player.ultCooldown = orbStats.cooldownSec;
             this.sound.playExplosion(true);
             const rankMult = 1 + RANKS[this.state.rankIdx].majorIdx * 0.6 + RANKS[this.state.rankIdx].subIdx * 0.1;
-            const totalBurst = Math.round((this.stats.damage * this.stats.multiShot * 9 + this.getCombatPower() * 0.65) * rankMult);
+            const totalBurst = Math.round((this.stats.damage * this.stats.multiShot * orbStats.dmgMult + this.getCombatPower() * 0.65) * rankMult);
 
             for (let i = 0; i < 6; i++) {
                 this.spawnExplosion(
@@ -2183,7 +2188,7 @@
             [...this.enemies].forEach(enemy => {
                 this.damageEnemy(enemy, totalBurst, true);
             });
-            this.showToast('⚡ 轨道歼灭光束齐射！对全屏敌军造成毁灭打击！');
+            this.showToast(`⚡ LV.${orbStats.lv} 轨道歼灭光束齐射！造成 ${this.formatNumber(totalBurst)} 毁灭伤害！`);
         }
 
         spawnEnemy(isBoss = false) {
@@ -3033,6 +3038,39 @@
         renderAllUI() {
             this.renderTabContent();
         }
+                getOrbitalUpgradeCost() {
+            const lv = this.state.orbitalLevel || 1;
+            return Math.round(600 * Math.pow(1.48, lv - 1));
+        }
+
+        getOrbitalStats() {
+            const lv = this.state.orbitalLevel || 1;
+            const dmgMult = 28 * Math.pow(1.45, lv - 1);
+            const cooldownSec = Math.max(6, 20 - Math.floor((lv - 1) / 4));
+            return {
+                lv,
+                dmgMult,
+                multText: `${this.formatNumber(dmgMult)}x 火力`,
+                cooldownSec
+            };
+        }
+
+        upgradeOrbitalStrike() {
+            const cost = this.getOrbitalUpgradeCost();
+            if (this.state.gold < cost) {
+                this.showToast('星际金币不足，无法升级轨道轰炸！');
+                return;
+            }
+            this.state.gold -= cost;
+            this.state.orbitalLevel = (this.state.orbitalLevel || 1) + 1;
+            this.saveState();
+            this.sound.playUpgrade();
+            this.updateHeaderHUD();
+            this.updateStartScreenPreview();
+            this.renderAllUI();
+            const stats = this.getOrbitalStats();
+            this.showToast(`☄️ 轨道轰炸已升至 LV.${stats.lv}！伤害 ${stats.multText}，冷却 ${stats.cooldownSec}s`);
+        }
 
         renderTabContent() {
             const box = document.getElementById('tabContent');
@@ -3065,6 +3103,27 @@
                         </div>
                     `;
                 }).join('');
+                                   const orbStats = this.getOrbitalStats();
+                const orbCost = this.getOrbitalUpgradeCost();
+                const orbAfford = this.state.gold >= orbCost;
+                box.innerHTML += `
+                    <div class="bg-slate-900/85 border border-amber-500/40 hover:border-amber-400 rounded-xl p-3 flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-amber-950/60 border border-amber-500/40 flex items-center justify-center text-xl shrink-0">☄️</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-xs sm:text-sm text-amber-300 truncate">轨道轰炸核心</span>
+                                    <span class="text-[10px] font-sci px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/40">LV.${orbStats.lv}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300 truncate mt-0.5">伤害 ${orbStats.multText} · 冷却 ${orbStats.cooldownSec}s</p>
+                            </div>
+                        </div>
+                        <button onclick="game.upgradeOrbitalStrike()" ${orbAfford ? '' : 'disabled'}
+                            class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${orbAfford ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500'}">
+                            🪙 ${this.formatNumber(orbCost)}
+                        </button>
+                    </div>
+                `;
             } else if (this.activeTab === 'fleet') {
                 const total = this.getTotalFleetCount();
                 const header = `
