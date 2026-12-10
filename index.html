@@ -1,10 +1,19 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <script>
-window.onerror = function(msg, url, line, col) {
-    alert('⚠️ 脚本报错：\n' + msg + '\n位置：第 ' + line + ' 行，第 ' + col + ' 列');
-};
+ <script>
+window.addEventListener('DOMContentLoaded', function() {
+    const scripts = document.querySelectorAll('script');
+    scripts.forEach((s, idx) => {
+        if (!s.src && s.textContent.includes('class SupabaseManager')) {
+            try {
+                new Function(s.textContent);
+            } catch (e) {
+                alert('🎯 主脚本真正语法错误：\n' + e.message + '\n（请把第 645~765 行发给我核对）');
+            }
+        }
+    });
+});
 </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
