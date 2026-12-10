@@ -1164,44 +1164,184 @@
             this.renderAllUI();
         }
 
-        getDefaultState() {
-            return {
-                rankIdx: 0,
-                xp: 0,
-                gold: 50,
-                sectorIdx: 0,
-                clearedSectors: [],
-                totalKills: 0,
-                upgrades: {
-                    weaponDmg: 1,
-                    fireRate: 1,
-                    multiShot: 1,
-                    maxHp: 1,
-                    shield: 1,
-                    goldTech: 1
-                },
-                fleet: {
-                    drone: 0,
-                    frigate: 0,
-                    cruiser: 0,
-                    battleship: 0,
-                    titanShip: 0
-                }
-            };
+        getSeasonPassTiers() {
+            return [
+                { tier: 1, reqXp: 100, title: '新兵空投箱', rewardText: '+2,000 🪙 星际金币', gold: 2000, dmgBonus: 0 },
+                { tier: 2, reqXp: 250, title: '战术扩容弹匣', rewardText: '全武器伤害 +5%', gold: 0, dmgBonus: 0.05 },
+                { tier: 3, reqXp: 450, title: '前线补给基金', rewardText: '+8,000 🪙 星际金币', gold: 8000, dmgBonus: 0 },
+                { tier: 4, reqXp: 700, title: '星际掠夺协议', rewardText: '+25,000 🪙 星际金币', gold: 25000, dmgBonus: 0 },
+                { tier: 5, reqXp: 1000, title: '特勤先锋勋章', rewardText: '全武器伤害 +10% & +60,000 🪙', gold: 60000, dmgBonus: 0.10 },
+                { tier: 6, reqXp: 1400, title: '深空重工拨款', rewardText: '+150,000 🪙 星际金币', gold: 150000, dmgBonus: 0 },
+                { tier: 7, reqXp: 1900, title: '超频反应堆核心', rewardText: '全武器伤害 +15%', gold: 0, dmgBonus: 0.15 },
+                { tier: 8, reqXp: 2500, title: '星系财团分红', rewardText: '+400,000 🪙 星际金币', gold: 400000, dmgBonus: 0 },
+                { tier: 9, reqXp: 3200, title: '王牌统帅战备', rewardText: '+1,000,000 🪙 星际金币', gold: 1000000, dmgBonus: 0 },
+                { tier: 10, reqXp: 4000, title: '赛季巅峰霸主令', rewardText: '全武器伤害 +25% & +3,000,000 🪙', gold: 3000000, dmgBonus: 0.25 }
+            ];
         }
 
-        normalizeState(parsed) {
-            const def = this.getDefaultState();
-            if (!parsed || typeof parsed !== 'object') return def;
-            const safeRankIdx = Math.max(0, Number(parsed.rankIdx) || 0);
-            return {
-                ...def,
-                ...parsed,
-                rankIdx: safeRankIdx,
-                clearedSectors: Array.isArray(parsed.clearedSectors) ? parsed.clearedSectors : [],
-                upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
-                fleet: { ...def.fleet, ...(parsed.fleet || {}) }
-            };
+        getSeasonLevelInfo() {
+            const s = this.state.season || { xp: 0, claimedTiers: [] };
+            const tiers = this.getSeasonPassTiers();
+            let lv = 1;
+            let nextReq = tiers[0].reqXp;
+            for (let i = 0; i < tiers.length; i++) {
+                if (s.xp >= tiers[i].reqXp) {
+                    lv = Math.min(10, tiers[i].tier + 1);
+                    nextReq = tiers[i + 1] ? tiers[i + 1].reqXp : tiers[i].reqXp;
+                } else {
+                    nextReq = tiers[i].reqXp;
+                    break;
+                }
+            }
+            const claimed = s.claimedTiers || [];
+            let totalDmgBonus = 0;
+            tiers.forEach(t => { if (claimed.includes(t.tier)) totalDmgBonus += t.dmgBonus; });
+            return { lv, xp: s.xp, nextReq, totalDmgBonus };
+        }
+
+        addSeasonProgress(xpGain, killGain = 0, bossGain = 0) {
+            const cur = this.getCurrentSeasonInfo();
+            if (!this.state.season || this.state.season.key !== cur.key) {
+                this.state.season = { key: cur.key, xp: 0, kills: 0, bosses: 0, claimedTiers: [], claimedTasks: [] };
+            }
+            this.state.season.xp += xpGain;
+            this.state.season.kills += killGain;
+            this.state.season.bosses += bossGain;
+            this.updateSeasonBanner();
+        }
+
+        updateSeasonBanner() {
+            const info = this.getCurrentSeasonInfo();
+            const lvInfo = this.getSeasonLevelInfo();
+            const pct = Math.min(100, (lvInfo.xp / lvInfo.nextReq) * 100);
+
+            const tagEl = document.getElementById('seasonBadgeTag');
+            const themeEl = document.getElementById('seasonThemeName');
+            const cdEl = document.getElementById('seasonCountdown');
+            const lvEl = document.getElementById('seasonMiniLv');
+            const xpEl = document.getElementById('seasonMiniXp');
+            const barEl = document.getElementById('seasonMiniBar');
+
+            if (tagEl) tagEl.textContent = info.fullTag;
+            if (themeEl) themeEl.textContent = info.theme;
+            if (cdEl) cdEl.textContent = info.countdown;
+            if (lvEl) lvEl.textContent = `战令 LV.${lvInfo.lv}`;
+            if (xpEl) xpEl.textContent = `${lvInfo.xp}/${lvInfo.nextReq}`;
+            if (barEl) barEl.style.width = `${pct}%`;
+        }
+
+        openSeasonModal() {
+            this.renderSeasonModal();
+            document.getElementById('seasonModalOverlay')?.classList.remove('hidden');
+        }
+
+        closeSeasonModal() {
+            document.getElementById('seasonModalOverlay')?.classList.add('hidden');
+        }
+
+        claimSeasonTier(tierNum) {
+            const tiers = this.getSeasonPassTiers();
+            const item = tiers.find(t => t.tier === tierNum);
+            const s = this.state.season;
+            if (!item || !s || s.xp < item.reqXp || s.claimedTiers.includes(tierNum)) return;
+
+            s.claimedTiers.push(tierNum);
+            if (item.gold > 0) this.state.gold += item.gold;
+            this.recalculateStats(false);
+            this.saveState();
+            this.sound.playPromote();
+            this.updateSeasonBanner();
+            this.updateStartScreenPreview();
+            this.updateHeaderHUD();
+            this.renderSeasonModal();
+            this.showToast(`🎖️ 已领取赛季手册第 ${tierNum} 阶奖励：${item.rewardText}！`);
+        }
+
+        claimSeasonTask(taskId, rewardXp, rewardGold) {
+            const s = this.state.season;
+            if (!s || s.claimedTasks.includes(taskId)) return;
+            s.claimedTasks.push(taskId);
+            s.xp += rewardXp;
+            this.state.gold += rewardGold;
+            this.saveState();
+            this.sound.playCoin();
+            this.updateSeasonBanner();
+            this.updateStartScreenPreview();
+            this.updateHeaderHUD();
+            this.renderSeasonModal();
+            this.showToast(`✅ 赛季行动完成！获得 +${rewardXp} 赛季积分与 +${this.formatNumber(rewardGold)} 🪙`);
+        }
+
+        renderSeasonModal() {
+            const info = this.getCurrentSeasonInfo();
+            const lvInfo = this.getSeasonLevelInfo();
+            const s = this.state.season || { xp: 0, kills: 0, bosses: 0, claimedTiers: [], claimedTasks: [] };
+
+            document.getElementById('seasonModalBadge').textContent = info.fullTag;
+            document.getElementById('seasonModalTitle').textContent = info.theme;
+            document.getElementById('seasonModalLv').textContent = `LV.${lvInfo.lv}`;
+            document.getElementById('seasonModalXpText').textContent = `${lvInfo.xp} / ${lvInfo.nextReq}`;
+            document.getElementById('seasonModalBuffText').textContent = `已激活赛季通行证永久加成：全武器伤害 +${Math.round(lvInfo.totalDmgBonus * 100)}%`;
+            document.getElementById('seasonModalCountdown').textContent = info.countdown;
+
+            const tasks = [
+                { id: 't_kill_50', name: '清剿行动：本赛季累计击毁 50 艘敌舰', cur: s.kills, req: 50, xp: 150, gold: 3000 },
+                { id: 't_kill_300', name: '星域肃清：本赛季累计击毁 300 艘敌舰', cur: s.kills, req: 300, xp: 450, gold: 15000 },
+                { id: 't_boss_5', name: '斩首行动：本赛季累计击杀 5 名战区首领', cur: s.bosses, req: 5, xp: 600, gold: 35000 },
+                { id: 't_boss_20', name: '王牌猎手：本赛季累计击杀 20 名战区首领', cur: s.bosses, req: 20, xp: 1500, gold: 120000 }
+            ];
+
+            const taskHtml = tasks.map(t => {
+                const done = t.cur >= t.req;
+                const claimed = s.claimedTasks.includes(t.id);
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-900/90 border ${claimed ? 'border-slate-800 opacity-60' : done ? 'border-emerald-400/60' : 'border-slate-800'} flex items-center justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${t.name}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">
+                                进度：<span class="font-sci text-cyan-300">${Math.min(t.cur, t.req)}/${t.req}</span> · 奖励：<span class="text-amber-300">+${t.xp} 积分 & +${this.formatNumber(t.gold)} 🪙</span>
+                            </div>
+                        </div>
+                        <button onclick="game.claimSeasonTask('${t.id}', ${t.xp}, ${t.gold})" ${done && !claimed ? '' : 'disabled'}
+                            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold ${claimed ? 'bg-slate-800 text-slate-500' : done ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer' : 'bg-slate-800/80 text-slate-500 cursor-not-allowed'}">
+                            ${claimed ? '✓ 已领取' : done ? '领取奖励' : '进行中'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const tiersHtml = this.getSeasonPassTiers().map(t => {
+                const unlocked = s.xp >= t.reqXp;
+                const claimed = s.claimedTiers.includes(t.tier);
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-900/85 border ${claimed ? 'border-slate-800 opacity-65' : unlocked ? 'border-amber-400/70 bg-amber-950/15' : 'border-slate-800'} flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-xl font-sci font-black text-xs flex items-center justify-center shrink-0 ${unlocked ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                                ${t.tier}阶
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${t.title} <span class="text-[10px] font-sci text-slate-400">(${t.reqXp} 积分)</span></div>
+                                <div class="text-[11px] text-amber-300 truncate mt-0.5">${t.rewardText}</div>
+                            </div>
+                        </div>
+                        <button onclick="game.claimSeasonTier(${t.tier})" ${unlocked && !claimed ? '' : 'disabled'}
+                            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold ${claimed ? 'bg-slate-800 text-slate-500' : unlocked ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer' : 'bg-slate-800/70 text-slate-500 cursor-not-allowed'}">
+                            ${claimed ? '✓ 已领' : unlocked ? '领取' : '未解锁'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('seasonModalBody').innerHTML = `
+                <div class="space-y-2">
+                    <div class="text-xs font-black text-cyan-300 tracking-wider">🎯 本赛季战术行动（完成领大量赛季积分）</div>
+                    ${taskHtml}
+                </div>
+                <div class="space-y-2 pt-2 border-t border-slate-800">
+                    <div class="text-xs font-black text-amber-300 tracking-wider">🎖️ S${info.num} 赛季通行证 · 10阶战备奖励</div>
+                    ${tiersHtml}
+                </div>
+            `;
         }
         getStorageKey() {
             if (window.supaManager && window.supaManager.user) {
