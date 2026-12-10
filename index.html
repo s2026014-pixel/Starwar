@@ -1022,21 +1022,21 @@
         ];
 
         const SECTORS = [
-            // ===== 第1星系：猎户座边缘星域 (1-1 ~ 1-6，完整保留原版数值) =====
-            { id: 0, galaxyId: 0, tag: '1-1', name: '第1战区 · 边境小行星带', reqMajorIdx: 0, hpMult: 1.0, rewardMult: 0.75, clearGold: 150, clearXp: 25, bgAccent: '#0f172a', boss: '海盗改装采矿母舰' },
-            { id: 1, galaxyId: 0, tag: '1-2', name: '第2战区 · 猎户座前哨站', reqMajorIdx: 1, hpMult: 2.6, rewardMult: 1.6, clearGold: 420, clearXp: 65, bgAccent: '#0c192c', boss: '叛军“铁幕”巡洋舰' },
-            { id: 2, galaxyId: 0, tag: '1-3', name: '第3战区 · 绯红星云要塞', reqMajorIdx: 3, hpMult: 7.0, rewardMult: 3.4, clearGold: 1150, clearXp: 160, bgAccent: '#1f1024', boss: '异星虫巢利维坦' },
-            { id: 3, galaxyId: 0, tag: '1-4', name: '第4战区 · 泰坦重工船坞', reqMajorIdx: 5, hpMult: 20.0, rewardMult: 7.5, clearGold: 3200, clearXp: 420, bgAccent: '#111c26', boss: '失控实验型歼星舰' },
-            { id: 4, galaxyId: 0, tag: '1-5', name: '第5战区 · 暗物质裂隙', reqMajorIdx: 7, hpMult: 58.0, rewardMult: 18.0, clearGold: 9000, clearXp: 1150, bgAccent: '#18102b', boss: '虚空收割者旗舰' },
-            { id: 5, galaxyId: 0, tag: '1-6', name: '第6战区 · 帝国王座星域', reqMajorIdx: 8, hpMult: 170.0, rewardMult: 42.0, clearGold: 26000, clearXp: 3000, bgAccent: '#24150e', boss: '银河霸主·终极主宰' },
+            // ===== 第1星系：猎户座边缘星域 (1-1 ~ 1-6) =====
+            { id: 0, galaxyId: 0, tag: '1-1', name: '第1战区 · 边境小行星带', reqMajorIdx: 0, hpMult: 1.0, rewardMult: 0.75, clearGold: 150, clearXp: 25, bgAccent: '#0f172a', boss: '海盗改装采矿母舰', bossName: '海盗改装采矿母舰' },
+            { id: 1, galaxyId: 0, tag: '1-2', name: '第2战区 · 猎户座前哨站', reqMajorIdx: 1, hpMult: 2.6, rewardMult: 1.6, clearGold: 420, clearXp: 65, bgAccent: '#0c192c', boss: '叛军“铁幕”巡洋舰', bossName: '叛军“铁幕”巡洋舰' },
+            { id: 2, galaxyId: 0, tag: '1-3', name: '第3战区 · 绯红星云要塞', reqMajorIdx: 3, hpMult: 7.0, rewardMult: 3.4, clearGold: 1150, clearXp: 160, bgAccent: '#1f1024', boss: '异星虫巢利维坦', bossName: '异星虫巢利维坦' },
+            { id: 3, galaxyId: 0, tag: '1-4', name: '第4战区 · 泰坦重工船坞', reqMajorIdx: 5, hpMult: 20.0, rewardMult: 7.5, clearGold: 3200, clearXp: 420, bgAccent: '#111c26', boss: '失控实验型歼星舰', bossName: '失控实验型歼星舰' },
+            { id: 4, galaxyId: 0, tag: '1-5', name: '第5战区 · 暗物质裂隙', reqMajorIdx: 7, hpMult: 58.0, rewardMult: 18.0, clearGold: 9000, clearXp: 1150, bgAccent: '#18102b', boss: '虚空收割者旗舰', bossName: '虚空收割者旗舰' },
+            { id: 5, galaxyId: 0, tag: '1-6', name: '第6战区 · 帝国王座星域', reqMajorIdx: 8, hpMult: 170.0, rewardMult: 42.0, clearGold: 26000, clearXp: 3000, bgAccent: '#24150e', boss: '银河霸主·终极主宰', bossName: '银河霸主·终极主宰' },
 
-            // ===== 第2星系：天鹅座旋臂防线 (2-1 ~ 2-6，平滑衔接第6战区曲线) =====
-            { id: 6, galaxyId: 1, tag: '2-1', name: '第7战区 · 天鹅座跃迁前哨', reqMajorIdx: 9, hpMult: 500.0, rewardMult: 100.0, clearGold: 72000, clearXp: 7800, bgAccent: '#0d1533', boss: '帝国先锋·“裁决者”重巡' },
-            { id: 7, galaxyId: 1, tag: '2-2', name: '第8战区 · 双子星熔炉船坞', reqMajorIdx: 9, hpMult: 1450.0, rewardMult: 240.0, clearGold: 195000, clearXp: 19500, bgAccent: '#26110d', boss: '铁幕重工·“赫淮斯托斯”' },
-            { id: 8, galaxyId: 1, tag: '2-3', name: '第9战区 · 蓝巨星辐射走廊', reqMajorIdx: 10, hpMult: 4200.0, rewardMult: 580.0, clearGold: 520000, clearXp: 48000, bgAccent: '#091f38', boss: '日冕禁卫·“阿波罗”旗舰' },
-            { id: 9, galaxyId: 1, tag: '2-4', name: '第10战区 · 暗星云雷区要塞', reqMajorIdx: 10, hpMult: 12000.0, rewardMult: 1400.0, clearGold: 1400000, clearXp: 120000, bgAccent: '#180d30', boss: '幽灵舰队·“冥府摆渡人”' },
-            { id: 10, galaxyId: 1, tag: '2-5', name: '第11战区 · 天鹅座X-1黑洞边缘', reqMajorIdx: 10, hpMult: 35000.0, rewardMult: 3200.0, clearGold: 3600000, clearXp: 290000, bgAccent: '#140a29', boss: '引力扭曲·“奇点吞噬者”' },
-            { id: 11, galaxyId: 1, tag: '2-6', name: '第12战区 · 旋臂统帅部天枢城', reqMajorIdx: 10, hpMult: 100000.0, rewardMult: 7500.0, clearGold: 9200000, clearXp: 700000, bgAccent: '#220e36', boss: '天鹅座大元帅·“苍穹镇压者”' }
+            // ===== 第2星系：天鹅座旋臂防线 (2-1 ~ 2-6) =====
+            { id: 6, galaxyId: 1, tag: '2-1', name: '第7战区 · 天鹅座跃迁前哨', reqMajorIdx: 9, hpMult: 500.0, rewardMult: 100.0, clearGold: 72000, clearXp: 7800, bgAccent: '#0d1533', boss: '帝国先锋·“裁决者”重巡', bossName: '帝国先锋·“裁决者”重巡' },
+            { id: 7, galaxyId: 1, tag: '2-2', name: '第8战区 · 双子星熔炉船坞', reqMajorIdx: 9, hpMult: 1450.0, rewardMult: 240.0, clearGold: 195000, clearXp: 19500, bgAccent: '#26110d', boss: '铁幕重工·“赫淮斯托斯”', bossName: '铁幕重工·“赫淮斯托斯”' },
+            { id: 8, galaxyId: 1, tag: '2-3', name: '第9战区 · 蓝巨星辐射走廊', reqMajorIdx: 9, hpMult: 4200.0, rewardMult: 580.0, clearGold: 520000, clearXp: 48000, bgAccent: '#091f38', boss: '日冕禁卫·“阿波罗”旗舰', bossName: '日冕禁卫·“阿波罗”旗舰' },
+            { id: 9, galaxyId: 1, tag: '2-4', name: '第10战区 · 暗星云雷区要塞', reqMajorIdx: 9, hpMult: 12000.0, rewardMult: 1400.0, clearGold: 1400000, clearXp: 120000, bgAccent: '#180d30', boss: '幽灵舰队·“冥府摆渡人”', bossName: '幽灵舰队·“冥府摆渡人”' },
+            { id: 10, galaxyId: 1, tag: '2-5', name: '第11战区 · 天鹅座X-1黑洞边缘', reqMajorIdx: 9, hpMult: 35000.0, rewardMult: 3200.0, clearGold: 3600000, clearXp: 290000, bgAccent: '#140a29', boss: '引力扭曲·“奇点吞噬者”', bossName: '引力扭曲·“奇点吞噬者”' },
+            { id: 11, galaxyId: 1, tag: '2-6', name: '第12战区 · 旋臂统帅部天枢城', reqMajorIdx: 9, hpMult: 100000.0, rewardMult: 7500.0, clearGold: 9200000, clearXp: 700000, bgAccent: '#220e36', boss: '天鹅座大元帅·“苍穹镇压者”', bossName: '天鹅座大元帅·“苍穹镇压者”' }
         ];
     const WAVES_PER_SECTOR = 5;
 
@@ -1341,8 +1341,46 @@
                         <g onclick="${unlocked ? `game.selectSector(${s.id}); game.closeLobbyMapModal();` : ''}" class="${unlocked ? 'cursor-pointer' : 'opacity-50'}">
                             ${isCurrent ? `<circle cx="${cx}" cy="${cy}" r="11" fill="#fbbf24" fill-opacity="0.25" />` : ''}
                             <circle cx="${cx}" cy="${cy}" r="${isCurrent ? 6.5 : 5}" fill="${fill}" />
-                            <text x="${cx}" y="${textY}" text-anchor="middle"
+                            <text x="${cx}" y="${textY}" text-anchor="middle" fill="${isCurrent ? '#fde68a' : '#94a3b8'}" font-size="10">${s.tag}</text>
+                        </g>
+                    `;
+                }).join('');
 
+                svgBox.innerHTML = `
+                    <svg viewBox="0 0 480 96" class="w-full h-full">
+                        <polyline points="${polyStr}" fill="none" stroke="${activeGalaxy.themeColor}" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="5 4" />
+                        ${nodesSvg}
+                    </svg>
+                `;
+            }
+
+            // 3. 渲染当前星系下的战区卡片列表
+            listBox.innerHTML = galaxySectors.map(s => {
+                const unlocked = rank.majorIdx >= s.reqMajorIdx;
+                const isCurrent = this.state.sectorIdx === s.id;
+                const isCleared = this.state.clearedSectors.includes(s.id);
+                const reqTitle = BASE_RANKS[s.reqMajorIdx] ? BASE_RANKS[s.reqMajorIdx].title : '巅峰指挥官';
+                return `
+                    <div class="p-3 rounded-2xl border transition flex items-center justify-between gap-2.5 ${isCurrent ? 'bg-purple-950/40 border-purple-400/70' : unlocked ? 'bg-slate-900/85 border-slate-700/80 hover:border-cyan-500/50' : 'bg-slate-950/60 border-slate-800/60 opacity-55'}">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-sci text-[10px]">${s.tag}</span>
+                                <span class="font-bold text-xs text-white truncate">${s.name}</span>
+                                ${isCleared ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/30">✓ 已肃清</span>' : ''}
+                                ${isCurrent ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-purple-600/40 text-purple-200 border border-purple-400/50">当前战区</span>' : ''}
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-1">
+                                首领：<span class="text-rose-300">${s.bossName}</span> · 赏金 <span class="text-amber-300 font-sci">${s.rewardMult}x</span>
+                            </div>
+                        </div>
+                        <button onclick="game.selectSector(${s.id}); game.closeLobbyMapModal();" ${unlocked ? '' : 'disabled'}
+                            class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${unlocked ? 'bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                            ${unlocked ? '跃迁出击' : `需${reqTitle}`}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
         renderLobbyLeaderboard() {
             const box = document.getElementById('lobbyLeaderboardList');
             if (!box) return;
