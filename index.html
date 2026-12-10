@@ -3497,6 +3497,7 @@
     } else {
         initGameInstance();
     }
+    </script>
             <!-- 🛑 停服更新全屏遮罩 -->
     <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
         <div class="max-w-md w-full bg-slate-900 border-2 border-amber-500/70 rounded-2xl p-6 shadow-2xl shadow-amber-500/20 text-center space-y-4">
@@ -3530,6 +3531,43 @@
         </div>
     </div>
 
+        <!-- 🛠️ 右下角悬浮按钮组（全服公告 + GM后台） -->
+    <div class="fixed bottom-4 right-4 z-[8500] flex items-center gap-2">
+        <button onclick="openGameNotice()" class="px-3 py-2 rounded-xl bg-cyan-600/90 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg border border-cyan-300/40 backdrop-blur">
+            📢 公告
+        </button>
+        <button id="gmNoticeEntryBtn" onclick="openGmNoticePanel()" class="hidden px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-lg border border-amber-200">
+            🛠️ GM后台
+        </button>
+    </div>
+
+    <!-- 🛠️ GM 管理员控制面板弹窗 -->
+    <div id="gmNoticeModal" class="hidden fixed inset-0 z-[9500] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border-2 border-amber-500/60 rounded-2xl p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 class="text-base font-bold text-amber-300">🛠️ 管理员全服公告 / 停服控制台</h3>
+                <button onclick="document.getElementById('gmNoticeModal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 text-sm">✕</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+                <button type="button" onclick="setGmMode('announcement')" id="gmModeAnnBtn" class="py-2 rounded-xl font-bold bg-cyan-500 text-slate-950">📢 发更新公告</button>
+                <button type="button" onclick="setGmMode('maintenance')" id="gmModeMaintBtn" class="py-2 rounded-xl font-bold bg-slate-800 text-slate-300">🛑 全服停服</button>
+                <button type="button" onclick="setGmMode('reopen')" id="gmModeReopenBtn" class="py-2 rounded-xl font-bold bg-slate-800 text-slate-300">✅ 解除停服</button>
+            </div>
+            <input id="gmNoticeTitle" type="text" placeholder="标题（留空用默认标题）" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+            <div id="gmVersionRow" class="flex gap-2">
+                <input id="gmNoticeVersion" type="text" placeholder="版本号如 v2.5.0（留空自动生成）" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+            </div>
+            <div id="gmMaintRow" class="hidden space-y-2">
+                <input id="gmMaintTime" type="text" placeholder="维护时间如：22:00 ~ 23:00" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                <input id="gmMaintComp" type="text" placeholder="维护补偿如：星际金币 × 50,000" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+            </div>
+            <textarea id="gmNoticeContent" rows="4" placeholder="公告内容（每行一条更新说明，或停服维护原因）" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+            <p id="gmPublishStatus" class="text-xs text-cyan-300 min-h-[16px]"></p>
+            <button onclick="submitGmNotice()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-bold text-sm">
+                🚀 立即全服生效
+            </button>
+        </div>
+    </div>
     <script>
         function openGameNotice() {
             const ann = GAME_NOTICE_CONFIG.announcement;
@@ -3551,6 +3589,37 @@
             }
         }
 
+                let currentGmMode = 'announcement';
+        function openGmNoticePanel() {
+            document.getElementById('gmNoticeModal').classList.remove('hidden');
+            setGmMode('announcement');
+        }
+        function setGmMode(mode) {
+            currentGmMode = mode;
+            document.getElementById('gmModeAnnBtn').className = mode === 'announcement' ? 'py-2 rounded-xl font-bold bg-cyan-500 text-slate-950' : 'py-2 rounded-xl font-bold bg-slate-800 text-slate-300';
+            document.getElementById('gmModeMaintBtn').className = mode === 'maintenance' ? 'py-2 rounded-xl font-bold bg-rose-500 text-white' : 'py-2 rounded-xl font-bold bg-slate-800 text-slate-300';
+            document.getElementById('gmModeReopenBtn').className = mode === 'reopen' ? 'py-2 rounded-xl font-bold bg-emerald-500 text-slate-950' : 'py-2 rounded-xl font-bold bg-slate-800 text-slate-300';
+            document.getElementById('gmVersionRow').classList.toggle('hidden', mode !== 'announcement');
+            document.getElementById('gmMaintRow').classList.toggle('hidden', mode !== 'maintenance');
+        }
+        async function submitGmNotice() {
+            const statusEl = document.getElementById('gmPublishStatus');
+            statusEl.textContent = '正在同步至全服服务器...';
+            const res = await supaManager.publishNoticeFromGM({
+                mode: currentGmMode,
+                title: document.getElementById('gmNoticeTitle').value.trim(),
+                version: document.getElementById('gmNoticeVersion').value.trim(),
+                timeRange: document.getElementById('gmMaintTime').value.trim(),
+                comp: document.getElementById('gmMaintComp').value.trim(),
+                content: document.getElementById('gmNoticeContent').value.trim()
+            });
+            if (res && res.error) {
+                statusEl.textContent = '❌ 发布失败：' + res.error.message;
+            } else {
+                statusEl.textContent = '✅ 已全服同步生效！';
+                setTimeout(() => document.getElementById('gmNoticeModal').classList.add('hidden'), 800);
+            }
+        }
         (function initNoticeSystem() {
             if (typeof GAME_NOTICE_CONFIG === 'undefined') return;
             const maint = GAME_NOTICE_CONFIG.maintenance;
