@@ -175,15 +175,16 @@
         </div>
     </div>
 
-    <!-- ==================== 独立浮窗 1：星系战区与新服星门地图 Modal ==================== -->
+    <!-- ==================== 独立浮窗 1：多星系战区与星门地图 Modal ==================== -->
     <div id="lobbyMapModalOverlay" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="glass-panel max-w-2xl w-full max-h-[85vh] rounded-3xl border border-purple-500/45 shadow-2xl flex flex-col overflow-hidden">
+        <div class="glass-panel max-w-2xl w-full max-h-[86vh] rounded-3xl border border-purple-500/45 shadow-2xl flex flex-col overflow-hidden">
+            <!-- 浮窗顶栏 -->
             <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between shrink-0 bg-slate-900/70">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🗺️</span>
                     <div>
-                        <h3 class="font-black text-base sm:text-lg text-white">星系战区与新服星门图</h3>
-                        <p class="text-[11px] text-purple-300">选择战区直接跃迁出击，后续新服与深空星域也将在此开放</p>
+                        <h3 class="font-black text-base sm:text-lg text-white">银河全息星系航线图</h3>
+                        <p class="text-[11px] text-purple-300" id="lobbyGalaxySubtitle">切换星系查看星门航线，点击战区直接跃迁出击</p>
                     </div>
                 </div>
                 <button onclick="game && game.closeLobbyMapModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold cursor-pointer">
@@ -191,24 +192,21 @@
                 </button>
             </div>
 
-            <!-- 顶部星轨全息航线预览 -->
-            <div class="px-4 pt-3 shrink-0">
-                <div class="w-full h-24 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
-                    <svg viewBox="0 0 480 96" class="w-full h-full">
-                        <polyline points="45,66 125,30 205,64 285,28 365,62 435,26" fill="none" stroke="rgba(168,85,247,0.45)" stroke-width="2" stroke-dasharray="5 4" />
-                        <g onclick="game && game.selectSector(0); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="45" cy="66" r="6" fill="#38bdf8"/><text x="45" y="84" text-anchor="middle" fill="#94a3b8" font-size="10">第1战区</text></g>
-                        <g onclick="game && game.selectSector(1); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="125" cy="30" r="6" fill="#38bdf8"/><text x="125" y="18" text-anchor="middle" fill="#94a3b8" font-size="10">第2战区</text></g>
-                        <g onclick="game && game.selectSector(2); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="205" cy="64" r="6" fill="#c084fc"/><text x="205" y="84" text-anchor="middle" fill="#e9d5ff" font-size="10">第3战区</text></g>
-                        <g onclick="game && game.selectSector(3); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="285" cy="28" r="6" fill="#34d399"/><text x="285" y="18" text-anchor="middle" fill="#94a3b8" font-size="10">第4战区</text></g>
-                        <g onclick="game && game.selectSector(4); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="365" cy="62" r="6" fill="#f472b6"/><text x="365" y="84" text-anchor="middle" fill="#94a3b8" font-size="10">第5战区</text></g>
-                        <g onclick="game && game.selectSector(5); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="435" cy="26" r="7" fill="#fbbf24"/><text x="435" y="16" text-anchor="middle" fill="#fde68a" font-size="10">👑第6战区</text></g>
-                    </svg>
+            <!-- 星系切换器（横向可滚动，支持未来扩展至 20+ 星系） -->
+            <div id="lobbyGalaxyTabs" class="px-4 pt-3 flex items-center gap-2 overflow-x-auto shrink-0">
+                <!-- 由 JS 动态渲染星系卡片按钮 -->
+            </div>
+
+            <!-- 当前选中星系的 6 节点全息航线预览 -->
+            <div class="px-4 pt-2.5 shrink-0">
+                <div id="lobbyGalaxySvgBox" class="w-full h-24 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+                    <!-- 由 JS 动态渲染对应星系的 SVG 航线节点 -->
                 </div>
             </div>
 
-            <!-- 战区列表 -->
+            <!-- 当前选中星系的战区列表 -->
             <div id="lobbySectorMap" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1">
-                <!-- JS 动态渲染 -->
+                <!-- 由 JS 动态渲染 -->
             </div>
         </div>
     </div>
@@ -1000,14 +998,45 @@
         { id: 'titanShip', name: '“星河方舟”泰坦母舰', icon: '👑', unlockMajorIdx: 8, baseCost: 62000, costMult: 1.58, dps: 3200, color: '#fbbf24', size: 24, desc: '遮天蔽日的终极战争机器，毁灭一切抵抗' }
     ];
 
-    const SECTORS = [
-        { id: 0, name: '第1战区 · 边境小行星带', reqMajorIdx: 0, hpMult: 1.0, rewardMult: 0.75, clearGold: 150, clearXp: 25, bgAccent: '#0f172a', bossName: '海盗改装采矿母舰' },
-        { id: 1, name: '第2战区 · 猎户座前哨站', reqMajorIdx: 1, hpMult: 2.6, rewardMult: 1.6, clearGold: 420, clearXp: 65, bgAccent: '#0c192c', bossName: '叛军“铁幕”巡洋舰' },
-        { id: 2, name: '第3战区 · 绯红星云要塞', reqMajorIdx: 3, hpMult: 7.0, rewardMult: 3.4, clearGold: 1150, clearXp: 160, bgAccent: '#1f1024', bossName: '异星虫巢利维坦' },
-        { id: 3, name: '第4战区 · 泰坦重工船坞', reqMajorIdx: 5, hpMult: 20.0, rewardMult: 7.5, clearGold: 3200, clearXp: 420, bgAccent: '#111c26', bossName: '失控实验型歼星舰' },
-        { id: 4, name: '第5战区 · 暗物质裂隙', reqMajorIdx: 7, hpMult: 58.0, rewardMult: 18.0, clearGold: 9000, clearXp: 1150, bgAccent: '#18102b', bossName: '虚空收割者旗舰' },
-        { id: 5, name: '第6战区 · 帝国王座星域', reqMajorIdx: 8, hpMult: 170.0, rewardMult: 42.0, clearGold: 26000, clearXp: 3000, bgAccent: '#24150e', bossName: '银河霸主·终极主宰' }
-    ];
+        const GALAXIES = [
+            {
+                id: 0,
+                shortName: '第1星系 · 猎户座',
+                name: '第1星系 · 猎户座边缘星域',
+                themeColor: '#38bdf8',
+                desc: '银河系内环防线，平定叛军与海盗割据势力',
+                sectorStart: 0,
+                sectorEnd: 5,
+                unlockReqSector: 0
+            },
+            {
+                id: 1,
+                shortName: '第2星系 · 天鹅座',
+                name: '第2星系 · 天鹅座旋臂防线',
+                themeColor: '#c084fc',
+                desc: '突破帝国王座后开启的深空旋臂重装防线，赏金与战利品大幅跃升',
+                sectorStart: 6,
+                sectorEnd: 11,
+                unlockReqSector: 5
+            }
+        ];
+
+        const SECTORS = [
+            // ===== 第1星系：猎户座边缘星域 (1-1 ~ 1-6，完整保留原版数值) =====
+            { id: 0, galaxyId: 0, tag: '1-1', name: '第1战区 · 边境小行星带', reqMajorIdx: 0, hpMult: 1.0, rewardMult: 0.75, clearGold: 150, clearXp: 25, bgAccent: '#0f172a', boss: '海盗改装采矿母舰' },
+            { id: 1, galaxyId: 0, tag: '1-2', name: '第2战区 · 猎户座前哨站', reqMajorIdx: 1, hpMult: 2.6, rewardMult: 1.6, clearGold: 420, clearXp: 65, bgAccent: '#0c192c', boss: '叛军“铁幕”巡洋舰' },
+            { id: 2, galaxyId: 0, tag: '1-3', name: '第3战区 · 绯红星云要塞', reqMajorIdx: 3, hpMult: 7.0, rewardMult: 3.4, clearGold: 1150, clearXp: 160, bgAccent: '#1f1024', boss: '异星虫巢利维坦' },
+            { id: 3, galaxyId: 0, tag: '1-4', name: '第4战区 · 泰坦重工船坞', reqMajorIdx: 5, hpMult: 20.0, rewardMult: 7.5, clearGold: 3200, clearXp: 420, bgAccent: '#111c26', boss: '失控实验型歼星舰' },
+            { id: 4, galaxyId: 0, tag: '1-5', name: '第5战区 · 暗物质裂隙', reqMajorIdx: 7, hpMult: 58.0, rewardMult: 18.0, clearGold: 9000, clearXp: 1150, bgAccent: '#18102b', boss: '虚空收割者旗舰' },
+            { id: 5, galaxyId: 0, tag: '1-6', name: '第6战区 · 帝国王座星域', reqMajorIdx: 8, hpMult: 170.0, rewardMult: 42.0, clearGold: 26000, clearXp: 3000, bgAccent: '#24150e', boss: '银河霸主·终极主宰' },
+
+            // ===== 第2星系：天鹅座旋臂防线 (2-1 ~ 2-6，平滑衔接第6战区曲线) =====
+            { id: 6, galaxyId: 1, tag: '2-1', name: '第7战区 · 天鹅座跃迁前哨', reqMajorIdx: 9, hpMult: 500.0, rewardMult: 100.0, clearGold: 72000, clearXp: 7800, bgAccent: '#0d1533', boss: '帝国先锋·“裁决者”重巡' },
+            { id: 7, galaxyId: 1, tag: '2-2', name: '第8战区 · 双子星熔炉船坞', reqMajorIdx: 9, hpMult: 1450.0, rewardMult: 240.0, clearGold: 195000, clearXp: 19500, bgAccent: '#26110d', boss: '铁幕重工·“赫淮斯托斯”' },
+            { id: 8, galaxyId: 1, tag: '2-3', name: '第9战区 · 蓝巨星辐射走廊', reqMajorIdx: 10, hpMult: 4200.0, rewardMult: 580.0, clearGold: 520000, clearXp: 48000, bgAccent: '#091f38', boss: '日冕禁卫·“阿波罗”旗舰' },
+            { id: 9, galaxyId: 1, tag: '2-4', name: '第10战区 · 暗星云雷区要塞', reqMajorIdx: 10, hpMult: 12000.0, rewardMult: 1400.0, clearGold: 1400000, clearXp: 120000, bgAccent: '#180d30', boss: '幽灵舰队·“冥府摆渡人”' },
+            { id: 10, galaxyId: 1, tag: '2-5', name: '第11战区 · 天鹅座X-1黑洞边缘', reqMajorIdx: 10, hpMult: 35000.0, rewardMult: 3200.0, clearGold: 3600000, clearXp: 290000, bgAccent: '#140a29', boss: '引力扭曲·“奇点吞噬者”' },
+            { id: 11, galaxyId: 1, tag: '2-6', name: '第12战区 · 旋臂统帅部天枢城', reqMajorIdx: 10, hpMult: 100000.0, rewardMult: 7500.0, clearGold: 9200000, clearXp: 700000
 
     const WAVES_PER_SECTOR = 5;
 
@@ -1254,33 +1283,65 @@
             this.renderLobbyLeaderboard();
         }
 
-        renderLobbySectorMap() {
-            const box = document.getElementById('lobbySectorMap');
-            if (!box) return;
-            const rank = RANKS[this.state.rankIdx];
-            box.innerHTML = SECTORS.map(s => {
-                const unlocked = rank.majorIdx >= s.reqMajorIdx;
-                const isCurrent = this.state.sectorIdx === s.id;
-                const isCleared = this.state.clearedSectors.includes(s.id);
-                return `
-                    <div class="p-3 rounded-2xl border transition flex items-center justify-between gap-2.5 ${isCurrent ? 'bg-purple-950/40 border-purple-400' : (unlocked ? 'bg-slate-900/90 border-slate-800 hover:border-cyan-500/40' : 'bg-slate-900/40 border-slate-800/50 opacity-60')}">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="font-bold text-xs text-white truncate">${s.name}</span>${isCleared ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">✓ 已肃清</span>' : ''}
-                                ${isCurrent ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-purple-600/40 text-purple-200 border border-purple-400/50">当前</span>' : ''}
-                            </div>
-                            <div class="text-[10px] text-slate-400 mt-1">
-                                首领：<span class="text-rose-300">${s.bossName}</span> · 赏金 <span class="text-amber-300 font-sci">${s.rewardMult}x</span>
-                            </div>
-                        </div>
-                        <button onclick="game.selectSector(${s.id})" ${unlocked ? '' : 'disabled'}
-                            class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${unlocked ? 'bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer sci-btn' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
-                            ${unlocked ? '跃迁出击' : `需${BASE_RANKS[s.reqMajorIdx].title}`}
-                        </button>
-                    </div>
-                `;
-            }).join('');
+        selectLobbyGalaxy(galaxyId) {
+            this.selectedLobbyGalaxy = galaxyId;
+            this.renderLobbySectorMap();
         }
+
+        renderLobbySectorMap() {
+            const tabsBox = document.getElementById('lobbyGalaxyTabs');
+            const svgBox = document.getElementById('lobbyGalaxySvgBox');
+            const listBox = document.getElementById('lobbySectorMap');
+            const subTitle = document.getElementById('lobbyGalaxySubtitle');
+            if (!listBox) return;
+
+            const rank = RANKS[this.state.rankIdx] || RANKS[0];
+            if (this.selectedLobbyGalaxy === undefined) {
+                const curSec = SECTORS[this.state.sectorIdx] || SECTORS[0];
+                this.selectedLobbyGalaxy = curSec.galaxyId || 0;
+            }
+            const activeGalaxy = GALAXIES[this.selectedLobbyGalaxy] || GALAXIES[0];
+            if (subTitle) subTitle.textContent = activeGalaxy.desc;
+
+            // 1. 渲染顶部星系切换 Tab
+            if (tabsBox) {
+                tabsBox.innerHTML = GALAXIES.map(g => {
+                    const firstSec = SECTORS[g.sectorStart] || SECTORS[0];
+                    const isGalaxyUnlocked = rank.majorIdx >= firstSec.reqMajorIdx || this.state.clearedSectors.includes(g.unlockReqSector);
+                    const isSelected = g.id === activeGalaxy.id;
+                    return `
+                        <button onclick="game && game.selectLobbyGalaxy(${g.id})"
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold border transition shrink-0 flex items-center gap-1.5 cursor-pointer
+                            ${isSelected
+                                ? 'bg-purple-600/30 border-purple-400 text-white shadow-lg shadow-purple-950/50'
+                                : isGalaxyUnlocked
+                                    ? 'bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500'
+                                    : 'bg-slate-950/80 border-slate-800/80 text-slate-500'}">
+                            <span>${isGalaxyUnlocked ? '🌌' : '🔒'}</span>
+                            <span>${g.shortName}</span>
+                            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-950/80 text-slate-400">${g.sectorStart + 1}-${g.sectorEnd + 1}关</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const galaxySectors = SECTORS.slice(activeGalaxy.sectorStart, activeGalaxy.sectorEnd + 1);
+
+            // 2. 渲染当前星系的 6 节点 SVG 航线图
+            if (svgBox) {
+                const pts = [[45, 66], [125, 30], [205, 64], [285, 28], [365, 62], [435, 26]];
+                const polyStr = pts.map(p => p.join(',')).join(' ');
+                const nodesSvg = galaxySectors.map((s, idx) => {
+                    const [cx, cy] = pts[idx] || [45 + idx * 75, 48];
+                    const unlocked = rank.majorIdx >= s.reqMajorIdx;
+                    const isCurrent = this.state.sectorIdx === s.id;
+                    const fill = isCurrent ? '#fbbf24' : (unlocked ? activeGalaxy.themeColor : '#334155');
+                    const textY = cy > 45 ? cy + 18 : cy - 11;
+                    return `
+                        <g onclick="${unlocked ? `game.selectSector(${s.id}); game.closeLobbyMapModal();` : ''}" class="${unlocked ? 'cursor-pointer' : 'opacity-50'}">
+                            ${isCurrent ? `<circle cx="${cx}" cy="${cy}" r="11" fill="#fbbf24" fill-opacity="0.25" />` : ''}
+                            <circle cx="${cx}" cy="${cy}" r="${isCurrent ? 6.5 : 5}" fill="${fill}" />
+                            <text x="${cx}" y="${textY}" text-anchor="middle"
 
         renderLobbyLeaderboard() {
             const box = document.getElementById('lobbyLeaderboardList');
