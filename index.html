@@ -1673,6 +1673,12 @@
                     totalKills: 0,
                     orbitalLevel: 1,
                 },
+                overclock: {
+                    weaponDmg: 0,
+                    maxHp: 0,
+                    shield: 0,
+                    goldTech: 0
+                },
                 fleet: {
                     drone: 0,
                     frigate: 0,
@@ -1705,6 +1711,7 @@
                 rankIdx: safeRankIdx,
                 clearedSectors: Array.isArray(parsed.clearedSectors) ? parsed.clearedSectors : [],
                 upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
+                overclock: { ...def.overclock, ...(parsed.overclock || {}) },
                 fleet: { ...def.fleet, ...(parsed.fleet || {}) },
                 season: savedSeason,
                 orbitalLevel: Math.max(1, Number(parsed.orbitalLevel) || 1)
@@ -2061,18 +2068,35 @@
         recalculateStats(fullHeal = false) {
             const rank = RANKS[this.state.rankIdx];
             const u = this.state.upgrades;
+            const oc = this.state.overclock || {};
             const rankScale = 1 + rank.majorIdx * 0.45 + rank.subIdx * 0.08;
 
+            const dmgOcMult = Math.pow(1.8, oc.weaponDmg || 0);
+            const hpOcMult = Math.pow(1.8, oc.maxHp || 0);
+            const shieldOcMult = Math.pow(1.8, oc.shield || 0);
+            const goldOcMult = Math.pow(1.8, oc.goldTech || 0);
+
             this.stats = {
-                damage: Math.round((14 + (u.weaponDmg - 1) * 9) * Math.pow(1.08, u.weaponDmg - 1) * rankScale * (1 + this.getSeasonLevelInfo().totalDmgBonus)),
+                damage: Math.round((14 + (u.weaponDmg - 1) * 9) * Math.pow(1.08, u.weaponDmg - 1) * rankScale * (1 + this.getSeasonLevelInfo().totalDmgBonus) * dmgOcMult),
                 fireInterval: 36 / (100 + (u.fireRate - 1) * 20),
                 multiShot: u.multiShot,
-                maxHp: Math.round((100 + (u.maxHp - 1) * 45) * rankScale),
-                maxShield: Math.round((50 + (u.shield - 1) * 30) * rankScale),
-                shieldRegen: 8 + (u.shield - 1) * 4.5,
-                goldMult: rank.goldBonus * (1 + (u.goldTech - 1) * 0.14)
+                maxHp: Math.round((100 + (u.maxHp - 1) * 45) * rankScale * hpOcMult),
+                maxShield: Math.round((50 + (u.shield - 1) * 30) * rankScale * shieldOcMult),
+                shieldRegen: (8 + (u.shield - 1) * 4.5) * shieldOcMult,
+                goldMult: rank.goldBonus * (1 + (u.goldTech - 1) * 0.14) * goldOcMult
             };
 
+            this.player.maxHp = this.stats.maxHp;
+            this.player.maxShield = this.stats.maxShield;
+            if (fullHeal) {
+                this.player.hp = this.player.maxHp;
+                this.player.shield = this.player.maxShield;
+            } else {
+                this.player.hp = Math.min(this.player.hp, this.player.maxHp);
+                this.player.shield = Math.min(this.player.shield, this.player.maxShield);
+            }
+            this.player.radius = 16 + rank.majorIdx * 1.6;
+        }
             this.player.maxHp = this.stats.maxHp;
             this.player.maxShield = this.stats.maxShield;
             if (fullHeal) {
@@ -2469,12 +2493,38 @@
             }
         }
 
+        getOverclockCost(def, ocLv) {
+            const maxBaseCost = def.baseCost * Math.pow(def.costMult, def.maxLv - 1);
+            return Math.round(maxBaseCost * 5 * Math.pow(2.8, ocLv));
+        }
+
         buyUpgrade(id) {
             this.sound.init();
             const def = UPGRADE_DEFS.find(u => u.id === id);
             if (!def) return;
             const lv = this.state.upgrades[id] || 1;
-            if (lv >= def.maxLv) return;
+            const canOverclock = id !== 'multiShot' && def.maxLv < 99999;
+
+            if (lv >= def.maxLv) {
+                if (!canOverclock) return;
+                if (!this.state.overclock) this.state.overclock = {};
+                const ocLv = this.state.overclock[id] || 0;
+                const ocCost = this.getOverclockCost(def, ocLv);
+                if (this.state.gold < ocCost) return;
+
+                this.state.gold -= ocCost;
+                this.state.overclock[id] = ocLv + 1;
+                this.recalculateStats(false);
+                this.player.hp = this.player.maxHp;
+                this.player.shield = this.player.maxShield;
+                this.saveState();
+                this.sound.playPromote();
+                this.updateHeaderHUD();
+                this.renderTabContent();
+                this.showToast(`⚡ 【${def.name}】超限突破至 +${ocLv + 1}！核心属性 ×1.8 倍！`);
+                return;
+            }
+
             const cost = Math.round(def.baseCost * Math.pow(def.costMult, lv - 1));
             if (this.state.gold < cost) return;
 
@@ -2488,7 +2538,6 @@
             this.updateHeaderHUD();
             this.renderTabContent();
         }
-
         recruitFleet(id) {
             this.sound.init();
             const def = FLEET_DEFS.find(f => f.id === id);
@@ -3083,24 +3132,35 @@
                 box.innerHTML = UPGRADE_DEFS.map(u => {
                     const lv = this.state.upgrades[u.id] || 1;
                     const isMax = lv >= u.maxLv;
-                    const cost = Math.round(u.baseCost * Math.pow(u.costMult, lv - 1));
-                    const canAfford = !isMax && this.state.gold >= cost;
+                    const canOverclock = isMax && u.id !== 'multiShot' && u.maxLv < 99999;
+                    const ocLv = (this.state.overclock && this.state.overclock[u.id]) || 0;
+                    const cost = canOverclock
+                        ? this.getOverclockCost(u, ocLv)
+                        : Math.round(u.baseCost * Math.pow(u.costMult, lv - 1));
+                    const canAfford = (!isMax || canOverclock) && this.state.gold >= cost;
 
                     return `
-                        <div class="bg-slate-900/85 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-3 flex items-center justify-between gap-3 transition">
+                        <div class="bg-slate-900/85 border ${ocLv > 0 ? 'border-fuchsia-500/50' : 'border-slate-800 hover:border-cyan-500/40'} rounded-xl p-3 flex items-center justify-between gap-3 transition">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl shrink-0">${u.icon}</div>
                                 <div class="min-w-0">
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="font-bold text-xs sm:text-sm text-white truncate">${u.name}</span>
                                         <span class="text-[10px] font-sci px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">LV.${lv}</span>
+                                        ${ocLv > 0 ? `<span class="text-[10px] font-sci px-1.5 py-0.5 rounded bg-fuchsia-950 text-fuchsia-300 border border-fuchsia-400/50">⚡超限+${ocLv}</span>` : ''}
                                     </div>
-                                    <p class="text-[11px] text-slate-400 truncate mt-0.5">${u.desc}</p>
+                                    <p class="text-[11px] text-slate-400 truncate mt-0.5">${canOverclock ? `超限突破中 · 核心属性 ×${this.formatNumber(Math.pow(1.8, ocLv))} 倍` : u.desc}</p>
                                 </div>
                             </div>
                             <button onclick="game.buyUpgrade('${u.id}')" ${canAfford ? '' : 'disabled'}
-                                class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${isMax ? 'bg-slate-800 text-slate-500' : (canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800/80 text-slate-500 cursor-not-allowed')}">
-                                ${isMax ? '已满级' : `🪙 ${this.formatNumber(cost)}`}
+                                class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${
+                                    canOverclock
+                                        ? (canAfford ? 'bg-gradient-to-r from-fuchsia-500 to-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800/80 text-slate-500 cursor-not-allowed')
+                                        : isMax
+                                            ? 'bg-slate-800 text-slate-500'
+                                            : (canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800/80 text-slate-500 cursor-not-allowed')
+                                }">
+                                ${canOverclock ? `⚡ 🪙 ${this.formatNumber(cost)}` : (isMax ? '已满级' : `🪙 ${this.formatNumber(cost)}`)}
                             </button>
                         </div>
                     `;
