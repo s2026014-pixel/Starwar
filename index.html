@@ -1068,136 +1068,77 @@
         { id: 'titanShip', name: '“星河方舟”泰坦母舰', icon: '👑', unlockMajorIdx: 8, baseCost: 62000, costMult: 1.58, dps: 3200, color: '#fbbf24', size: 24, desc: '遮天蔽日的终极战争机器，毁灭一切抵抗' }
     ];
 
-        const GALAXIES = [
-            {
-                id: 0,
-                shortName: '第1星系 · 猎户座',
-                name: '第1星系 · 猎户座边缘星域',
-                themeColor: '#38bdf8',
-                desc: '银河系内环防线，平定叛军与海盗割据势力',
-                sectorStart: 0,
-                sectorEnd: 5,
-                unlockReqSector: 0
-            },
-            {
-                id: 1,
-                shortName: '第2星系 · 天鹅座',
-                name: '第2星系 · 天鹅座旋臂防线',
-                themeColor: '#c084fc',
-                desc: '突破帝国王座后开启的深空旋臂重装防线，赏金与战利品大幅跃升',
-                sectorStart: 6,
-                sectorEnd: 11,
-                unlockReqSector: 5
-            },
-            {
-                id: 2,
-                shortName: '第3星系 · 仙女座',
-                name: '第3星系 · 仙女座河外远征军',
-                themeColor: '#34d399',
-                desc: '跨越星系际虚空的第一座河外桥头堡，异星机械军团全面苏醒',
-                sectorStart: 12,
-                sectorEnd: 17,
-                unlockReqSector: 11
-            },
-            {
-                id: 3,
-                shortName: '第4星系 · 半人马座',
-                name: '第4星系 · 半人马座泰坦熔炉',
-                themeColor: '#fb923c',
-                desc: '超重工业星系，充斥着恒星级戴森球与泰坦制造船坞',
-                sectorStart: 18,
-                sectorEnd: 23,
-                unlockReqSector: 17
-            },
-            {
-                id: 4,
-                shortName: '第5星系 · 船底座',
-                name: '第5星系 · 船底座超新星残骸',
-                themeColor: '#f43f5e',
-                desc: '高能伽马射线暴与脉冲星肆虐的死亡星域，唯有巅峰舰队可涉足',
-                sectorStart: 24,
-                sectorEnd: 29,
-                unlockReqSector: 23
-            },
-            {
-                id: 5,
-                shortName: '第6星系 · 室女座',
-                name: '第6星系 · 室女座超星系团核心',
-                themeColor: '#818cf8',
-                desc: '掌控数万星系的古老神级文明腹地，空间折叠防线密布',
-                sectorStart: 30,
-                sectorEnd: 35,
-                unlockReqSector: 29
-            },
-            {
-                id: 6,
-                shortName: '第7星系 · 终焉神域',
-                name: '第7星系 · 宇宙奇点终焉王座',
-                themeColor: '#facc15',
-                desc: '已知宇宙尽头的创世奇点防线，宇宙最高统帅的终极试炼场',
-                sectorStart: 36,
-                sectorEnd: 41,
-                unlockReqSector: 35
+     const GALAXIES = GALAXY_CONFIGS.map((g, gIdx) => ({
+         id: gIdx,
+         shortName: `第${gIdx + 1}星系 · ${g.name.split('·')[0].replace(/ \(.*\)/, '').trim()}`,
+         name: `第${gIdx + 1}星系 · ${g.name}`,
+         sub: g.sub,
+         themeColor: g.color,
+         desc: g.desc,
+         sectorStart: gIdx * 6,
+         sectorEnd: gIdx * 6 + 5,
+         unlockReqSector: gIdx === 0 ? -1 : gIdx * 6 - 1
+     }));
+        const GALAXY_CONFIGS = [
+            // 第一阶段：银河系内环远征 (第 1~30 关 · 5个星系)
+            { name: '猎户座边缘星域', sub: '银河系内环 · 初始疆域', color: '#38bdf8', desc: '人类联邦母星所在的悬臂边缘，清除盘踞的星际海盗与前哨', reqs: ['列兵五', '下士五', '上尉五', '少校五', '中将五', '上将一'] },
+            { name: '天鹅座旋臂防线', sub: '银河系内环 · 军事重镇', color: '#818cf8', desc: '银河系核心军事重镇，叛军与重装机械舰队盘踞', reqs: ['上将三', '上将五', '元帅二', '元帅四', '最高指挥官 1⭐', '最高指挥官 3⭐'] },
+            { name: '英仙座陨石带', sub: '银河系内环 · 狂暴禁区', color: '#f472b6', desc: '狂暴星际海盗与虫族先锋巢穴潜伏的密集小行星带', reqs: ['最高指挥官 5⭐', '最高指挥官 7⭐', '最高指挥官 9⭐', '最高指挥官 12⭐', '最高指挥官 15⭐', '最高指挥官 18⭐'] },
+            { name: '人马座银心禁区', sub: '银河系内环 · 银心黑洞', color: '#fb923c', desc: '逼近银河系中心超大质量黑洞的帝国精锐禁卫军', reqs: ['最高指挥官 22⭐', '最高指挥官 26⭐', '最高指挥官 30⭐', '最高指挥官 34⭐', '最高指挥官 38⭐', '最高指挥官 42⭐'] },
+            { name: '银河系总枢纽·圣殿星门', sub: '银河系内环 · 跨星系虫洞', color: '#facc15', desc: '银河系最高战略要塞，攻克后正式打通跨星系虫洞', reqs: ['最高指挥官 46⭐', '最高指挥官 50⭐', '最高指挥官 54⭐', '最高指挥官 58⭐', '最高指挥官 62⭐', '最高指挥官 66⭐'] },
+            // 第二阶段：本星系群跨界远征 (第 31~60 关 · 5个星系)
+            { name: '大小麦哲伦星云', sub: '本星系群 · 伴星系远征', color: '#34d399', desc: '踏出银河系后的首站伴星系，异星泰坦巨兽的栖息地', reqs: ['最高指挥官 70⭐', '最高指挥官 73⭐', '最高指挥官 76⭐', '最高指挥官 79⭐', '最高指挥官 82⭐', '最高指挥官 85⭐'] },
+            { name: '仙女座大星系 (M31)', sub: '本星系群 · 河外霸主', color: '#c084fc', desc: '本星系群最大星系，正面迎战河外霸主仙女座神皇舰队', reqs: ['最高指挥官 88⭐', '最高指挥官 91⭐', '最高指挥官 94⭐', '最高指挥官 97⭐', '最高指挥官 100⭐', '最高指挥官 103⭐'] },
+            { name: '三角座星系 (M33)', sub: '本星系群 · 第三极星域', color: '#22d3ee', desc: '高速脉冲星与暗能量风暴交织的神秘螺旋星系', reqs: ['最高指挥官 106⭐', '最高指挥官 109⭐', '最高指挥官 112⭐', '最高指挥官 115⭐', '最高指挥官 118⭐', '最高指挥官 121⭐'] },
+            { name: '玉夫座星系团', sub: '本星系群 · 邻近星系群', color: '#60a5fa', desc: '横跨数百万光年的重装星际堡垒群落', reqs: ['最高指挥官 124⭐', '最高指挥官 127⭐', '最高指挥官 130⭐', '最高指挥官 133⭐', '最高指挥官 136⭐', '最高指挥官 139⭐'] },
+            { name: '本星系群边界要塞', sub: '本星系群 · 深空边缘门户', color: '#f87171', desc: '通往超星系团的最后一道防线，驻守着虚空吞噬者', reqs: ['最高指挥官 142⭐', '最高指挥官 144⭐', '最高指挥官 146⭐', '最高指挥官 148⭐', '最高指挥官 150⭐', '最高指挥官 152⭐'] },
+            // 第三阶段：超星系团与暗物质深空 (第 61~90 关 · 5个星系)
+            { name: '室女座超星系团', sub: '超星系团 · 万星汇聚之海', color: '#a78bfa', desc: '囊括上百个星系团的庞大宇宙结构，神级文明主战场', reqs: ['最高指挥官 154⭐', '最高指挥官 156⭐', '最高指挥官 158⭐', '最高指挥官 160⭐', '最高指挥官 162⭐', '最高指挥官 164⭐'] },
+            { name: '拉尼亚凯亚超星系团', sub: '超星系团 · 无尽天堂之网', color: '#2dd4bf', desc: '十万星系如羽毛般汇聚的宇宙丝状结构', reqs: ['最高指挥官 166⭐', '最高指挥官 167⭐', '最高指挥官 168⭐', '最高指挥官 169⭐', '最高指挥官 170⭐', '最高指挥官 171⭐'] },
+            { name: '巨引源重力禁区', sub: '超星系团 · 宇宙引力奇点', color: '#fb7185', desc: '连超星系团都无法逃脱的恐怖引力异常深渊', reqs: ['最高指挥官 172⭐', '最高指挥官 173⭐', '最高指挥官 174⭐', '最高指挥官 175⭐', '最高指挥官 176⭐', '最高指挥官 177⭐'] },
+            { name: '牧夫座空洞深渊', sub: '超星系团 · 绝对寂静虚空', color: '#94a3b8', desc: '直径三亿光年的宇宙荒漠，潜伏着暗物质主宰', reqs: ['最高指挥官 178⭐', '最高指挥官 179⭐', '最高指挥官 180⭐', '最高指挥官 181⭐', '最高指挥官 182⭐', '最高指挥官 183⭐'] },
+            { name: '史隆长城神域防线', sub: '超星系团 · 宇宙最大壁垒', color: '#fbbf24', desc: '横亘十亿光年的星系长城，守护着高维宇宙入口', reqs: ['最高指挥官 184⭐', '最高指挥官 185⭐', '最高指挥官 186⭐', '最高指挥官 187⭐', '最高指挥官 188⭐', '最高指挥官 189⭐'] },
+            // 第四阶段：高维星域与宇宙终极奇点 (第 91~120 关 · 5个星系)
+            { name: '虚空回廊', sub: '高维星域 · 维度折叠带', color: '#e879f9', desc: '三维物理法则开始失效的高维空间走廊', reqs: ['最高指挥官 190⭐', '最高指挥官 190⭐', '最高指挥官 191⭐', '最高指挥官 191⭐', '最高指挥官 192⭐', '最高指挥官 192⭐'] },
+            { name: '时间褶皱星域', sub: '高维星域 · 因果律战场', color: '#38bdf8', desc: '过去与未来交错的时空漩涡，敌舰拥有时间回溯护盾', reqs: ['最高指挥官 193⭐', '最高指挥官 193⭐', '最高指挥官 194⭐', '最高指挥官 194⭐', '最高指挥官 195⭐', '最高指挥官 195⭐'] },
+            { name: '创世大爆炸奇点', sub: '高维星域 · 宇宙诞生之初', color: '#f97316', desc: '蕴含创世原初能量的炙热奇点核心', reqs: ['最高指挥官 196⭐', '最高指挥官 196⭐', '最高指挥官 197⭐', '最高指挥官 197⭐', '最高指挥官 198⭐', '最高指挥官 198⭐'] },
+            { name: '多元宇宙交汇点', sub: '高维星域 · 平行世界之门', color: '#a855f7', desc: '无数平行宇宙舰队在此交锋的终极试炼场', reqs: ['最高指挥官 198⭐', '最高指挥官 198⭐', '最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐'] },
+            { name: '宇宙终极神殿', sub: '终极奇点 · 创世王座殿堂', color: '#facc15', desc: '已知与未知宇宙的最终尽头，宇宙最高统帅的永恒殿堂', reqs: ['最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐'] }
+        ];
+
+        const GALAXIES = GALAXY_CONFIGS.map((g, gIdx) => ({
+            id: gIdx,
+            name: `第${gIdx + 1}星系 · ${g.name}`,
+            sub: g.sub,
+            themeColor: g.color,
+            desc: g.desc,
+            sectorStart: gIdx * 6,
+            sectorEnd: gIdx * 6 + 5,
+            unlockReqSector: gIdx === 0 ? -1 : gIdx * 6 - 1
+        }));
+
+        const SECTOR_SUBNAMES = ['前哨阵地', '主力防线', '能源枢纽', '深空要塞', '禁卫核心', '终极王座'];
+        const SECTORS = [];
+        GALAXY_CONFIGS.forEach((g, gIdx) => {
+            for (let s = 0; s < 6; s++) {
+                const idx = gIdx * 6 + s;
+                const hpMult = Number((Math.pow(2.75, idx)).toPrecision(3));
+                const rewardMult = Number((0.75 * Math.pow(2.25, idx)).toPrecision(3));
+                SECTORS.push({
+                    id: idx,
+                    galaxyId: gIdx,
+                    tag: `${gIdx + 1}-${s + 1}`,
+                    name: `第${idx + 1}战区 · ${g.name.replace(/ \(.*\)/, '')}${SECTOR_SUBNAMES[s]}`,
+                    reqRankTitle: g.reqs[s],
+                    reqMajorIdx: idx < 5 ? [0, 1, 3, 5, 7][idx] : (idx === 5 ? 8 : 9),
+                    hpMult,
+                    rewardMult,
+                    clearGold: Math.round(150 * Math.pow(2.65, idx)),
+                    clearXp: Math.round(60 * Math.pow(2.15, idx)),
+                    desc: `${g.desc}（第 ${gIdx + 1} 星系第 ${s + 1} 战区）`
+                });
             }
-        ];
-
-        const SECTORS = [
-            // ===== 第1星系：猎户座边缘星域 (1-1 ~ 1-6) =====
-            { id: 0, galaxyId: 0, tag: '1-1', name: '第1战区 · 边境小行星带', reqMajorIdx: 0, hpMult: 1.0, rewardMult: 0.75, clearGold: 150, clearXp: 25, bgAccent: '#0f172a', boss: '海盗改装采矿母舰', bossName: '海盗改装采矿母舰' },
-            { id: 1, galaxyId: 0, tag: '1-2', name: '第2战区 · 猎户座前哨站', reqMajorIdx: 1, hpMult: 2.6, rewardMult: 1.6, clearGold: 420, clearXp: 65, bgAccent: '#0c192c', boss: '叛军“铁幕”巡洋舰', bossName: '叛军“铁幕”巡洋舰' },
-            { id: 2, galaxyId: 0, tag: '1-3', name: '第3战区 · 绯红星云要塞', reqMajorIdx: 3, hpMult: 7.0, rewardMult: 3.4, clearGold: 1150, clearXp: 160, bgAccent: '#1f1024', boss: '异星虫巢利维坦', bossName: '异星虫巢利维坦' },
-            { id: 3, galaxyId: 0, tag: '1-4', name: '第4战区 · 泰坦重工船坞', reqMajorIdx: 5, hpMult: 20.0, rewardMult: 7.5, clearGold: 3200, clearXp: 420, bgAccent: '#111c26', boss: '失控实验型歼星舰', bossName: '失控实验型歼星舰' },
-            { id: 4, galaxyId: 0, tag: '1-5', name: '第5战区 · 暗物质裂隙', reqMajorIdx: 7, hpMult: 58.0, rewardMult: 18.0, clearGold: 9000, clearXp: 1150, bgAccent: '#18102b', boss: '虚空收割者旗舰', bossName: '虚空收割者旗舰' },
-            { id: 5, galaxyId: 0, tag: '1-6', name: '第6战区 · 帝国王座星域', reqMajorIdx: 8, hpMult: 170.0, rewardMult: 42.0, clearGold: 26000, clearXp: 3000, bgAccent: '#24150e', boss: '银河霸主·终极主宰', bossName: '银河霸主·终极主宰' },
-
-            // ===== 第2星系：天鹅座旋臂防线 (2-1 ~ 2-6) =====
-            { id: 6, galaxyId: 1, tag: '2-1', name: '第7战区 · 天鹅座跃迁前哨', reqMajorIdx: 9, hpMult: 500.0, rewardMult: 100.0, clearGold: 72000, clearXp: 7800, bgAccent: '#0d1533', boss: '帝国先锋·“裁决者”重巡', bossName: '帝国先锋·“裁决者”重巡' },
-            { id: 7, galaxyId: 1, tag: '2-2', name: '第8战区 · 双子星熔炉船坞', reqMajorIdx: 9, hpMult: 1450.0, rewardMult: 240.0, clearGold: 195000, clearXp: 19500, bgAccent: '#26110d', boss: '铁幕重工·“赫淮斯托斯”', bossName: '铁幕重工·“赫淮斯托斯”' },
-            { id: 8, galaxyId: 1, tag: '2-3', name: '第9战区 · 蓝巨星辐射走廊', reqMajorIdx: 9, hpMult: 4200.0, rewardMult: 580.0, clearGold: 520000, clearXp: 48000, bgAccent: '#091f38', boss: '日冕禁卫·“阿波罗”旗舰', bossName: '日冕禁卫·“阿波罗”旗舰' },
-            { id: 9, galaxyId: 1, tag: '2-4', name: '第10战区 · 暗星云雷区要塞', reqMajorIdx: 9, hpMult: 12000.0, rewardMult: 1400.0, clearGold: 1400000, clearXp: 120000, bgAccent: '#180d30', boss: '幽灵舰队·“冥府摆渡人”', bossName: '幽灵舰队·“冥府摆渡人”' },
-            { id: 10, galaxyId: 1, tag: '2-5', name: '第11战区 · 天鹅座X-1黑洞边缘', reqMajorIdx: 9, hpMult: 35000.0, rewardMult: 3200.0, clearGold: 3600000, clearXp: 290000, bgAccent: '#140a29', boss: '引力扭曲·“奇点吞噬者”', bossName: '引力扭曲·“奇点吞噬者”' },
-            { id: 11, galaxyId: 1, tag: '2-6', name: '第12战区 · 旋臂统帅部天枢城', reqMajorIdx: 9, hpMult: 100000.0, rewardMult: 7500.0, clearGold: 9200000, clearXp: 700000, bgAccent: '#220e36', boss: '天鹅座大元帅·“苍穹镇压者”', bossName: '天鹅座大元帅·“苍穹镇压者”' },
-
-            // ===== 第3星系：仙女座河外远征军 (3-1 ~ 3-6) =====
-            { id: 12, galaxyId: 2, tag: '3-1', name: '第13战区 · 仙女座星际跃迁门', reqMajorIdx: 9, hpMult: 280000.0, rewardMult: 17500.0, clearGold: 23000000, clearXp: 1650000, bgAccent: '#08261e', boss: '河外哨兵·“翡翠守望者”', bossName: '河外哨兵·“翡翠守望者”' },
-            { id: 13, galaxyId: 2, tag: '3-2', name: '第14战区 · 硅基机械殖民星', reqMajorIdx: 9, hpMult: 780000.0, rewardMult: 40000.0, clearGold: 58000000, clearXp: 3900000, bgAccent: '#0c2924', boss: '智械主脑·“矩阵执行官”', bossName: '智械主脑·“矩阵执行官”' },
-            { id: 14, galaxyId: 2, tag: '3-3', name: '第15战区 · 仙女座双核星云', reqMajorIdx: 9, hpMult: 2200000.0, rewardMult: 92000.0, clearGold: 145000000, clearXp: 9200000, bgAccent: '#0f2b2e', boss: '双子暴君·“阿尔法与欧米伽”', bossName: '双子暴君·“阿尔法与欧米伽”' },
-            { id: 15, galaxyId: 2, tag: '3-4', name: '第16战区 · 反物质反应堆阵列', reqMajorIdx: 9, hpMult: 6200000.0, rewardMult: 210000.0, clearGold: 360000000, clearXp: 21500000, bgAccent: '#0a242b', boss: '湮灭核心·“超新星毁灭者”', bossName: '湮灭核心·“超新星毁灭者”' },
-            { id: 16, galaxyId: 2, tag: '3-5', name: '第17战区 · 虚空泰坦葬船场', reqMajorIdx: 9, hpMult: 17500000.0, rewardMult: 480000.0, clearGold: 900000000, clearXp: 50000000, bgAccent: '#091e26', boss: '骸骨巨兽·“噬星利维坦”', bossName: '骸骨巨兽·“噬星利维坦”' },
-            { id: 17, galaxyId: 2, tag: '3-6', name: '第18战区 · 仙女座银河圣殿', reqMajorIdx: 9, hpMult: 50000000.0, rewardMult: 1100000.0, clearGold: 2200000000, clearXp: 115000000, bgAccent: '#0c2e28', boss: '河外霸主·“仙女座至高神皇”', bossName: '河外霸主·“仙女座至高神皇”' },
-
-            // ===== 第4星系：半人马座泰坦熔炉 (4-1 ~ 4-6) =====
-            { id: 18, galaxyId: 3, tag: '4-1', name: '第19战区 · 半人马座星门防线', reqMajorIdx: 9, hpMult: 1.4e8, rewardMult: 2.5e6, clearGold: 5.5e9, clearXp: 2.7e8, bgAccent: '#291509', boss: '熔炉先锋·“炎魔重装舰”', bossName: '熔炉先锋·“炎魔重装舰”' },
-            { id: 19, galaxyId: 3, tag: '4-2', name: '第20战区 · 恒星戴森球能量环', reqMajorIdx: 9, hpMult: 4.0e8, rewardMult: 5.8e6, clearGold: 1.35e10, clearXp: 6.3e8, bgAccent: '#2e180a', boss: '恒星收割者·“日冕巨像”', bossName: '恒星收割者·“日冕巨像”' },
-            { id: 20, galaxyId: 3, tag: '4-3', name: '第21战区 · 重力井兵工厂', reqMajorIdx: 9, hpMult: 1.15e9, rewardMult: 1.35e7, clearGold: 3.3e10, clearXp: 1.45e9, bgAccent: '#2b120c', boss: '泰坦锻造师·“伏尔甘方舟”', bossName: '泰坦锻造师·“伏尔甘方舟”' },
-            { id: 21, galaxyId: 3, tag: '4-4', name: '第22战区 · 伽马射线炮台群', reqMajorIdx: 9, hpMult: 3.2e9, rewardMult: 3.1e7, clearGold: 8.2e10, clearXp: 3.4e9, bgAccent: '#240f0a', boss: '光束堡垒·“天罚轨道站”', bossName: '光束堡垒·“天罚轨道站”' },
-            { id: 22, galaxyId: 3, tag: '4-5', name: '第23战区 · 半人马座A活动星系核', reqMajorIdx: 9, hpMult: 9.0e9, rewardMult: 7.2e7, clearGold: 2.0e11, clearXp: 8.0e9, bgAccent: '#2e1008', boss: '喷流主宰·“相对论歼星者”', bossName: '喷流主宰·“相对论歼星者”' },
-            { id: 23, galaxyId: 3, tag: '4-6', name: '第24战区 · 泰坦军团最高熔炉', reqMajorIdx: 9, hpMult: 2.5e10, rewardMult: 1.65e8, clearGold: 5.0e11, clearXp: 1.85e10, bgAccent: '#331409', boss: '铸星暴君·“灭世泰坦王”', bossName: '铸星暴君·“灭世泰坦王”' },
-
-            // ===== 第5星系：船底座超新星残骸 (5-1 ~ 5-6) =====
-            { id: 24, galaxyId: 4, tag: '5-1', name: '第25战区 · 船底座血色星云', reqMajorIdx: 9, hpMult: 7.0e10, rewardMult: 3.8e8, clearGold: 1.25e12, clearXp: 4.3e10, bgAccent: '#2b0914', boss: '血色幽灵·“猩红收割者”', bossName: '血色幽灵·“猩红收割者”' },
-            { id: 25, galaxyId: 4, tag: '5-2', name: '第26战区 · 磁星脉冲风暴带', reqMajorIdx: 9, hpMult: 2.0e11, rewardMult: 8.8e8, clearGold: 3.1e12, clearXp: 1.0e11, bgAccent: '#290818', boss: '磁暴巨兽·“脉冲星利维坦”', bossName: '磁暴巨兽·“脉冲星利维坦”' },
-            { id: 26, galaxyId: 4, tag: '5-3', name: '第27战区 · 钥匙孔星云暗影堡', reqMajorIdx: 9, hpMult: 5.6e11, rewardMult: 2.0e9, clearGold: 7.6e12, clearXp: 2.3e11, bgAccent: '#240717', boss: '暗影议长·“夜幕裁决舰”', bossName: '暗影议长·“夜幕裁决舰”' },
-            { id: 27, galaxyId: 4, tag: '5-4', name: '第28战区 · 海山二超巨星前线', reqMajorIdx: 9, hpMult: 1.6e12, rewardMult: 4.6e9, clearGold: 1.9e13, clearXp: 5.4e11, bgAccent: '#300a16', boss: '耀斑统帅·“海山二焚天者”', bossName: '耀斑统帅·“海山二焚天者”' },
-            { id: 28, galaxyId: 4, tag: '5-5', name: '第29战区 · 超新星爆发奇点圈', reqMajorIdx: 9, hpMult: 4.5e12, rewardMult: 1.05e10, clearGold: 4.7e13, clearXp: 1.25e12, bgAccent: '#2b0711', boss: '灾变核心·“超新星终结者”', bossName: '灾变核心·“超新星终结者”' },
-            { id: 29, galaxyId: 4, tag: '5-6', name: '第30战区 · 船底座猩红皇庭', reqMajorIdx: 9, hpMult: 1.25e13, rewardMult: 2.4e10, clearGold: 1.15e14, clearXp: 2.9e12, bgAccent: '#360918', boss: '猩红女皇·“星海毁灭母舰”', bossName: '猩红女皇·“星海毁灭母舰”' },
-
-            // ===== 第6星系：室女座超星系团核心 (6-1 ~ 6-6) =====
-            { id: 30, galaxyId: 5, tag: '6-1', name: '第31战区 · 室女座星系壁垒', reqMajorIdx: 9, hpMult: 3.5e13, rewardMult: 5.5e10, clearGold: 2.8e14, clearXp: 6.8e12, bgAccent: '#111233', boss: '星团禁卫·“天穹守御者”', bossName: '星团禁卫·“天穹守御者”' },
-            { id: 31, galaxyId: 5, tag: '6-2', name: '第32战区 · 空间折叠迷宫阵列', reqMajorIdx: 9, hpMult: 1.0e14, rewardMult: 1.28e11, clearGold: 7.0e14, clearXp: 1.6e13, bgAccent: '#141138', boss: '维度编织者·“时空方舟”', bossName: '维度编织者·“时空方舟”' },
-            { id: 32, galaxyId: 5, tag: '6-3', name: '第33战区 · 暗能量引力透镜带', reqMajorIdx: 9, hpMult: 2.8e14, rewardMult: 2.95e11, clearGold: 1.75e15, clearXp: 3.7e13, bgAccent: '#100e30', boss: '扭曲主宰·“暗能量巨像”', bossName: '扭曲主宰·“暗能量巨像”' },
-            { id: 33, galaxyId: 5, tag: '6-4', name: '第34战区 · M87巨椭圆星系核心', reqMajorIdx: 9, hpMult: 8.0e14, rewardMult: 6.8e11, clearGold: 4.3e15, clearXp: 8.6e13, bgAccent: '#18133d', boss: 'M87总督·“星系吞噬旗舰”', bossName: 'M87总督·“星系吞噬旗舰”' },
-            { id: 34, galaxyId: 5, tag: '6-5', name: '第35战区 · 超大质量黑洞视界', reqMajorIdx: 9, hpMult: 2.2e15, rewardMult: 1.56e12, clearGold: 1.05e16, clearXp: 2.0e14, bgAccent: '#0e0b29', boss: '视界领主·“永恒黑洞之眼”', bossName: '视界领主·“永恒黑洞之眼”' },
-            { id: 35, galaxyId: 5, tag: '6-6', name: '第36战区 · 室女座神级议会厅', reqMajorIdx: 9, hpMult: 6.2e15, rewardMult: 3.6e12, clearGold: 2.6e16, clearXp: 4.6e14, bgAccent: '#1a1442', boss: '超星系团执政官·“神谕泰坦”', bossName: '超星系团执政官·“神谕泰坦”' },
-
-            // ===== 第7星系：宇宙奇点终焉王座 (7-1 ~ 7-6) =====
-            { id: 36, galaxyId: 6, tag: '7-1', name: '第37战区 · 宇宙微波背景边界', reqMajorIdx: 9, hpMult: 1.75e16, rewardMult: 8.3e12, clearGold: 6.5e16, clearXp: 1.05e15, bgAccent: '#241d08', boss: '太初守卫·“创世先驱者”', bossName: '太初守卫·“创世先驱者”' },
-            { id: 37, galaxyId: 6, tag: '7-2', name: '第38战区 · 因果律崩塌走廊', reqMajorIdx: 9, hpMult: 5.0e16, rewardMult: 1.9e13, clearGold: 1.6e17, clearXp: 2.45e15, bgAccent: '#292009', boss: '时间悖论·“终焉审判者”', bossName: '时间悖论·“终焉审判者”' },
-            { id: 38, galaxyId: 6, tag: '7-3', name: '第39战区 · 十一维弦理论圣殿', reqMajorIdx: 9, hpMult: 1.4e17, rewardMult: 4.4e13, clearGold: 4.0e17, clearXp: 5.7e15, bgAccent: '#2b210a', boss: '高维降临者·“宇宙弦主宰”', bossName: '高维降临者·“宇宙弦主宰”' },
-            { id: 39, galaxyId: 6, tag: '7-4', name: '第40战区 · 永恒光辉神罚之门', reqMajorIdx: 9, hpMult: 4.0e17, rewardMult: 1.0e14, clearGold: 1.0e18, clearXp: 1.32e16, bgAccent: '#30240b', boss: '神罚天启·“炽天使终极舰”', bossName: '神罚天启·“炽天使终极舰”' },
-            { id: 40, galaxyId: 6, tag: '7-5', name: '第41战区 · 宇宙大爆炸原初奇点', reqMajorIdx: 9, hpMult: 1.15e18, rewardMult: 2.3e14, clearGold: 2.5e18, clearXp: 3.1e16, bgAccent: '#2e1f08', boss: '原初混沌·“宇宙奇点巨兽”', bossName: '原初混沌·“宇宙奇点巨兽”' },
-            { id: 41, galaxyId: 6, tag: '7-6', name: '第42战区 · 终焉神域·创世王座', reqMajorIdx: 9, hpMult: 3.2e18, rewardMult: 5.3e14, clearGold: 6.2e18, clearXp: 7.2e16, bgAccent: '#38280a', boss: '全宇宙至高神·“创世主宰·欧米伽”', bossName: '全宇宙至高神·“创世主宰·欧米伽”' }
-        ];
+        });
     const WAVES_PER_SECTOR = 5;
 
     // ==================== 核心游戏模拟器引擎 ====================
@@ -2552,9 +2493,15 @@
 
         selectSector(idx) {
             const sector = SECTORS[idx];
-            const rank = RANKS[this.state.rankIdx];
-            if (!sector || rank.majorIdx < sector.reqMajorIdx) return;
-
+            if (!sector) return;
+            const reqIdx = sector.reqRankTitle
+                ? Math.max(0, RANKS.findIndex(r => r.title === sector.reqRankTitle))
+                : RANKS.findIndex(r => r.majorIdx >= sector.reqMajorIdx);
+            if (this.state.rankIdx < reqIdx) {
+                const reqName = sector.reqRankTitle || (RANKS[reqIdx] ? RANKS[reqIdx].majorName : '更高军衔');
+                this.showToast(`军衔不足！需晋升至【${reqName}】方可跃迁`);
+                return;
+            }
             this.sound.init();
             const victoryOverlay = document.getElementById('sectorVictoryOverlay');
             if (victoryOverlay) victoryOverlay.classList.add('hidden');
@@ -3208,30 +3155,47 @@
                         </div>
                     `;
                 }).join('');
-            } else if (this.activeTab === 'sectors') {
-                box.innerHTML = SECTORS.map(s => {
-                    const unlocked = rank.majorIdx >= s.reqMajorIdx;
-                    const isCurrent = this.state.sectorIdx === s.id;
-                    const isCleared = this.state.clearedSectors.includes(s.id);
+        } else if (this.activeTab === 'sectors') {
+            if (this.selectedGalaxyTab === undefined) {
+                this.selectedGalaxyTab = SECTORS[this.state.sectorIdx] ? SECTORS[this.state.sectorIdx].galaxyId : 0;
+            }
+            const gTabs = `<div class="flex gap-1.5 overflow-x-auto pb-2 mb-2 border-b border-slate-800/80">` +
+                GALAXIES.map(g => {
+                    const activeG = this.selectedGalaxyTab === g.id;
+                    return `<button onclick="game.selectedGalaxyTab=${g.id};game.renderTabContent();" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${activeG ? 'bg-cyan-500 text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'}">第${g.id + 1}星系</button>`;
+                }).join('') + `</div>`;
+            const curGalaxy = GALAXIES[this.selectedGalaxyTab] || GALAXIES[0];
+            const gHeader = `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 mb-2 flex items-center justify-between text-xs">
+                <div><span class="font-bold" style="color:${curGalaxy.themeColor}">${curGalaxy.name}</span><span class="text-slate-400 ml-2 text-[11px]">${curGalaxy.sub}</span></div>
+                <span class="text-[11px] text-slate-400">6 战区</span>
+            </div>`;
+            box.innerHTML = gTabs + gHeader + SECTORS.filter(s => s.galaxyId === this.selectedGalaxyTab).map(s => {
+                const reqIdx = s.reqRankTitle
+                    ? Math.max(0, RANKS.findIndex(r => r.title === s.reqRankTitle))
+                    : RANKS.findIndex(r => r.majorIdx >= s.reqMajorIdx);
+                const unlocked = this.state.rankIdx >= reqIdx;
+                const reqLabel = s.reqRankTitle || (RANKS[reqIdx] ? RANKS[reqIdx].majorName : '更高军衔');
+                const isCurrent = this.state.sectorIdx === s.id;
+                const isCleared = this.state.clearedSectors.includes(s.id);
 
-                    return `
-                        <div class="bg-slate-900/85 border ${isCurrent ? 'border-purple-400' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-xs sm:text-sm text-white truncate">${s.name}</span>
-                                    ${isCleared ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">✓ 已肃清</span>' : ''}
-                                </div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">
-                                    首领: <span class="text-rose-300">${s.bossName}</span> · 赏金倍率 <span class="text-amber-300 font-sci">${s.rewardMult}x</span>
-                                </div>
+                return `
+                    <div class="bg-slate-900/85 border ${isCurrent ? 'border-purple-400' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-white truncate">${s.name}</span>
+                                ${isCleared ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">已肃清</span>' : ''}
                             </div>
-                            <button onclick="game.selectSector(${s.id})" ${unlocked ? '' : 'disabled'}
-                                class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${isCurrent ? 'bg-purple-600 text-white' : (unlocked ? 'bg-slate-800 hover:bg-purple-600 text-purple-200 cursor-pointer' : 'bg-slate-800/60 text-slate-500 cursor-not-allowed')}">
-                                ${isCurrent ? '作战中' : (unlocked ? '跃迁出击' : `需${BASE_RANKS[s.reqMajorIdx].title}`)}
-                            </button>
+                            <div class="text-[11px] text-slate-400 mt-0.5">
+                                ${s.bossName ? `首领: <span class="text-rose-300">${s.bossName}</span> · ` : ''}赏金倍率 <span class="text-amber-300 font-sci">${this.formatNumber(s.rewardMult)}x</span>
+                            </div>
                         </div>
-                    `;
-                }).join('');
+                        <button onclick="game.selectSector(${s.id})" ${unlocked ? '' : 'disabled'}
+                            class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${isCurrent ? 'bg-purple-600 text-white' : (unlocked ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer' : 'bg-slate-800/80 text-slate-500')}">
+                            ${isCurrent ? '作战中' : (unlocked ? '跃迁出击' : `需${reqLabel}`)}
+                        </button>
+                    </div>
+                `;
+            }).join('');
             } else if (this.activeTab === 'ranks') {
                 const maxStarPreview = Math.max(5, rank.majorIdx === 9 ? rank.subIdx + 3 : 5);
                 box.innerHTML = BASE_RANKS.map((base, mIdx) => {
