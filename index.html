@@ -1112,6 +1112,28 @@
             { name: '宇宙终极神殿', sub: '终极奇点 · 创世王座殿堂', color: '#facc15', desc: '已知与未知宇宙的最终尽头，宇宙最高统帅的永恒殿堂', reqs: ['最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐', '最高指挥官 199⭐'] }
         ];
 
+                // ==================== 📢 游戏公告与停服维护配置 ====================
+        const GAME_NOTICE_CONFIG = {
+            maintenance: {
+                enabled: false, // 平时 false；停服维护时改为 true
+                title: '⚠️ 星际联邦系统 · 停服维护更新公告',
+                timeRange: '2026年12月10日 22:00 ~ 23:00 (预计 60 分钟)',
+                reason: '正在进行深空星系跃迁引擎升级与战区军衔数据同步维护。维护期间无法登录与存档，请各位指挥官耐心等待！',
+                compensation: '维护补偿：星际金币 × 50,000 + 军功经验 × 5,000（开服后自动发放）'
+            },
+            announcement: {
+                enabled: true,
+                version: 'v2.4.0',
+                autoPopupOnce: true,
+                title: '📢 星际战报 · v2.4.0 版本更新公告',
+                date: '2026-12-10',
+                items: [
+                    '【星系军衔锁实装】第 1～20 星系共 120 个战区现已按军衔阶梯精准解锁，从「列兵五」一路晋升至「最高指挥官 199⭐」！',
+                    '【无限巅峰军衔】最高指挥官突破 1⭐～199⭐ 无上限成长，每阶提供全属性与金币倍率加成。',
+                    '【云端存档优化】修复跨战区跃迁时的军衔校验逻辑，战斗体验更加流畅。'
+                ]
+            }
+        };
         const GALAXIES = GALAXY_CONFIGS.map((g, gIdx) => ({
             id: gIdx,
             shortName: `第${gIdx + 1}星系 · ${g.name.split('·')[0].replace(/ \(.*\)/, '').trim()}`,
@@ -3373,6 +3395,82 @@
     } else {
         initGameInstance();
     }
+            <!-- 🛑 停服更新全屏遮罩 -->
+    <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border-2 border-amber-500/70 rounded-2xl p-6 shadow-2xl shadow-amber-500/20 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-3xl">🛠️</div>
+            <h2 id="maintTitle" class="text-xl font-bold text-amber-300 tracking-wide">⚠️ 停服维护更新公告</h2>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-cyan-300 font-mono">
+                维护时间：<span id="maintTime">--</span>
+            </div>
+            <p id="maintReason" class="text-sm text-slate-300 leading-relaxed text-left bg-slate-800/50 rounded-xl p-3.5"></p>
+            <div id="maintComp" class="text-xs text-emerald-400 bg-emerald-950/50 border border-emerald-500/30 rounded-xl p-2.5"></div>
+            <button onclick="location.reload()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+                🔄 刷新检测开服状态
+            </button>
+        </div>
+    </div>
+
+    <!-- 📢 游戏系统公告弹窗 -->
+    <div id="noticeModal" class="hidden fixed inset-0 z-[9000] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border border-cyan-500/50 rounded-2xl p-5 shadow-2xl shadow-cyan-500/20 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <h3 id="noticeTitle" class="text-base font-bold text-cyan-300">📢 系统公告</h3>
+                    <p id="noticeDate" class="text-[11px] text-slate-400 mt-0.5"></p>
+                </div>
+                <button onclick="closeGameNotice()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">✕</button>
+            </div>
+            <ul id="noticeList" class="space-y-2.5 text-xs text-slate-200 leading-relaxed max-h-64 overflow-y-auto pr-1"></ul>
+            <button onclick="closeGameNotice()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+                收到，立即出击 🚀
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function openGameNotice() {
+            const ann = GAME_NOTICE_CONFIG.announcement;
+            if (!ann) return;
+            document.getElementById('noticeTitle').textContent = ann.title;
+            document.getElementById('noticeDate').textContent = `发布日期：${ann.date} · 版本 ${ann.version}`;
+            document.getElementById('noticeList').innerHTML = ann.items
+                .map(text => `<li class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-2.5">🔹 ${text}</li>`)
+                .join('');
+            document.getElementById('noticeModal').classList.remove('hidden');
+        }
+
+        function closeGameNotice() {
+            const modal = document.getElementById('noticeModal');
+            if (modal) modal.classList.add('hidden');
+            const ann = GAME_NOTICE_CONFIG.announcement;
+            if (ann && ann.version) {
+                localStorage.setItem('starwar_notice_read_' + ann.version, '1');
+            }
+        }
+
+        (function initNoticeSystem() {
+            if (typeof GAME_NOTICE_CONFIG === 'undefined') return;
+            const maint = GAME_NOTICE_CONFIG.maintenance;
+            if (maint && maint.enabled) {
+                const overlay = document.getElementById('maintenanceOverlay');
+                if (overlay) {
+                    document.getElementById('maintTitle').textContent = maint.title;
+                    document.getElementById('maintTime').textContent = maint.timeRange;
+                    document.getElementById('maintReason').textContent = maint.reason;
+                    document.getElementById('maintComp').textContent = maint.compensation;
+                    overlay.classList.remove('hidden');
+                }
+                return;
+            }
+            const ann = GAME_NOTICE_CONFIG.announcement;
+            if (ann && ann.enabled) {
+                const readKey = 'starwar_notice_read_' + ann.version;
+                if (!ann.autoPopupOnce || !localStorage.getItem(readKey)) {
+                    openGameNotice();
+                }
+            }
+        })();
     </script>
 </body>
 </html>
