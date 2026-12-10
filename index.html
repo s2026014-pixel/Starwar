@@ -3056,6 +3056,7 @@
         }
 
         upgradeOrbitalStrike() {
+            this.sound.init();
             const cost = this.getOrbitalUpgradeCost();
             if (this.state.gold < cost) {
                 this.showToast('星际金币不足，无法升级轨道轰炸！');
@@ -3064,14 +3065,13 @@
             this.state.gold -= cost;
             this.state.orbitalLevel = (this.state.orbitalLevel || 1) + 1;
             this.saveState();
-            this.sound.playUpgrade();
+            this.sound.playCoin();
             this.updateHeaderHUD();
             this.updateStartScreenPreview();
             this.renderAllUI();
             const stats = this.getOrbitalStats();
             this.showToast(`☄️ 轨道轰炸已升至 LV.${stats.lv}！伤害 ${stats.multText}，冷却 ${stats.cooldownSec}s`);
         }
-
         renderTabContent() {
             const box = document.getElementById('tabContent');
             if (!box) return;
