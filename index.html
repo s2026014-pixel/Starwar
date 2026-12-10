@@ -719,7 +719,6 @@
                     }
                 }
             }
-        }
 
         async publishNoticeFromGM({ mode, title, version, timeRange, content, comp }) {
             if (!this.client || !this.isAdmin) return { error: { message: '无管理员权限' } };
@@ -1216,7 +1215,7 @@
         ];
 
                 // ==================== 📢 游戏公告与停服维护配置 ====================
-        const GAME_NOTICE_CONFIG = {
+        var GAME_NOTICE_CONFIG = {
             maintenance: {
                 enabled: false, // 平时 false；停服维护时改为 true
                 title: '⚠️ 星际联邦系统 · 停服维护更新公告',
