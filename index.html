@@ -1061,7 +1061,11 @@
             const majorPart = title.slice(0, -1).trim();
             const mIdx = BASE_RANKS.findIndex(b => b.title === majorPart);
             if (mIdx !== -1 && subMap[subChar] !== undefined) return mIdx * 5 + subMap[subChar];
-            return 0;
+            if (majorPart.includes('元帅')) return 40 + (subMap[subChar] ?? 0);
+            if (majorPart.includes('上将')) return 35 + (subMap[subChar] ?? 0);
+            if (majorPart.includes('中将')) return 30 + (subMap[subChar] ?? 0);
+            if (majorPart.includes('少将')) return 25 + (subMap[subChar] ?? 0);
+            return 25;
         }
         
     const UPGRADE_DEFS = [
