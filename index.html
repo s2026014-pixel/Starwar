@@ -2097,17 +2097,6 @@
             }
             this.player.radius = 16 + rank.majorIdx * 1.6;
         }
-            this.player.maxHp = this.stats.maxHp;
-            this.player.maxShield = this.stats.maxShield;
-            if (fullHeal) {
-                this.player.hp = this.player.maxHp;
-                this.player.shield = this.player.maxShield;
-            } else {
-                this.player.hp = Math.min(this.player.hp, this.player.maxHp);
-                this.player.shield = Math.min(this.player.shield, this.player.maxShield);
-            }
-            this.player.radius = 16 + rank.majorIdx * 1.6;
-        }
 
         rebuildAllyFleet() {
             this.allies = [];
