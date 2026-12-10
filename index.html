@@ -712,20 +712,21 @@ window.onerror = function(msg, url, line, col) {
                     document.getElementById('maintTime').textContent = GAME_NOTICE_CONFIG.maintenance.timeRange;
                     document.getElementById('maintReason').textContent = GAME_NOTICE_CONFIG.maintenance.reason;
                     document.getElementById('maintComp').textContent = GAME_NOTICE_CONFIG.maintenance.compensation;
-                    overlay.classList.remove('hidden');
+                overlay.classList.remove('hidden');
+            }
+            if (window.game) window.game.paused = true;
+        } else {
+            if (overlay) overlay.classList.add('hidden');
+            if (row.ann_enabled) {
+                const readKey = 'starwar_notice_read_' + row.ann_version;
+                if (!localStorage.getItem(readKey) && typeof openGameNotice === 'function') {
+                    openGameNotice();
                 }
-                if (window.game) window.game.paused = true;
-            } else {
-                if (overlay) overlay.classList.add('hidden');
-                if (row.ann_enabled) {
-                    const readKey = 'starwar_notice_read_' + row.ann_version;
-                    if (!localStorage.getItem(readKey) && typeof openGameNotice === 'function') {
-                        openGameNotice();
-                    }
-                }
-            
+            }
+        }
+    }
 
-        async publishNoticeFromGM({ mode, title, version, timeRange, content, comp }) {
+    async publishNoticeFromGM({ mode, title, version, timeRange, content, comp }) {
             if (!this.client || !this.isAdmin) return { error: { message: '无管理员权限' } };
             const today = new Date().toISOString().slice(0, 10);
             let payload = { updated_at: new Date().toISOString() };
