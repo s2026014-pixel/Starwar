@@ -970,7 +970,7 @@
         normalizeState(parsed) {
             const def = this.getDefaultState();
             if (!parsed || typeof parsed !== 'object') return def;
-            const safeRankIdx = Math.min(RANKS.length - 1, Math.max(0, parsed.rankIdx || 0));
+            const safeRankIdx = Math.max(0, Number(parsed.rankIdx) || 0);
             return {
                 ...def,
                 ...parsed,
