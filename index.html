@@ -64,185 +64,179 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
-       <!-- ==================== 全屏指挥大厅 (Full-Screen Start Lobby) ==================== -->
-    <div id="startScreenOverlay" class="fixed inset-0 z-50 bg-slate-950 overflow-y-auto flex flex-col">
-        <!-- 深空网格与星云光晕背景 -->
+    <!-- ==================== 全屏指挥大厅 (单列极简居中版 + 独立地图/榜单浮窗) ==================== -->
+    <div id="startScreenOverlay" class="fixed inset-0 z-50 bg-slate-950 overflow-y-auto flex flex-col justify-center">
+        <!-- 深空星云光晕背景 -->
         <div class="fixed inset-0 pointer-events-none overflow-hidden">
-            <div class="absolute -top-32 left-1/4 w-[500px] h-72 bg-cyan-500/15 rounded-full blur-3xl"></div>
-            <div class="absolute top-1/3 right-0 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl"></div>
-            <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+            <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[560px] h-72 bg-cyan-500/15 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 w-[480px] h-64 bg-blue-600/15 rounded-full blur-3xl"></div>
         </div>
 
-        <div class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:px-6 sm:py-6 flex flex-col justify-between gap-4">
-            <!-- 顶部居中史诗主标题（按草图居中设计） -->
-            <div class="text-center space-y-1.5 pt-1 pb-2 border-b border-cyan-500/20 relative">
-                <div class="inline-flex items-center justify-center gap-2.5">
-                    <span class="text-2xl sm:text-3xl">🚀</span>
-                    <div class="text-left sm:text-center">
-                        <div class="text-[10px] sm:text-xs font-sci tracking-[0.28em] text-cyan-400 uppercase">GALACTIC COMMAND SIMULATOR</div>
-                        <h1 class="text-2xl sm:text-4xl font-black text-white tracking-wider bg-gradient-to-r from-white via-cyan-100 to-amber-200 bg-clip-text text-transparent">
-                            星际战争晋升模拟器
-                        </h1>
-                    </div>
-                </div>
-                <div class="flex items-center justify-center gap-2 pt-0.5">
+        <!-- 单列居中核心容器（完全对应手绘草图 5 层结构） -->
+        <div class="relative z-10 max-w-xl w-full mx-auto px-5 py-8 flex flex-col gap-4">
+            
+            <!-- 1. [title] 顶部居中大标题 -->
+            <div class="text-center space-y-1.5 pb-2">
+                <div class="text-[10px] sm:text-xs font-sci tracking-[0.3em] text-cyan-400 uppercase">GALACTIC COMMAND SIMULATOR</div>
+                <h1 class="text-3xl sm:text-4xl font-black tracking-wider bg-gradient-to-r from-white via-cyan-100 to-amber-200 bg-clip-text text-transparent">
+                    🚀 星际战争晋升模拟器
+                </h1>
+                <div>
                     <span class="px-3 py-0.5 rounded-full text-[11px] bg-slate-900/90 border border-amber-500/30 text-amber-300 font-semibold">
                         列兵五 → 最高指挥官 ♾️⭐
                     </span>
                 </div>
             </div>
 
-            <!-- 主体三栏对称战区指挥台：左(个人与出击) + 中(星系战区航线) + 右(全服榜单与星域雷达) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-stretch">
-                
-                <!-- 左栏（4列）：指挥官档案、云端账号、大留白呼吸区与「立即出击」主按钮 -->
-                <div class="lg:col-span-4 flex flex-col justify-between gap-4 glass-panel rounded-3xl p-5 border border-cyan-500/35 shadow-2xl">
-                    <div class="space-y-4">
-                        <!-- 当前指挥官档案卡片 -->
-                        <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] text-cyan-400 font-semibold" id="startArchiveStatus">检测到指挥官档案 · 可继续征战</span>
-                                <span class="text-xs font-sci font-bold text-amber-400">🪙 <span id="startPreviewGold">50</span></span>
-                            </div>
-                            <div class="flex items-center gap-3.5">
-                                <div id="startPreviewIcon" class="w-14 h-14 rounded-2xl bg-slate-800 border border-cyan-400/40 flex items-center justify-center text-3xl shrink-0 shadow-inner">🪖</div>
-                                <div class="min-w-0">
-                                    <div class="font-black text-base sm:text-lg text-white truncate" id="startPreviewRank">当前军衔：列兵五 (1-1)</div>
-                                    <div class="text-xs text-cyan-300 truncate mt-0.5" id="startPreviewSector">当前战区：第1战区 · 边境小行星带</div>
-                                    <div class="text-[11px] text-slate-400 mt-1" id="startPreviewPower">旗舰战力：120 · 累计击杀：0</div>
-                                </div>
-                            </div>
-                        </div>
+            <!-- 2. [横条一] 指挥官档案与战力信息条 -->
+            <div class="glass-panel rounded-2xl p-4 border border-cyan-500/35 shadow-xl space-y-2.5">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-cyan-400 font-semibold" id="startArchiveStatus">检测到指挥官档案 · 可继续征战</span>
+                    <span class="font-sci font-bold text-amber-400 text-xs">🪙 <span id="startPreviewGold">50</span></span>
+                </div>
+                <div class="flex items-center gap-3.5">
+                    <div id="startPreviewIcon" class="w-13 h-13 rounded-2xl bg-slate-900 border border-cyan-400/40 flex items-center justify-center text-3xl shrink-0">🪖</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-black text-base sm:text-lg text-white truncate" id="startPreviewRank">当前军衔：列兵五 (1-1)</div>
+                        <div class="text-xs text-cyan-300 truncate" id="startPreviewSector">当前战区：第1战区 · 边境小行星带</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5" id="startPreviewPower">旗舰战力：120 · 累计击杀：0</div>
+                    </div>
+                </div>
+            </div>
 
-                        <!-- Supabase 联邦云端账号管理 -->
-                        <div class="bg-slate-900/95 border border-cyan-500/30 rounded-2xl p-4">
-                            <div id="startAuthGuestBox" class="space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-cyan-300">☁️ 联邦云端指挥官账号</span>
-                                    <span class="text-[10px] text-slate-400">跨设备同步军衔与榜单</span>
-                                </div>
-                                <div class="space-y-2">
-                                    <input id="authEmailInput" type="email" placeholder="输入邮箱 (如 player@qq.com)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
-                                    <input id="authPasswordInput" type="password" placeholder="输入密码 (至少6位)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
-                                </div>
-                                <div class="flex items-center gap-2 pt-0.5">
-                                    <button id="emailLoginBtn" onclick="supaManager.signInWithEmail()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer sci-btn">
-                                        🔑 邮箱登录
-                                    </button>
-                                    <button id="emailSignUpBtn" onclick="supaManager.signUpWithEmail()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 cursor-pointer sci-btn">
-                                        ✨ 新兵注册并登录
-                                    </button>
-                                </div>
-                                <div id="authStatusMsg" class="hidden text-[11px] text-amber-300 text-center"></div>
-                            </div>
-                            <div id="startAuthUserBox" class="hidden flex items-center justify-between w-full gap-3">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-10 h-10 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-lg shrink-0">👨‍🚀</div>
-                                    <div class="text-left min-w-0">
-                                        <div id="startUserName" class="text-xs font-bold text-white truncate">指挥官</div>
-                                        <div id="startUserEmail" class="text-[10px] text-emerald-400 truncate">☁️ Supabase 云端已连接</div>
-                                    </div>
-                                </div>
-                                <button onclick="supaManager.signOut()" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 cursor-pointer shrink-0">
-                                    退出账号
-                                </button>
-                            </div>
+            <!-- 3. [横条二] 云端账号状态条 -->
+            <div class="glass-panel rounded-2xl p-3.5 border border-slate-700/80 shadow-lg">
+                <!-- 已登录状态（紧凑单行横条） -->
+                <div id="startAuthUserBox" class="hidden flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-base shrink-0">👨‍🚀</div>
+                        <div class="min-w-0">
+                            <div id="startUserName" class="text-xs font-bold text-white truncate">指挥官</div>
+                            <div id="startUserEmail" class="text-[11px] text-emerald-400 truncate">☁️ Supabase 云端已连接</div>
                         </div>
                     </div>
+                    <button onclick="supaManager.signOut()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 cursor-pointer shrink-0">
+                        退出账号
+                    </button>
+                </div>
 
-                    <!-- 底部核心出击按钮（配合留白，视觉焦点更突出） -->
-                    <div class="space-y-2.5 pt-4">
-                        <button id="startBattleBtn" onclick="startBattleNow()" class="w-full py-4 px-5 rounded-2xl font-black text-base sm:text-lg bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-xl shadow-cyan-950/80 border border-cyan-300/40 cursor-pointer sci-btn">
-                            🚀 继续征战 · 立即出击
+                <!-- 未登录状态（紧凑双栏输入框 + 按钮） -->
+                <div id="startAuthGuestBox" class="space-y-2">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-cyan-300">☁️ 联邦云端账号</span>
+                        <span class="text-slate-400">登录后跨设备同步与登榜</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="authEmailInput" type="email" placeholder="输入邮箱" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
+                        <input id="authPasswordInput" type="password" placeholder="输入密码 (≥6位)" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="emailLoginBtn" onclick="supaManager.signInWithEmail()" class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer sci-btn">
+                            🔑 登录
                         </button>
-                        <button id="startResetBtn" onclick="game && game.confirmResetFromTitle()" class="w-full py-2 px-4 rounded-xl font-semibold text-xs bg-slate-900/80 hover:bg-rose-950/80 text-slate-400 hover:text-rose-200 border border-slate-800 hover:border-rose-500/40 cursor-pointer sci-btn">
-                            ↺ 清空存档并重新入伍
+                        <button id="emailSignUpBtn" onclick="supaManager.signUpWithEmail()" class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 cursor-pointer sci-btn">
+                            ✨ 注册并登录
                         </button>
                     </div>
+                    <div id="authStatusMsg" class="hidden text-[11px] text-amber-300 text-center"></div>
                 </div>
+            </div>
 
-                <!-- 中栏（4列）：星系战区航线图（独立中枢柱，直接选关跃迁） -->
-                <div class="lg:col-span-4 glass-panel rounded-3xl p-4 sm:p-5 border border-purple-500/35 flex flex-col h-[420px] lg:h-auto shadow-2xl">
-                    <div class="flex items-center justify-between mb-3 shrink-0">
-                        <div class="flex items-center gap-2">
-                            <span class="text-lg">🌌</span>
-                            <h2 class="font-bold text-sm sm:text-base text-white">星系战区航线图</h2>
-                        </div>
-                        <span class="text-[10px] text-purple-300 bg-purple-950/70 px-2.5 py-0.5 rounded-full border border-purple-500/30">点击战区直接跃迁</span>
-                    </div>
-                    <div id="lobbySectorMap" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
-                        <!-- 由 JS 动态渲染星图节点 -->
-                    </div>
+            <!-- 4. [地] [榜] 两个独立方块图标按钮（靠左/居中并排，点开各自独立浮窗） -->
+            <div class="flex items-center gap-3 pt-1">
+                <button onclick="game && game.openLobbyMapModal()" class="w-24 h-20 glass-panel hover:bg-purple-950/40 border border-purple-500/45 hover:border-purple-400 rounded-2xl flex flex-col items-center justify-center gap-1 transition cursor-pointer sci-btn group shrink-0">
+                    <span class="text-2xl group-hover:scale-110 transition">🗺️</span>
+                    <span class="text-xs font-bold text-purple-200">星图</span>
+                </button>
+
+                <button onclick="game && game.openLobbyRankModal()" class="w-24 h-20 glass-panel hover:bg-amber-950/40 border border-amber-500/45 hover:border-amber-400 rounded-2xl flex flex-col items-center justify-center gap-1 transition cursor-pointer sci-btn group shrink-0">
+                    <span class="text-2xl group-hover:scale-110 transition">🏆</span>
+                    <span class="text-xs font-bold text-amber-200">榜单</span>
+                </button>
+
+                <!-- 右侧留出轻提示说明，保持视觉平衡 -->
+                <div class="flex-1 text-right text-[11px] text-slate-400 leading-relaxed pr-1">
+                    <div>点击 <span class="text-purple-300 font-semibold">星图</span> 切换星系与新服</div>
+                    <div>点击 <span class="text-amber-300 font-semibold">榜单</span> 查看全服战力排行</div>
                 </div>
+            </div>
 
-                <!-- 右栏（4列）：上半部全服排行榜 + 下半部全息星域战术雷达图（对应草图右下“地图”模块） -->
-                <div class="lg:col-span-4 flex flex-col gap-4">
-                    <!-- 上半部：全服指挥官排行榜 -->
-                    <div class="glass-panel rounded-3xl p-4 sm:p-5 border border-amber-500/35 flex flex-col flex-1 min-h-[260px] shadow-2xl">
-                        <div class="flex items-center justify-between mb-3 shrink-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-lg">🏆</span>
-                                <h2 class="font-bold text-sm sm:text-base text-white">全服指挥官排行榜</h2>
-                            </div>
-                            <button onclick="game && game.renderLobbyLeaderboard()" class="text-[11px] text-cyan-400 hover:text-cyan-300 cursor-pointer">
-                                ↻ 刷新榜单
-                            </button>
-                        </div>
-                        <div id="lobbyLeaderboardList" class="flex-1 overflow-y-auto space-y-2 pr-1">
-                            <div class="text-center text-xs text-slate-400 py-8">正在连接星际战绩数据库...</div>
-                        </div>
-                    </div>
+            <!-- 5. [start] 底部宽大出击主按钮 -->
+            <div class="space-y-2 pt-1">
+                <button id="startBattleBtn" onclick="startBattleNow()" class="w-full py-4 px-6 rounded-2xl font-black text-lg sm:text-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-2xl shadow-cyan-950/90 border border-cyan-300/40 cursor-pointer sci-btn">
+                    🚀 继续征战 · 立即出击
+                </button>
+                <div class="text-center">
+                    <button id="startResetBtn" onclick="game && game.confirmResetFromTitle()" class="py-1 px-3 rounded-lg text-[11px] text-slate-500 hover:text-rose-300 cursor-pointer">
+                        ↺ 清空存档并重新入伍
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                    <!-- 下半部：全息星域战术地图（可视化航线雷达预览） -->
-                    <div class="glass-panel rounded-3xl p-4 border border-cyan-500/30 relative overflow-hidden shrink-0">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-sm">🗺️</span>
-                                <span class="text-xs font-bold text-cyan-300">银河星域全息星图</span>
-                            </div>
-                            <span class="text-[10px] font-sci text-emerald-400">SECTOR RADAR · ONLINE</span>
-                        </div>
-                        <!-- 可视化 SVG 星系航线节点图 -->
-                        <div class="relative w-full h-28 rounded-2xl bg-slate-950/90 border border-slate-800 overflow-hidden flex items-center justify-center">
-                            <svg viewBox="0 0 360 110" class="w-full h-full">
-                                <!-- 航线连线 -->
-                                <polyline points="35,78 95,38 155,72 215,32 275,68 328,28" fill="none" stroke="rgba(56,189,248,0.35)" stroke-width="2" stroke-dasharray="4 3" />
-                                <!-- 6个战区星系光点（点击可直接跃迁对应战区） -->
-                                <g onclick="game && game.selectSector(0)" class="cursor-pointer">
-                                    <circle cx="35" cy="78" r="8" fill="#0ea5e9" fill-opacity="0.25" />
-                                    <circle cx="35" cy="78" r="4" fill="#38bdf8" />
-                                    <text x="35" y="96" text-anchor="middle" fill="#94a3b8" font-size="9">S1</text>
-                                </g>
-                                <g onclick="game && game.selectSector(1)" class="cursor-pointer">
-                                    <circle cx="95" cy="38" r="8" fill="#0ea5e9" fill-opacity="0.25" />
-                                    <circle cx="95" cy="38" r="4" fill="#38bdf8" />
-                                    <text x="95" y="24" text-anchor="middle" fill="#94a3b8" font-size="9">S2</text>
-                                </g>
-                                <g onclick="game && game.selectSector(2)" class="cursor-pointer">
-                                    <circle cx="155" cy="72" r="9" fill="#a855f7" fill-opacity="0.3" />
-                                    <circle cx="155" cy="72" r="4.5" fill="#c084fc" />
-                                    <text x="155" y="92" text-anchor="middle" fill="#e9d5ff" font-size="9">S3</text>
-                                </g>
-                                <g onclick="game && game.selectSector(3)" class="cursor-pointer">
-                                    <circle cx="215" cy="32" r="8" fill="#34d399" fill-opacity="0.25" />
-                                    <circle cx="215" cy="32" r="4" fill="#34d399" />
-                                    <text x="215" y="20" text-anchor="middle" fill="#94a3b8" font-size="9">S4</text>
-                                </g>
-                                <g onclick="game && game.selectSector(4)" class="cursor-pointer">
-                                    <circle cx="275" cy="68" r="8" fill="#f472b6" fill-opacity="0.25" />
-                                    <circle cx="275" cy="68" r="4" fill="#f472b6" />
-                                    <text x="275" y="88" text-anchor="middle" fill="#94a3b8" font-size="9">S5</text>
-                                </g>
-                                <g onclick="game && game.selectSector(5)" class="cursor-pointer">
-                                    <circle cx="328" cy="28" r="10" fill="#fbbf24" fill-opacity="0.3" />
-                                    <circle cx="328" cy="28" r="5" fill="#fbbf24" />
-                                    <text x="328" y="16" text-anchor="middle" fill="#fde68a" font-size="9">👑S6</text>
-                                </g>
-                            </svg>
-                        </div>
+    <!-- ==================== 独立浮窗 1：星系战区与新服星门地图 Modal ==================== -->
+    <div id="lobbyMapModalOverlay" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel max-w-2xl w-full max-h-[85vh] rounded-3xl border border-purple-500/45 shadow-2xl flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between shrink-0 bg-slate-900/70">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🗺️</span>
+                    <div>
+                        <h3 class="font-black text-base sm:text-lg text-white">星系战区与新服星门图</h3>
+                        <p class="text-[11px] text-purple-300">选择战区直接跃迁出击，后续新服与深空星域也将在此开放</p>
                     </div>
                 </div>
+                <button onclick="game && game.closeLobbyMapModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
 
+            <!-- 顶部星轨全息航线预览 -->
+            <div class="px-4 pt-3 shrink-0">
+                <div class="w-full h-24 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+                    <svg viewBox="0 0 480 96" class="w-full h-full">
+                        <polyline points="45,66 125,30 205,64 285,28 365,62 435,26" fill="none" stroke="rgba(168,85,247,0.45)" stroke-width="2" stroke-dasharray="5 4" />
+                        <g onclick="game && game.selectSector(0); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="45" cy="66" r="6" fill="#38bdf8"/><text x="45" y="84" text-anchor="middle" fill="#94a3b8" font-size="10">第1战区</text></g>
+                        <g onclick="game && game.selectSector(1); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="125" cy="30" r="6" fill="#38bdf8"/><text x="125" y="18" text-anchor="middle" fill="#94a3b8" font-size="10">第2战区</text></g>
+                        <g onclick="game && game.selectSector(2); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="205" cy="64" r="6" fill="#c084fc"/><text x="205" y="84" text-anchor="middle" fill="#e9d5ff" font-size="10">第3战区</text></g>
+                        <g onclick="game && game.selectSector(3); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="285" cy="28" r="6" fill="#34d399"/><text x="285" y="18" text-anchor="middle" fill="#94a3b8" font-size="10">第4战区</text></g>
+                        <g onclick="game && game.selectSector(4); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="365" cy="62" r="6" fill="#f472b6"/><text x="365" y="84" text-anchor="middle" fill="#94a3b8" font-size="10">第5战区</text></g>
+                        <g onclick="game && game.selectSector(5); game && game.closeLobbyMapModal();" class="cursor-pointer"><circle cx="435" cy="26" r="7" fill="#fbbf24"/><text x="435" y="16" text-anchor="middle" fill="#fde68a" font-size="10">👑第6战区</text></g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 战区列表 -->
+            <div id="lobbySectorMap" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1">
+                <!-- JS 动态渲染 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 独立浮窗 2：全服指挥官排行榜 Modal ==================== -->
+    <div id="lobbyRankModalOverlay" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel max-w-xl w-full max-h-[82vh] rounded-3xl border border-amber-500/45 shadow-2xl flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between shrink-0 bg-slate-900/70">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🏆</span>
+                    <div>
+                        <h3 class="font-black text-base sm:text-lg text-white">全服指挥官战力排行榜</h3>
+                        <p class="text-[11px] text-amber-300">实时同步全服 Top 50 顶尖指挥官战绩</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="game && game.renderLobbyLeaderboard()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 cursor-pointer">
+                        ↻ 刷新
+                    </button>
+                    <button onclick="game && game.closeLobbyRankModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- 排行榜列表 -->
+            <div id="lobbyLeaderboardList" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1">
+                <div class="text-center text-xs text-slate-400 py-8">正在连接星际战绩数据库...</div>
             </div>
         </div>
     </div>
