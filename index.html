@@ -71,7 +71,29 @@
             <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[560px] h-72 bg-cyan-500/15 rounded-full blur-3xl"></div>
             <div class="absolute bottom-10 left-1/2 -translate-x-1/2 w-[480px] h-64 bg-blue-600/15 rounded-full blur-3xl"></div>
         </div>
-
+        <!-- 右上角：《三角洲》战术风格赛季铭牌（点击打开赛季手册与任务） -->
+        <button onclick="game && game.openSeasonModal()" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 text-left group cursor-pointer sci-btn">
+            <div class="relative overflow-hidden rounded-2xl bg-slate-900/90 border border-amber-400/60 hover:border-amber-300 px-4 py-2.5 shadow-2xl backdrop-blur-md min-w-[175px] sm:min-w-[205px]">
+                <!-- 顶部战术装饰条 -->
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-yellow-300 to-cyan-400"></div>
+                <div class="flex items-center justify-between gap-2">
+                    <span id="seasonBadgeTag" class="font-sci font-black text-base sm:text-lg text-amber-300 tracking-wider">S1</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 group-hover:bg-amber-400 group-hover:text-slate-950 transition">赛季手册 ➔</span>
+                </div>
+                <div id="seasonThemeName" class="text-xs sm:text-sm font-black text-white tracking-wide mt-0.5">猎户远征 · 行动代号</div>
+                <!-- 迷你战令等级进度条 -->
+                <div class="mt-2 space-y-1">
+                    <div class="flex justify-between text-[10px] font-sci">
+                        <span class="text-cyan-300 font-bold" id="seasonMiniLv">战令 LV.1</span>
+                        <span class="text-slate-400" id="seasonMiniXp">0/100</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                        <div id="seasonMiniBar" class="h-full bg-gradient-to-r from-amber-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="seasonCountdown" class="text-[9px] font-sci text-slate-400 mt-1.5 text-right">剩余 21天 12小时</div>
+            </div>
+        </button>
         <!-- 单列居中核心容器（完全对应手绘草图 5 层结构） -->
         <div class="relative z-10 max-w-xl w-full mx-auto px-5 py-8 flex flex-col gap-4">
             
@@ -235,6 +257,47 @@
             <!-- 排行榜列表 -->
             <div id="lobbyLeaderboardList" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1">
                 <div class="text-center text-xs text-slate-400 py-8">正在连接星际战绩数据库...</div>
+            </div>
+        </div>
+    </div>
+        <!-- ==================== 独立浮窗 3：《三角洲》战术赛季手册与任务 Modal ==================== -->
+    <div id="seasonModalOverlay" class="hidden fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel max-w-2xl w-full max-h-[86vh] rounded-3xl border border-amber-400/50 shadow-2xl flex flex-col overflow-hidden">
+            <!-- 顶栏：赛季大标题与倒计时 -->
+            <div class="p-4 sm:p-5 border-b border-slate-800 bg-gradient-to-r from-slate-900 via-amber-950/30 to-slate-900 flex items-center justify-between shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="seasonModalBadge" class="px-2 py-0.5 rounded-lg font-sci font-black text-xs bg-amber-400 text-slate-950">S1 赛季</span>
+                        <h3 id="seasonModalTitle" class="font-black text-base sm:text-lg text-white">猎户远征 · 战术通行证</h3>
+                    </div>
+                    <p id="seasonModalDesc" class="text-[11px] text-amber-200/80 mt-1">每月 1 号自动开启新赛季 · 赛季等级归零重置，永久军衔与舰队保留</p>
+                </div>
+                <button onclick="game && game.closeSeasonModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 赛季总进度横幅 -->
+            <div class="px-4 sm:px-5 py-3 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex flex-col items-center justify-center">
+                        <span class="text-[9px] text-amber-300 font-sci">PASS</span>
+                        <span id="seasonModalLv" class="font-sci font-black text-base text-white leading-none">LV.1</span>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white">本赛季战术积分：<span id="seasonModalXpText" class="font-sci text-cyan-300">0 / 100</span></div>
+                        <div class="text-[11px] text-emerald-400 mt-0.5" id="seasonModalBuffText">当前赛季永久加成：全武器伤害 +0% · 金币收益 +0%</div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-[10px] text-slate-400">距离下赛季刷新</div>
+                    <div id="seasonModalCountdown" class="font-sci font-bold text-xs text-amber-300">21天 12小时</div>
+                </div>
+            </div>
+
+            <!-- 赛季手册内容区（上半部分：赛季任务；下半部分：10阶通行证奖励） -->
+            <div id="seasonModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- 由 JS 动态渲染 -->
             </div>
         </div>
     </div>
@@ -1263,8 +1326,85 @@
             this.renderAllUI();
             this.showToast('🔄 档案已重置，欢迎入伍，列兵五！');
         }
+        getCurrentSeasonInfo() {
+            const now = new Date();
+            const baseYear = 2026;
+            const baseMonth = 11; // 2026年12月 = S1
+            const seasonNum = Math.max(1, (now.getFullYear() - baseYear) * 12 + (now.getMonth() - baseMonth) + 1);
+            const seasonKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const themes = [
+                '猎户远征 · 行动代号', '天鹅旋臂 · 破晓突袭', '深空霸主 · 铁幕重围',
+                '星海燃烬 · 零点行动', '暗物质潮汐 · 幽灵协议', '银河帝国 · 终极裁决'
+            ];
+            const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0);
+            const diffMs = Math.max(0, nextMonth - now);
+            const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            return {
+                num: seasonNum,
+                key: seasonKey,
+                tag: `S${seasonNum}`,
+                fullTag: `S${seasonNum} 赛季`,
+                theme: themes[(seasonNum - 1) % themes.length],
+                countdown: days > 0 ? `剩余 ${days}天 ${hours}小时` : `最后 ${hours}小时`
+            };
+        }
 
+        getDefaultState() {
+            const curSeason = this.getCurrentSeasonInfo();
+            return {
+                rankIdx: 0,
+                xp: 0,
+                gold: 50,
+                sectorIdx: 0,
+                clearedSectors: [],
+                totalKills: 0,
+                upgrades: {
+                    weaponDmg: 1,
+                    fireRate: 1,
+                    multiShot: 1,
+                    maxHp: 1,
+                    shield: 1,
+                    goldTech: 1
+                },
+                fleet: {
+                    drone: 0,
+                    frigate: 0,
+                    cruiser: 0,
+                    battleship: 0,
+                    titanShip: 0
+                },
+                season: {
+                    key: curSeason.key,
+                    xp: 0,
+                    kills: 0,
+                    bosses: 0,
+                    claimedTiers: [],
+                    claimedTasks: []
+                }
+            };
+        }
+
+        normalizeState(parsed) {
+            const def = this.getDefaultState();
+            if (!parsed || typeof parsed !== 'object') return def;
+            const safeRankIdx = Math.max(0, Number(parsed.rankIdx) || 0);
+            const curSeason = this.getCurrentSeasonInfo();
+            const savedSeason = parsed.season && parsed.season.key === curSeason.key
+                ? { ...def.season, ...parsed.season }
+                : def.season;
+            return {
+                ...def,
+                ...parsed,
+                rankIdx: safeRankIdx,
+                clearedSectors: Array.isArray(parsed.clearedSectors) ? parsed.clearedSectors : [],
+                upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
+                fleet: { ...def.fleet, ...(parsed.fleet || {}) },
+                season: savedSeason
+            };
+        }
         updateStartScreenPreview() {
+            this.updateSeasonBanner();
             const rank = RANKS[this.state.rankIdx];
             const sector = SECTORS[this.state.sectorIdx] || SECTORS[0];
             const isReturning = this.state.rankIdx > 0 || this.state.xp > 0 || this.state.gold > 50 || this.state.totalKills > 0;
@@ -1617,7 +1757,7 @@
             const rankScale = 1 + rank.majorIdx * 0.45 + rank.subIdx * 0.08;
 
             this.stats = {
-                damage: Math.round((14 + (u.weaponDmg - 1) * 9) * Math.pow(1.08, u.weaponDmg - 1) * rankScale),
+                damage: Math.round((14 + (u.weaponDmg - 1) * 9) * Math.pow(1.08, u.weaponDmg - 1) * rankScale * (1 + this.getSeasonLevelInfo().totalDmgBonus)),
                 fireInterval: 36 / (100 + (u.fireRate - 1) * 20),
                 multiShot: u.multiShot,
                 maxHp: Math.round((100 + (u.maxHp - 1) * 45) * rankScale),
@@ -1844,6 +1984,7 @@
                 this.state.gold += gainedGold;
                 this.state.xp += gainedXp;
                 this.state.totalKills += 1;
+                this.addSeasonProgress(enemy.isBoss ? 50: 5, 1, enemy.isBoss ? 1: 0);
 
                 this.spawnFloatingText(enemy.x, enemy.y - 18, `+${this.formatNumber(gainedGold)} 🪙`, '#facc15');
                 this.sound.playCoin();
