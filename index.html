@@ -2318,16 +2318,45 @@
             }
             if (remain > 0) this.player.hp -= remain;
             this.spawnExplosion(this.player.x, this.player.y, '#38bdf8', 6);
+
             if (this.player.hp <= 0) {
                 this.player.hp = 0;
-                this.isRespawning = true;
-                this.respawnTimer = 2.5;
                 this.sound.playExplosion(true);
                 this.spawnExplosion(this.player.x, this.player.y, '#f43f5e', 32);
-                this.showToast('💥 装甲受损！紧急维修协议启动 (2.5秒后重返战场)...');
+
+                const reviveCost = 1000;
+                if (this.state.gold >= reviveCost) {
+                    // 情况 A：金币充足（≥1000），扣除 1000 金币并在 2.5 秒后原地复活继续当前波次
+                    this.state.gold -= reviveCost;
+                    this.isRespawning = true;
+                    this.respawnTimer = 2.5;
+                    this.saveState();
+                    this.updateHeaderHUD();
+                    this.spawnFloatingText(this.player.x, this.player.y - 24, `-${reviveCost} 🪙 紧急复活`, '#fbbf24');
+                    this.showToast(`💥 战舰击毁！已消耗 1,000 🪙 启动紧急复活协议 (2.5秒后重返战场)...`);
+                } else {
+                    // 情况 B：金币不足 1000，重头开始攻打当前战区（重置为第 1 波）
+                    this.isRespawning = false;
+                    this.respawnTimer = 0;
+                    this.bossActive = false;
+                    this.sectorCleared = false;
+                    this.endlessMode = false;
+                    this.wave = 1;
+                    this.waveKills = 0;
+                    this.waveTarget = 8;
+                    this.spawnTimer = 0.5;
+                    this.enemies = [];
+                    this.projectiles = [];
+                    this.player.x = 120;
+                    this.player.y = this.height * 0.5;
+                    this.player.invulnTimer = 2.0;
+                    this.recalculateStats(true);
+                    this.updateEndlessNextBtn();
+                    this.updateHeaderHUD();
+                    this.showToast('💸 金币不足 1,000 🪙 无法紧急复活！舰队已撤退并重新开始攻打本战区！');
+                }
             }
         }
-
         spawnExplosion(x, y, color, count = 12) {
             for (let i = 0; i < count; i++) {
                 const angle = Math.random() * Math.PI * 2;
