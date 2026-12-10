@@ -723,7 +723,7 @@ window.onerror = function(msg, url, line, col) {
                         openGameNotice();
                     }
                 }
-            }
+            
 
         async publishNoticeFromGM({ mode, title, version, timeRange, content, comp }) {
             if (!this.client || !this.isAdmin) return { error: { message: '无管理员权限' } };
