@@ -64,105 +64,207 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
-    <!-- ==================== 战前开始界面 (Start Screen Overlay) ==================== -->
-    <div id="startScreenOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/92 backdrop-blur-md overflow-y-auto">
-        <div class="max-w-lg w-full glass-panel rounded-3xl p-5 sm:p-7 border border-cyan-500/40 shadow-2xl shadow-cyan-950/50 text-center space-y-4 relative overflow-hidden my-auto">
-            <div class="absolute -top-24 -left-24 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- ==================== 全屏指挥大厅 (Full-Screen Start Lobby) ==================== -->
+    <div id="startScreenOverlay" class="fixed inset-0 z-50 bg-slate-950 overflow-y-auto flex flex-col">
+        <!-- 深空网格与星云光晕背景 -->
+        <div class="fixed inset-0 pointer-events-none overflow-hidden">
+            <div class="absolute -top-32 -left-32 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl"></div>
+            <div class="absolute top-1/3 right-0 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+        </div>
 
-            <!-- 联邦徽标 -->
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-700/30 border border-cyan-400/50 shadow-lg text-3xl mx-auto">
-                🚀
-            </div>
-
-            <!-- 主标题 -->
-            <div class="space-y-1">
-                <div class="text-[11px] font-sci tracking-[0.25em] text-cyan-400 uppercase">GALACTIC COMMAND SIMULATOR</div>
-                <h1 class="text-2xl sm:text-3xl font-black text-white tracking-wide">
-                    星际战争晋升模拟器
-                </h1>
-                <p class="text-xs sm:text-sm text-amber-300/90 font-semibold">
-                    列兵五 → 列兵一 → 士官五 ··· 46阶自动晋升最高指挥官
-                </p>
-            </div>
-
-            <!-- Supabase 邮箱登录/注册卡片 -->
-            <div class="bg-slate-900/95 border border-cyan-500/30 rounded-2xl p-3.5 text-left">
-                <div id="startAuthGuestBox" class="space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-cyan-300">☁️ 联邦云端指挥官账号</span>
-                        <span class="text-[10px] text-slate-400">支持跨设备同步军衔进度</span>
+        <div class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-5 sm:px-6 sm:py-7 flex flex-col justify-between gap-5">
+            <!-- 大厅顶部标题与云端状态条 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cyan-500/20 pb-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-cyan-500/25 to-blue-700/35 border border-cyan-400/50 shadow-lg flex items-center justify-center text-2xl sm:text-3xl">
+                        🚀
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <input id="authEmailInput" type="email" placeholder="输入邮箱 (如 player@qq.com)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
-                        <input id="authPasswordInput" type="password" placeholder="输入密码 (至少6位)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
+                    <div>
+                        <div class="text-[10px] sm:text-xs font-sci tracking-[0.25em] text-cyan-400 uppercase">GALACTIC COMMAND SIMULATOR</div>
+                        <h1 class="text-xl sm:text-3xl font-black text-white tracking-wide">星际战争晋升模拟器</h1>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button id="emailLoginBtn" onclick="supaManager.signInWithEmail()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer sci-btn">
-                            🔑 邮箱登录
-                        </button>
-                        <button id="emailSignUpBtn" onclick="supaManager.signUpWithEmail()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 cursor-pointer sci-btn">
-                            ✨ 新兵注册并登录
-                        </button>
-                    </div>
-                    <div id="authStatusMsg" class="hidden text-[11px] text-amber-300 text-center"></div>
                 </div>
-                <div id="startAuthUserBox" class="hidden flex items-center justify-between w-full gap-3">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-base shrink-0">👨‍🚀</div>
-                        <div class="text-left min-w-0">
-                            <div id="startUserName" class="text-xs font-bold text-white truncate">指挥官</div>
-                            <div id="startUserEmail" class="text-[10px] text-emerald-400 truncate">☁️ Supabase 云端已连接</div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-amber-500/30 text-amber-300 font-semibold">
+                        列兵五 → 最高指挥官 ♾️⭐
+                    </span>
+                </div>
+            </div>
+
+            <!-- 大厅主体双栏：左侧指挥中枢 + 右侧星图与全服榜单 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-stretch">
+                <!-- 左侧（5列）：指挥官档案、云端账号与出击控制台 -->
+                <div class="lg:col-span-5 flex flex-col justify-between gap-4 glass-panel rounded-3xl p-5 border border-cyan-500/35 shadow-2xl">
+                    <div class="space-y-4">
+                        <!-- 当前档案卡片 -->
+                        <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] text-cyan-400 font-semibold" id="startArchiveStatus">新兵入伍档案 · 准备登舰</span>
+                                <span class="text-xs font-sci font-bold text-amber-400">🪙 <span id="startPreviewGold">50</span></span>
+                            </div>
+                            <div class="flex items-center gap-3.5">
+                                <div id="startPreviewIcon" class="w-14 h-14 rounded-2xl bg-slate-800 border border-cyan-400/40 flex items-center justify-center text-3xl shrink-0">🪖</div>
+                                <div class="min-w-0">
+                                    <div class="font-black text-base sm:text-lg text-white truncate" id="startPreviewRank">当前军衔：列兵五 (1-1)</div>
+                                    <div class="text-xs text-cyan-300 truncate mt-0.5" id="startPreviewSector">当前战区：第1战区 · 边境小行星带</div>
+                                    <div class="text-[11px] text-slate-400 mt-1" id="startPreviewPower">旗舰战力：120 · 击杀：0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Supabase 联邦云端账号管理 -->
+                        <div class="bg-slate-900/95 border border-cyan-500/30 rounded-2xl p-4">
+                            <div id="startAuthGuestBox" class="space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-cyan-300">☁️ 联邦云端指挥官账号</span>
+                                    <span class="text-[10px] text-slate-400">跨设备同步军衔与榜单</span>
+                                </div>
+                                <div class="space-y-2">
+                                    <input id="authEmailInput" type="email" placeholder="输入邮箱 (如 player@qq.com)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
+                                    <input id="authPasswordInput" type="password" placeholder="输入密码 (至少6位)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 select-text">
+                                </div>
+                                <div class="flex items-center gap-2 pt-0.5">
+                                    <button id="emailLoginBtn" onclick="supaManager.signInWithEmail()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer sci-btn">
+                                        🔑 邮箱登录
+                                    </button>
+                                    <button id="emailSignUpBtn" onclick="supaManager.signUpWithEmail()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 cursor-pointer sci-btn">
+                                        ✨ 新兵注册并登录
+                                    </button>
+                                </div>
+                                <div id="authStatusMsg" class="hidden text-[11px] text-amber-300 text-center"></div>
+                            </div>
+                            <div id="startAuthUserBox" class="hidden flex items-center justify-between w-full gap-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-10 h-10 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-lg shrink-0">👨‍🚀</div>
+                                    <div class="text-left min-w-0">
+                                        <div id="startUserName" class="text-xs font-bold text-white truncate">指挥官</div>
+                                        <div id="startUserEmail" class="text-[10px] text-emerald-400 truncate">☁️ Supabase 云端已连接</div>
+                                    </div>
+                                </div>
+                                <button onclick="supaManager.signOut()" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 cursor-pointer shrink-0">
+                                    退出账号
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 简明战术指南 -->
+                        <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 bg-slate-900/60 p-3 rounded-2xl border border-slate-800 text-center">
+                            <div>
+                                <div class="text-base mb-0.5">🖱️🕹️</div>
+                                <div class="font-bold text-white">双模操控</div>
+                                <div class="text-[10px] text-slate-400">鼠标或虚拟摇杆</div>
+                            </div>
+                            <div class="border-x border-slate-800 px-1">
+                                <div class="text-base mb-0.5">👾☠️</div>
+                                <div class="font-bold text-white">5波+首领</div>
+                                <div class="text-[10px] text-slate-400">第6波BOSS降临</div>
+                            </div>
+                            <div>
+                                <div class="text-base mb-0.5">🎖️⚡</div>
+                                <div class="font-bold text-white">自动授勋</div>
+                                <div class="text-[10px] text-slate-400">无限军衔晋升</div>
+                            </div>
                         </div>
                     </div>
-                    <button onclick="supaManager.signOut()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 cursor-pointer shrink-0">
-                        退出账号
-                    </button>
+
+                    <!-- 出击与重置按钮 -->
+                    <div class="space-y-2.5 pt-2">
+                        <button id="startBattleBtn" onclick="startBattleNow()" class="w-full py-3.5 px-5 rounded-2xl font-black text-base bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg shadow-cyan-950/70 cursor-pointer sci-btn">
+                            🚀 立即出击 · 进入战场
+                        </button>
+                        <button id="startResetBtn" onclick="game && game.confirmResetFromTitle()" class="w-full py-2.5 px-4 rounded-2xl font-bold text-xs bg-slate-900 hover:bg-rose-950/80 text-slate-400 hover:text-rose-200 border border-slate-800 hover:border-rose-500/40 cursor-pointer sci-btn">
+                            ↺ 清空存档并重新入伍
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右侧（7列）：星系战区星图 + 全服指挥官排行榜 -->
+                <div class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 星系战区航线图 -->
+                    <div class="glass-panel rounded-3xl p-4 sm:p-5 border border-purple-500/30 flex flex-col h-[380px] lg:h-auto">
+                        <div class="flex items-center justify-between mb-3 shrink-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">🗺️</span>
+                                <h2 class="font-bold text-sm sm:text-base text-white">星系战区航线图</h2>
+                            </div>
+                            <span class="text-[10px] text-purple-300 bg-purple-950/70 px-2 py-0.5 rounded-full border border-purple-500/30">点击战区直接跃迁</span>
+                        </div>
+                        <div id="lobbySectorMap" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                            <!-- 由 JS 动态渲染星图节点 -->
+                        </div>
+                    </div>
+
+                    <!-- 全服指挥官荣誉榜 -->
+                    <div class="glass-panel rounded-3xl p-4 sm:p-5 border border-amber-500/30 flex flex-col h-[380px] lg:h-auto">
+                        <div class="flex items-center justify-between mb-3 shrink-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">🏆</span>
+                                <h2 class="font-bold text-sm sm:text-base text-white">全服指挥官排行榜</h2>
+                            </div>
+                            <button onclick="game && game.renderLobbyLeaderboard()" class="text-[11px] text-cyan-400 hover:text-cyan-300 cursor-pointer">
+                                ↻ 刷新榜单
+                            </button>
+                        </div>
+                        <div id="lobbyLeaderboardList" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                            <div class="text-center text-xs text-slate-400 py-10">正在连接星际战绩数据库...</div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <!-- 当前档案状态预览 -->
+        </div>
+    </div>
+
+    <!-- ==================== 战斗战术暂停浮窗 (Pause Modal Overlay) ==================== -->
+    <div id="pauseModalOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+        <div class="max-w-md w-full glass-panel rounded-3xl p-5 sm:p-6 border border-cyan-500/40 shadow-2xl text-center space-y-4 relative overflow-hidden my-auto">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-2xl mx-auto">
+                ⏸️
+            </div>
+            <div>
+                <div class="text-[10px] font-sci tracking-[0.25em] text-cyan-400 uppercase">TACTICAL PAUSE</div>
+                <h2 class="text-xl font-black text-white mt-0.5">战术休整 · 战斗已暂停</h2>
+            </div>
+
+            <!-- 暂停界面当前战况简报 -->
             <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 text-left flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div id="startPreviewIcon" class="w-10 h-10 rounded-xl bg-slate-800 border border-cyan-500/30 flex items-center justify-center text-xl shrink-0">🪖</div>
+                    <div id="pausePreviewIcon" class="w-10 h-10 rounded-xl bg-slate-800 border border-cyan-500/30 flex items-center justify-center text-xl shrink-0">🪖</div>
                     <div class="min-w-0">
-                        <div class="text-[11px] text-slate-400" id="startArchiveStatus">新兵入伍档案 · 准备登舰</div>
-                        <div class="font-bold text-xs sm:text-sm text-white truncate" id="startPreviewRank">当前军衔：列兵五 (1-1)</div>
-                        <div class="text-[11px] text-cyan-300 truncate" id="startPreviewSector">当前战区：第1战区 · 边境小行星带</div>
+                        <div class="font-bold text-xs sm:text-sm text-white truncate" id="pausePreviewRank">当前军衔：列兵五</div>
+                        <div class="text-[11px] text-cyan-300 truncate" id="pausePreviewSector">当前战区：第1战区</div>
                     </div>
                 </div>
                 <div class="text-right shrink-0">
                     <div class="text-[10px] text-slate-400">星际金币</div>
-                    <div class="font-sci font-bold text-amber-400 text-sm" id="startPreviewGold">50</div>
+                    <div class="font-sci font-bold text-amber-400 text-sm" id="pausePreviewGold">50</div>
                 </div>
             </div>
 
-            <!-- 操作指南简卡 -->
-            <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 bg-slate-900/60 p-2.5 rounded-2xl border border-slate-800">
-                <div class="flex flex-col items-center gap-0.5">
-                    <span class="text-base">🖱️🕹️</span>
-                    <span class="font-bold text-white">鼠标 / 摇杆操控</span>
-                    <span class="text-[10px] text-slate-400">指针跟随或虚拟手柄</span>
+            <!-- 暂停浮窗云端账号状态 -->
+            <div class="bg-slate-900/95 border border-cyan-500/25 rounded-2xl p-3 text-left flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div id="pauseAuthStatus" class="text-xs font-bold text-slate-200 truncate">访客指挥官（本地存档）</div>
+                    <div class="text-[10px] text-slate-400">返回指挥大厅可登录账号或查看全服榜单</div>
                 </div>
-                <div class="flex flex-col items-center gap-0.5 border-x border-slate-800 px-1">
-                    <span class="text-base">👾☠️</span>
-                    <span class="font-bold text-white">5波清剿+首领</span>
-                    <span class="text-[10px] text-slate-400">第6波自动降临BOSS</span>
-                </div>
-                <div class="flex flex-col items-center gap-0.5">
-                    <span class="text-base">🎖️⚡</span>
-                    <span class="font-bold text-white">自动授勋晋升</span>
-                    <span class="text-[10px] text-slate-400">满军功自动跨阶升级</span>
-                </div>
+                <button onclick="game.saveGame(true)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 cursor-pointer shrink-0">
+                    💾 立即保存
+                </button>
             </div>
 
-            <!-- 出击按钮组 -->
-            <div class="flex flex-col sm:flex-row gap-2.5">
-                <button id="startBattleBtn" onclick="startBattleNow()" class="flex-1 py-3 px-5 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg shadow-cyan-950/60 cursor-pointer sci-btn">
-                    🚀 立即出击 · 进入战场
+            <!-- 暂停菜单按钮组 -->
+            <div class="space-y-2.5 pt-1">
+                <button onclick="game.resumeGame()" class="w-full py-3 px-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg cursor-pointer sci-btn">
+                    ▶️ 继续战斗
                 </button>
-                <button id="startResetBtn" onclick="game && game.confirmResetFromTitle()" class="py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 hover:border-rose-500/40 cursor-pointer sci-btn">
-                    ↺ 重新开始
-                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="game.returnToMainMenu()" class="py-2.5 px-3 rounded-2xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 cursor-pointer sci-btn">
+                        🏠 返回指挥大厅
+                    </button>
+                    <button onclick="game.confirmReset()" class="py-2.5 px-3 rounded-2xl font-bold text-xs bg-rose-950/70 hover:bg-rose-900/90 text-rose-200 border border-rose-500/40 cursor-pointer sci-btn">
+                        ↺ 重新开始
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -238,14 +340,13 @@
                     <button onclick="game.saveGame(true)" title="立即同步保存进度" class="sci-btn px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-xs font-medium text-cyan-300 cursor-pointer">
                         💾
                     </button>
-                    <button onclick="game.confirmReset()" title="重置游戏" class="sci-btn px-2.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/40 text-xs font-medium text-rose-300 cursor-pointer">
-                        ↺
+                    <button onclick="game.pauseGame()" title="暂停游戏 (ESC)" class="sci-btn px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs font-bold text-amber-300 cursor-pointer">
+                        ⏸ 暂停
                     </button>
                 </div>
             </div>
         </div>
     </header>
-
     <!-- ==================== 主体双栏布局 ==================== -->
     <main class="flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
 
@@ -471,9 +572,13 @@
         }
 
         openLoginModal() {
-            const overlay = document.getElementById('startScreenOverlay');
-            if (overlay) overlay.classList.remove('hidden');
-        }
+         if (window.game && window.game.gameStarted) {
+             window.game.returnToMainMenu();
+         } else {
+             const overlay = document.getElementById('startScreenOverlay');
+             if (overlay) overlay.classList.remove('hidden');
+         }
+     }
 
         async signInWithEmail() {
             if (!this.client) {
@@ -892,6 +997,7 @@
             this.activeTab = 'upgrades';
             this.autoMode = false;
             this.gameStarted = false;
+            this.paused = false;
             this.sectorCleared = false;
             this.endlessMode = false;
             this.lastTime = performance.now();
@@ -1111,24 +1217,131 @@
 
             document.getElementById('startPreviewIcon').textContent = rank.icon;
             document.getElementById('startArchiveStatus').textContent = isReturning ? '检测到指挥官档案 · 可继续征战' : '新兵入伍档案 · 准备登舰';
-            document.getElementById('startPreviewRank').textContent = `当前军衔：${rank.title} (${rank.stageTag})`;
-            document.getElementById('startPreviewSector').textContent = `当前战区：${sector.name}`;
+            document.getElementById('startPreviewRank').textContent = `当前军衔：${rank.title} (${rank.stageTag})`; document.getElementById('startPreviewSector').textContent = `当前战区：${sector.name}`;
             document.getElementById('startPreviewGold').textContent = this.formatNumber(this.state.gold);
+            const powerEl = document.getElementById('startPreviewPower');
+            if (powerEl) {
+                powerEl.textContent = `旗舰战力：${this.formatNumber(this.getCombatPower())} · 累计击杀：${this.formatNumber(this.state.totalKills)}`;
+            }
             document.getElementById('startBattleBtn').textContent = isReturning ? '🚀 继续征战 · 立即出击' : '🚀 立即出击 · 进入战场';
+
+            this.renderLobbySectorMap();
+            this.renderLobbyLeaderboard();
         }
 
-        startGameFromTitle() {
-            this.sound.init();
-            this.gameStarted = true;
-            const overlay = document.getElementById('startScreenOverlay');
-            if (overlay) overlay.classList.add('hidden');
-            this.handleResize();
-            this.player.x = 120;
-            this.player.y = this.height * 0.5;
-            this.spawnTimer = 0.4;
-            this.showToast(`🚀 战舰已升空！当前军衔：${RANKS[this.state.rankIdx].title}，请用鼠标或摇杆操纵！`);
+        renderLobbySectorMap() {
+            const box = document.getElementById('lobbySectorMap');
+            if (!box) return;
+            const rank = RANKS[this.state.rankIdx];
+            box.innerHTML = SECTORS.map(s => {
+                const unlocked = rank.majorIdx >= s.reqMajorIdx;
+                const isCurrent = this.state.sectorIdx === s.id;
+                const isCleared = this.state.clearedSectors.includes(s.id);
+                return `
+                    <div class="p-3 rounded-2xl border transition flex items-center justify-between gap-2.5 ${isCurrent ? 'bg-purple-950/40 border-purple-400' : (unlocked ? 'bg-slate-900/90 border-slate-800 hover:border-cyan-500/40' : 'bg-slate-900/40 border-slate-800/50 opacity-60')}">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-bold text-xs text-white truncate">${s.name}</span>${isCleared ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">✓ 已肃清</span>' : ''}
+                                ${isCurrent ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-purple-600/40 text-purple-200 border border-purple-400/50">当前</span>' : ''}
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-1">
+                                首领：<span class="text-rose-300">${s.bossName}</span> · 赏金 <span class="text-amber-300 font-sci">${s.rewardMult}x</span>
+                            </div>
+                        </div>
+                        <button onclick="game.selectSector(${s.id})" ${unlocked ? '' : 'disabled'}
+                            class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${unlocked ? 'bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer sci-btn' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                            ${unlocked ? '跃迁出击' : `需${BASE_RANKS[s.reqMajorIdx].title}`}
+                        </button>
+                    </div>
+                `;
+            }).join('');
         }
 
+        renderLobbyLeaderboard() {
+            const box = document.getElementById('lobbyLeaderboardList');
+            if (!box) return;
+            box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">正在同步全服排行榜...</div>`;
+            const syncPromise = supaManager.user ? supaManager.syncLeaderboard(this, false) : Promise.resolve(null);
+            syncPromise.then(() => supaManager.fetchLeaderboard()).then(res => {
+                if (!res || res.error) {
+                    box.innerHTML = `<div class="text-center text-xs text-rose-400 py-8">榜单加载失败：${res?.error || '网络异常'}</div>`;
+                    return;
+                }
+                const list = res.data || [];
+                if (!list.length) {
+                    box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">暂无上榜指挥官，登录后出击即可登榜！</div>`;
+                    return;
+                }
+                const myId = supaManager.user?.id;
+                box.innerHTML = list.map((row, idx) => {
+                    const isMe = myId && row.user_id === myId;
+                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                    const displayRankTitle = (row.rank_title || '').replace(/^(最高指挥官\s*\d+)(?![\d⭐])/, '$1⭐');
+                        return `
+                            <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ${isMe ? 'bg-amber-950/25 border-amber-400' : 'bg-slate-900/85 border-slate-800'}">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-6 text-center font-sci font-bold text-xs ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">${medal}</span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1">
+                                            <span class="font-bold text-xs text-white truncate">${row.nickname}</span>
+                                            ${isMe ? '<span class="text-[9px] px-1 rounded bg-amber-500/30 text-amber-200">我</span>' : ''}
+                                        </div>
+                                        <div class="text-[10px] text-cyan-300 truncate">${displayRankTitle} · 击杀 ${this.formatNumber(row.total_kills)}</div>
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="text-[9px] text-slate-400">总战力</div>
+                                    <div class="font-sci font-bold text-xs text-amber-300">${this.formatNumber(row.combat_power)}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                });
+            }
+
+            pauseGame() {
+                if (!this.gameStarted) return;
+                this.paused = true;
+                const rank = RANKS[this.state.rankIdx];
+                const sector = SECTORS[this.state.sectorIdx] || SECTORS[0];
+                document.getElementById('pausePreviewIcon').textContent = rank.icon;
+                document.getElementById('pausePreviewRank').textContent = `当前军衔：${rank.title} (${rank.stageTag})`;
+                document.getElementById('pausePreviewSector').textContent = `当前战区：${sector.name}`;
+                document.getElementById('pausePreviewGold').textContent = this.formatNumber(this.state.gold);
+                document.getElementById('pauseAuthStatus').textContent = supaManager.user
+                    ? `☁️ 已登录：${supaManager.getDisplayName()}`
+                    : '👨‍🚀 访客指挥官（本地存档）';
+                document.getElementById('pauseModalOverlay').classList.remove('hidden');
+            }
+
+            resumeGame() {
+                this.paused = false;
+                this.lastTime = performance.now();
+                document.getElementById('pauseModalOverlay').classList.add('hidden');
+            }
+
+            returnToMainMenu() {
+                this.paused = false;
+                this.gameStarted = false;
+                document.getElementById('pauseModalOverlay').classList.add('hidden');
+                this.saveGame(false);
+                this.updateStartScreenPreview();
+                document.getElementById('startScreenOverlay').classList.remove('hidden');
+            }
+
+            startGameFromTitle() {
+                this.sound.init();
+                this.gameStarted = true;
+                this.paused = false;
+                const overlay = document.getElementById('startScreenOverlay');
+                if (overlay) overlay.classList.add('hidden');
+                document.getElementById('pauseModalOverlay')?.classList.add('hidden');
+                this.handleResize();
+                this.player.x = 120;
+                this.player.y = this.height * 0.5;
+                this.spawnTimer = 0.4;
+                this.showToast(`🚀 战舰已升空！当前军衔：${RANKS[this.state.rankIdx].title}，请用鼠标或摇杆操纵！`);
+            }5
         initStars() {
             this.stars = [];
             for (let i = 0; i < 85; i++) {
@@ -1219,6 +1432,12 @@
             joyZone.addEventListener('touchend', e => {
                 e.stopPropagation();
                 resetJoy();
+            });
+            window.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && this.gameStarted) {
+                    if (this.paused) this.resumeGame();
+                    else this.pauseGame();
+                }
             });
         }
 
@@ -1749,7 +1968,7 @@
                 }
             });
 
-            if (!this.gameStarted || this.sectorCleared) return;
+            if (!this.gameStarted || this.paused || this.sectorCleared) return;
 
            if (this.state.xp >= RANKS[this.state.rankIdx].xpReq) {
              this.checkAutoPromote();
