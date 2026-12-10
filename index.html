@@ -260,84 +260,52 @@
             </div>
         </div>
     </div>
-        <!-- ==================== 全屏赛季通行证界面（LV.1 ~ LV.300） ==================== -->
-    <div id="seasonModalOverlay" class="hidden fixed inset-0 z-[70] bg-slate-950 flex flex-col overflow-hidden">
-        <!-- 顶部全屏导航栏 -->
-        <div class="px-4 sm:px-8 py-4 border-b border-amber-400/30 bg-gradient-to-r from-slate-900 via-amber-950/35 to-slate-900 flex items-center justify-between gap-3 shrink-0 shadow-xl">
-            <div class="flex items-center gap-3 min-w-0">
-                <button onclick="game && game.closeSeasonModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 cursor-pointer sci-btn shrink-0">
+    <!-- ==================== 全屏赛季通行证界面（手绘草图横向轨道版 · LV.1 ~ LV.300） ==================== -->
+    <div id="seasonModalOverlay" class="hidden fixed inset-0 z-[70] bg-slate-950 flex flex-col justify-between overflow-hidden">
+        <!-- 顶部栏：左上 S1 大铭牌 + 右侧一键领取与返回 -->
+        <div class="px-5 sm:px-10 pt-5 pb-4 border-b border-slate-800/90 bg-gradient-to-r from-slate-900 via-amber-950/25 to-slate-900 flex flex-wrap items-center justify-between gap-4 shrink-0">
+            <!-- 左上角 S1 赛季大铭牌 -->
+            <div class="flex items-center gap-4">
+                <div class="px-5 py-3 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-xl shadow-amber-500/20 flex flex-col items-center justify-center">
+                    <span class="text-[10px] font-sci font-black tracking-widest uppercase opacity-80">SEASON</span>
+                    <span id="seasonModalBadge" class="font-sci font-black text-2xl sm:text-3xl leading-none">S1</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h2 id="seasonModalTitle" class="font-black text-lg sm:text-2xl text-white tracking-wide">猎户远征 · 行动代号</h2>
+                        <span id="seasonModalLv" class="px-2.5 py-0.5 rounded-lg font-sci font-black text-xs sm:text-sm bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">LV.1 / 300</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs text-slate-400 mt-1 flex-wrap">
+                        <span>积分：<strong id="seasonModalXpText" class="font-sci text-amber-300">0 / 100</strong></span>
+                        <span>·</span>
+                        <span id="seasonModalBuffText" class="text-emerald-400 font-semibold">永久武器伤害 +0%</span>
+                        <span>·</span>
+                        <span id="seasonModalCountdown" class="font-sci text-slate-400">剩余 -- 天</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右上角操作按钮 -->
+            <div class="flex items-center gap-2.5">
+                <button id="claimAllSeasonBtn" onclick="game && game.claimAllSeasonTiers()" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-lg cursor-pointer sci-btn">
+                    🎁 一键领取
+                </button>
+                <button onclick="game && game.closeSeasonModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-white cursor-pointer sci-btn">
                     ← 返回大厅
                 </button>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span id="seasonModalBadge" class="px-2.5 py-0.5 rounded-lg font-sci font-black text-xs sm:text-sm bg-amber-400 text-slate-950">S1 赛季</span>
-                        <h2 id="seasonModalTitle" class="font-black text-base sm:text-xl text-white truncate">猎户远征 · 行动代号</h2>
-                    </div>
-                    <p class="text-[11px] text-amber-200/80 truncate mt-0.5">赛季最高 300 级 · 每月 1 号自动轮换重置赛季等级，永久军衔与座驾保留</p>
-                </div>
-            </div>
-            <div class="text-right shrink-0 hidden sm:block">
-                <div class="text-[10px] text-slate-400">距离下赛季刷新</div>
-                <div id="seasonModalCountdown" class="font-sci font-bold text-sm text-amber-300">剩余 -- 天</div>
             </div>
         </div>
 
-        <!-- 赛季通行证核心战备总览条 -->
-        <div class="px-4 sm:px-8 py-4 bg-slate-900/95 border-b border-slate-800 shrink-0">
-            <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3.5 flex-1 min-w-[240px]">
-                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/30 to-orange-600/20 border border-amber-400/60 flex flex-col items-center justify-center shrink-0">
-                        <span class="text-[10px] text-amber-300 font-sci">SEASON</span>
-                        <span id="seasonModalLv" class="font-sci font-black text-lg text-white leading-none mt-0.5">LV.1</span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
-                            <span class="text-white">赛季通行证等级进度 <span class="text-amber-300 font-sci">(最高 LV.300)</span></span>
-                            <span id="seasonModalXpText" class="font-sci text-cyan-300">0 / 100</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 mt-1.5">
-                            <div id="seasonModalBar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                        <div class="text-xs text-emerald-400 mt-1.5 font-semibold" id="seasonModalBuffText">
-                            已激活赛季永久加成：全武器伤害 +0%
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 一键领取全部已解锁奖励按钮 -->
-                <button id="claimAllSeasonBtn" onclick="game && game.claimAllSeasonTiers()" class="px-5 py-3 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-lg cursor-pointer sci-btn shrink-0">
-                    🎁 一键领取已解锁奖励
-                </button>
-            </div>
-        </div>
-
-        <!-- 全屏主体：1 ~ 300 级通行证奖励网格（无赛季任务） -->
-        <div id="seasonModalBody" class="flex-1 overflow-y-auto px-4 sm:px-8 py-5">
-            <!-- 由 JS 动态渲染 300 级通行证 -->
-        </div>
-    </div>
-
-            <!-- 赛季总进度横幅 -->
-            <div class="px-4 sm:px-5 py-3 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex flex-col items-center justify-center">
-                        <span class="text-[9px] text-amber-300 font-sci">PASS</span>
-                        <span id="seasonModalLv" class="font-sci font-black text-base text-white leading-none">LV.1</span>
-                    </div>
-                    <div>
-                        <div class="text-xs font-bold text-white">本赛季战术积分：<span id="seasonModalXpText" class="font-sci text-cyan-300">0 / 100</span></div>
-                        <div class="text-[11px] text-emerald-400 mt-0.5" id="seasonModalBuffText">当前赛季永久加成：全武器伤害 +0% · 金币收益 +0%</div>
-                    </div>
-                </div>
-                <div class="text-right">
-                    <div class="text-[10px] text-slate-400">距离下赛季刷新</div>
-                    <div id="seasonModalCountdown" class="font-sci font-bold text-xs text-amber-300">21天 12小时</div>
-                </div>
+        <!-- 中下部核心区：完全还原手绘草图的【横向 L1-L2-L3-L4... 卡片 + 贯穿进度线 + 下方圆形奖励槽】 -->
+        <div class="flex-1 flex flex-col justify-center overflow-hidden py-4">
+            <div class="px-5 sm:px-10 mb-3 flex items-center justify-between text-xs text-slate-400">
+                <span>👈 左右滑动浏览 <strong class="text-amber-300 font-sci">L1 ~ L300</strong> 全赛季通行证</span>
+                <span>击杀敌舰 +5 积分 · 击杀首领 +50 积分</span>
             </div>
 
-            <!-- 赛季手册内容区（上半部分：赛季任务；下半部分：10阶通行证奖励） -->
-            <div id="seasonModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
-                <!-- 由 JS 动态渲染 -->
+            <!-- 横向滚动轨道容器 -->
+            <div id="seasonModalBody" class="w-full overflow-x-auto px-5 sm:px-10 py-6">
+                <!-- 由 JS 动态渲染横向卡片 + 贯穿进度线 + 底部奖励圆钮 -->
             </div>
         </div>
     </div>
@@ -1369,84 +1337,85 @@
             const s = this.state.season || { xp: 0, kills: 0, bosses: 0, claimedTiers: [] };
             const tiers = this.getSeasonPassTiers();
 
-            document.getElementById('seasonModalBadge').textContent = info.fullTag;
+            document.getElementById('seasonModalBadge').textContent = info.tag;
             document.getElementById('seasonModalTitle').textContent = info.theme;
-            document.getElementById('seasonModalLv').textContent = `LV.${lvInfo.lv}`;
-            document.getElementById('seasonModalXpText').textContent = `${lvInfo.xp} / ${lvInfo.nextReq} (满级 30,000)`;
-            document.getElementById('seasonModalBuffText').textContent = `已激活赛季通行证永久加成：全武器伤害 +${Math.round(lvInfo.totalDmgBonus * 100)}%`;
+            document.getElementById('seasonModalLv').textContent = `LV.${lvInfo.lv} / 300`;
+            document.getElementById('seasonModalXpText').textContent = `${lvInfo.xp} / ${lvInfo.nextReq}`;
+            document.getElementById('seasonModalBuffText').textContent = `永久武器伤害 +${Math.round(lvInfo.totalDmgBonus * 100)}%`;
             document.getElementById('seasonModalCountdown').textContent = info.countdown;
-
-            const barEl = document.getElementById('seasonModalBar');
-            if (barEl) barEl.style.width = `${lvInfo.levelProgressPct}%`;
 
             const claimableCount = tiers.filter(t => s.xp >= t.reqXp && !s.claimedTiers.includes(t.tier)).length;
             const claimAllBtn = document.getElementById('claimAllSeasonBtn');
             if (claimAllBtn) {
                 claimAllBtn.disabled = claimableCount === 0;
-                claimAllBtn.textContent = claimableCount > 0 ? `🎁 一键领取 (${claimableCount}项可用)` : '✓ 暂无待领奖励';
+                claimAllBtn.textContent = claimableCount > 0 ? `🎁 一键领取 (${claimableCount})` : '✓ 暂无可领';
                 claimAllBtn.className = claimableCount > 0
-                    ? 'px-5 py-3 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-lg cursor-pointer sci-btn shrink-0'
-                    : 'px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-500 cursor-not-allowed shrink-0';
+                    ? 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-lg cursor-pointer sci-btn'
+                    : 'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-500 cursor-not-allowed';
             }
 
-            const tiersHtml = tiers.map(t => {
+            const trackItemsHtml = tiers.map(t => {
                 const unlocked = s.xp >= t.reqXp;
                 const claimed = s.claimedTiers.includes(t.tier);
+                const isDmg = t.dmgBonus > 0;
+                const shortReward = isDmg
+                    ? (t.gold > 0 ? `伤害+${Math.round(t.dmgBonus * 100)}% & ${this.formatNumber(t.gold)}🪙` : `全武器伤害 +${Math.round(t.dmgBonus * 100)}%`)
+                    : `+${this.formatNumber(t.gold)} 🪙`;
+
                 return `
-                    <div class="p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 ${
-                        claimed
-                            ? 'bg-slate-900/50 border-slate-800/70 opacity-60'
-                            : unlocked
-                                ? 'bg-amber-950/25 border-amber-400/75 shadow-lg shadow-amber-950/20'
+                    <div id="season-node-${t.tier}" class="relative flex flex-col items-center w-36 sm:w-40 shrink-0 select-none">
+                        <div class="w-32 sm:w-36 p-3 rounded-2xl border text-center transition ${
+                            unlocked
+                                ? 'bg-slate-900 border-amber-400/80 shadow-lg shadow-amber-500/10'
                                 : t.highlight
-                                    ? 'bg-slate-900/95 border-purple-500/40'
-                                    : 'bg-slate-900/80 border-slate-800'
-                    }">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-12 h-12 rounded-xl font-sci font-black text-xs flex flex-col items-center justify-center shrink-0 ${
-                                unlocked
-                                    ? 'bg-amber-400 text-slate-950'
-                                    : t.highlight
-                                        ? 'bg-purple-900/70 text-purple-200 border border-purple-400/40'
-                                        : 'bg-slate-800 text-slate-400'
-                            }">
-                                <span class="text-[9px] opacity-75">LV</span>
-                                <span class="text-sm leading-none">${t.tier}</span>
+                                    ? 'bg-slate-900/90 border-purple-500/45'
+                                    : 'bg-slate-900/65 border-slate-800'
+                        }">
+                            <div class="font-sci font-black text-base sm:text-lg ${unlocked ? 'text-amber-300' : 'text-slate-300'}">
+                                L${t.tier}
                             </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-xs sm:text-sm font-bold text-white truncate">${t.title}</span>
-                                    ${t.highlight ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 border border-purple-400/40">里程碑</span>' : ''}
-                                </div>
-                                <div class="text-xs text-amber-300 font-semibold truncate mt-0.5">${t.rewardText}</div>
-                                <div class="text-[10px] font-sci text-slate-400 mt-0.5">解锁需 ${this.formatNumber(t.reqXp)} 赛季积分</div>
-                            </div>
+                            <div class="text-[11px] font-bold text-white truncate mt-1">${shortReward}</div>
+                            <div class="text-[10px] font-sci text-slate-400 mt-0.5">${this.formatNumber(t.reqXp)} 积分</div>
                         </div>
-                        <button onclick="game.claimSeasonTier(${t.tier})" ${unlocked && !claimed ? '' : 'disabled'}
-                            class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold ${
+
+                        <div class="relative w-full h-9 flex items-center justify-center my-1">
+                            <div class="absolute left-0 right-0 h-1 ${unlocked ? 'bg-gradient-to-r from-amber-400 to-cyan-400' : 'bg-slate-800'}"></div>
+                            <div class="relative z-10 w-4 h-4 rounded-full border-2 ${
                                 claimed
-                                    ? 'bg-slate-800 text-slate-500'
+                                    ? 'bg-emerald-400 border-emerald-200'
                                     : unlocked
-                                        ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer sci-btn'
-                                        : 'bg-slate-800/70 text-slate-500 cursor-not-allowed'
+                                        ? 'bg-amber-400 border-white scale-125 shadow-md shadow-amber-400/60'
+                                        : 'bg-slate-900 border-slate-600'
+                            }"></div>
+                        </div>
+
+                        <button onclick="game.claimSeasonTier(${t.tier})" ${unlocked && !claimed ? '' : 'disabled'}
+                            class="w-16 h-16 rounded-full border-2 flex flex-col items-center justify-center transition shadow-lg ${
+                                claimed
+                                    ? 'bg-slate-900/80 border-emerald-500/40 text-emerald-400 opacity-75'
+                                    : unlocked
+                                        ? 'bg-gradient-to-br from-amber-400 to-orange-500 border-white text-slate-950 font-black cursor-pointer sci-btn animate-pulse'
+                                        : 'bg-slate-900/70 border-slate-800 text-slate-500 cursor-not-allowed'
                             }">
-                            ${claimed ? '✓ 已领' : unlocked ? '领取' : '锁定'}
+                            <span class="text-lg leading-none">${claimed ? '✓' : (isDmg ? '⚔️' : '🪙')}</span>
+                            <span class="text-[10px] font-bold mt-1">${claimed ? '已领' : (unlocked ? '领取' : `L${t.tier}`)}</span>
                         </button>
                     </div>
                 `;
             }).join('');
 
             document.getElementById('seasonModalBody').innerHTML = `
-                <div class="max-w-5xl mx-auto space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div class="text-xs sm:text-sm font-black text-amber-300 tracking-wider">🎖️ S${info.num} 赛季通行证 · LV.1 ～ LV.300 战备序列</div>
-                        <div class="text-[11px] text-slate-400">击杀普通敌舰 +5 积分 · 首领 +50 积分</div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        ${tiersHtml}
-                    </div>
+                <div class="inline-flex items-center min-w-max py-2">
+                    ${trackItemsHtml}
                 </div>
             `;
+
+            setTimeout(() => {
+                const targetNode = document.getElementById(`season-node-${lvInfo.lv}`);
+                if (targetNode) {
+                    targetNode.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+            }, 60);
         }
 
         getSeasonLevelInfo() {
