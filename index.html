@@ -631,6 +631,7 @@
             const { data: { session } } = await this.client.auth.getSession();
             this.user = session?.user || null;
             this.updateAuthUI();
+            await this.initNoticeAndAdmin();
 
             if (this.user && window.game) {
                 await this.pullCloudSaveToGame();
@@ -639,6 +640,7 @@
             this.client.auth.onAuthStateChange(async (event, session) => {
                 const prevId = this.user?.id;
                 this.user = session?.user || null;
+                await this.initNoticeAndAdmin();
                 this.updateAuthUI();
 
                 if (this.user && this.user.id !== prevId && window.game) {
@@ -651,7 +653,108 @@
             });
         }
 
-        getDisplayName() {
+                    async initNoticeAndAdmin() {
+            if (!this.client) return;
+            // 1. 拉取当前全服公告与停服状态
+            await this.fetchAndApplyNotice();
+            // 2. 开启全服实时广播监听（管理员一点停服或发新公告，全服在线玩家秒同步）
+            if (!this._noticeChannel) {
+                this._noticeChannel = this.client
+                    .channel('public:game_notices')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'game_notices', filter: 'id=eq.1' }, (payload) => {
+                        if (payload.new) this.applyNoticeRow(payload.new);
+                    })
+                    .subscribe();
+            }
+            // 3. 检测当前登录邮箱是否在 game_admins 白名单里
+            this.isAdmin = false;
+            if (this.user && this.user.email) {
+                const { data } = await this.client
+                    .from('game_admins')
+                    .select('email')
+                    .ilike('email', this.user.email.trim())
+                    .maybeSingle();
+                this.isAdmin = !!data;
+            }
+            const gmBtn = document.getElementById('gmNoticeEntryBtn');
+            if (gmBtn) gmBtn.classList.toggle('hidden', !this.isAdmin);
+        }
+
+        async fetchAndApplyNotice() {
+            if (!this.client) return;
+            const { data } = await this.client.from('game_notices').select('*').eq('id', 1).maybeSingle();
+            if (data) this.applyNoticeRow(data);
+        }
+
+        applyNoticeRow(row) {
+            // 同步更新全局配置
+            GAME_NOTICE_CONFIG.maintenance.enabled = !!row.is_maintenance;
+            GAME_NOTICE_CONFIG.maintenance.title = row.maint_title || '⚠️ 星际联邦系统 · 停服维护更新公告';
+            GAME_NOTICE_CONFIG.maintenance.timeRange = row.maint_time || '';
+            GAME_NOTICE_CONFIG.maintenance.reason = row.maint_reason || '';
+            GAME_NOTICE_CONFIG.maintenance.compensation = row.maint_comp || '';
+
+            GAME_NOTICE_CONFIG.announcement.enabled = !!row.ann_enabled;
+            GAME_NOTICE_CONFIG.announcement.version = row.ann_version || 'v2.4.0';
+            GAME_NOTICE_CONFIG.announcement.title = row.ann_title || '📢 星际战报 · 版本更新公告';
+            GAME_NOTICE_CONFIG.announcement.date = row.ann_date || '';
+            GAME_NOTICE_CONFIG.announcement.items = Array.isArray(row.ann_items) ? row.ann_items : [];
+
+            const overlay = document.getElementById('maintenanceOverlay');
+            if (row.is_maintenance) {
+                if (overlay) {
+                    document.getElementById('maintTitle').textContent = GAME_NOTICE_CONFIG.maintenance.title;
+                    document.getElementById('maintTime').textContent = GAME_NOTICE_CONFIG.maintenance.timeRange;
+                    document.getElementById('maintReason').textContent = GAME_NOTICE_CONFIG.maintenance.reason;
+                    document.getElementById('maintComp').textContent = GAME_NOTICE_CONFIG.maintenance.compensation;
+                    overlay.classList.remove('hidden');
+                }
+                if (window.game) window.game.paused = true;
+            } else {
+                if (overlay) overlay.classList.add('hidden');
+                if (row.ann_enabled) {
+                    const readKey = 'starwar_notice_read_' + row.ann_version;
+                    if (!localStorage.getItem(readKey) && typeof openGameNotice === 'function') {
+                        openGameNotice();
+                    }
+                }
+            }
+        }
+
+        async publishNoticeFromGM({ mode, title, version, timeRange, content, comp }) {
+            if (!this.client || !this.isAdmin) return { error: { message: '无管理员权限' } };
+            const today = new Date().toISOString().slice(0, 10);
+            let payload = { updated_at: new Date().toISOString() };
+
+            if (mode === 'maintenance') {
+                // 发布停服维护公告（全服拦截）
+                payload = {
+                    ...payload,
+                    is_maintenance: true,
+                    maint_title: title || '⚠️ 星际联邦系统 · 停服维护更新公告',
+                    maint_time: timeRange || '维护中，请稍候',
+                    maint_reason: content || '服务器正在进行停服更新维护。',
+                    maint_comp: comp || '维护补偿：星际金币 × 50,000'
+                };
+            } else if (mode === 'reopen') {
+                // 一键解除停服维护，恢复开服
+                payload = { ...payload, is_maintenance: false };
+            } else {
+                // 发布更新公告（自动替换旧更新公告，并解除停服）
+                const lines = content.split('\n').map(s => s.trim()).filter(Boolean);
+                payload = {
+                    ...payload,
+                    is_maintenance: false,
+                    ann_enabled: true,
+                    ann_version: version || ('v' + Date.now().toString().slice(-4)),
+                    ann_title: title || '📢 星际战报 · 版本更新公告',
+                    ann_date: today,
+                    ann_items: lines.length ? lines : ['系统例行优化与体验升级。']
+                };
+            }
+            return await this.client.from('game_notices').update(payload).eq('id', 1);
+        }
+            getDisplayName() {
             if (!this.user) return '访客指挥官';
             return this.user.email?.split('@')[0] || '联邦指挥官';
         }
