@@ -692,6 +692,8 @@ window.addEventListener('DOMContentLoaded', function() {
             }
             const gmBtn = document.getElementById('gmNoticeEntryBtn');
             if (gmBtn) gmBtn.classList.toggle('hidden', !this.isAdmin);
+            const adminBar = document.getElementById('maintAdminBar');
+            if (adminBar) adminBar.classList.toggle('hidden', !this.isAdmin);
         }
 
         async fetchAndApplyNotice() {
@@ -722,6 +724,8 @@ window.addEventListener('DOMContentLoaded', function() {
                     document.getElementById('maintReason').textContent = GAME_NOTICE_CONFIG.maintenance.reason;
                     document.getElementById('maintComp').textContent = GAME_NOTICE_CONFIG.maintenance.compensation;
                 overlay.classList.remove('hidden');
+                 const adminBar = document.getElementById('maintAdminBar');
+                if (adminBar) adminBar.classList.toggle('hidden', !this.isAdmin);
             }
             if (window.game) window.game.paused = true;
         } else {
@@ -3514,7 +3518,7 @@ window.addEventListener('DOMContentLoaded', function() {
     }
     </script>
             <!-- 🛑 停服更新全屏遮罩 -->
-    <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[9990] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
         <div class="max-w-md w-full bg-slate-900 border-2 border-amber-500/70 rounded-2xl p-6 shadow-2xl shadow-amber-500/20 text-center space-y-4">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-3xl">🛠️</div>
             <h2 id="maintTitle" class="text-xl font-bold text-amber-300 tracking-wide">⚠️ 停服维护更新公告</h2>
@@ -3526,6 +3530,16 @@ window.addEventListener('DOMContentLoaded', function() {
             <button onclick="location.reload()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
                 🔄 刷新检测开服状态
             </button>
+             <div id="maintAdminBar" class="hidden pt-3 border-t border-amber-500/30 flex gap-2 justify-center">
+      <button onclick="document.getElementById('maintenanceOverlay').classList.add('hidden'); if(window.game) window.game.paused=false;"
+              class="flex-1 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold">
+        🛠️ 管理员巡检进入
+      </button>
+      <button onclick="supaManager.publishNoticeFromGM({mode:'reopen'}).then(()=>location.reload())"
+              class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">
+        ✅ 一键解除停服
+      </button>
+    </div>
         </div>
     </div>
 
@@ -3557,7 +3571,7 @@ window.addEventListener('DOMContentLoaded', function() {
     </div>
 
     <!-- 🛠️ GM 管理员控制面板弹窗 -->
-    <div id="gmNoticeModal" class="hidden fixed inset-0 z-[9500] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="gmNoticeModal" class="hidden fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="max-w-md w-full bg-slate-900 border-2 border-amber-500/60 rounded-2xl p-5 shadow-2xl space-y-3.5">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
                 <h3 class="text-base font-bold text-amber-300">🛠️ 管理员全服公告 / 停服控制台</h3>
