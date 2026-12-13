@@ -758,7 +758,38 @@ const FULL_TRANSLATION_MAP = [
   ['提前挑战首领', 'Challenge Boss Early', '提前挑戰首領'],
   ['轨道轰炸 (就绪)', 'Orbital Strike (Ready)', '軌道轟炸 (就緒)'],
   ['护盾:', 'Shield:', '護盾:'],
-  ['僚机编队:', 'Wingmen:', '僚機編隊:']
+  ['僚机编队:', 'Wingmen:', '僚機編隊:'],
+  ['猎户座边缘星域', 'Orion Rim Sector', '獵戶座邊緣星域'],
+  ['仙女座悬臂星域', 'Andromeda Arm Sector', '仙女座懸臂星域'],
+  ['天鹅座裂隙星域', 'Cygnus Rift Sector', '天鵝座裂隙星域'],
+  ['人马座核心星域', 'Sagittarius Core Sector', '人馬座核心星域'],
+  ['英仙座暗物质带', 'Perseus Dark Matter Belt', '英仙座暗物質帶'],
+  ['船底座星云深渊', 'Carina Nebula Abyss', '船底座星雲深淵'],
+  ['银河系终焉王座', 'Galactic Final Throne', '銀河系終焉王座'],
+  ['银河系内环 · 初始疆域', 'Inner Milky Way · Starting Territory', '銀河系內環 · 初始疆域'],
+  ['深空要塞', 'Deep-Space Fortress', '深空要塞'],
+  ['前哨阵地', 'Outpost', '前哨陣地'],
+  ['主力防线', 'Main Defense Line', '主力防線'],
+  ['能源枢纽', 'Energy Hub', '能源樞紐'],
+  ['禁卫核心', 'Praetorian Core', '禁衛核心'],
+  ['跃迁星门', 'Warp Stargate', '躍遷星門'],
+  ['暗影星港', 'Shadow Starport', '暗影星港'],
+  ['虫洞裂隙', 'Wormhole Rift', '蟲洞裂隙'],
+  ['核心王座', 'Core Throne', '核心王座'],
+  ['已肃清', 'Cleared', '已肅清'],
+  ['未解锁', 'Locked', '未解鎖'],
+  ['跃迁出击', 'Warp Deploy', '躍遷出擊'],
+  ['作战中', 'In Combat', '作戰中'],
+  ['首领:', 'Boss:', '首領:'],
+  ['巡逻旗舰', 'Patrol Flagship', '巡邏旗艦'],
+  ['重装', 'Heavy ', '重裝'],
+  ['堡垒主宰', 'Fortress Overlord', '堡壘主宰'],
+  ['虚空歼星舰', 'Void Star Destroyer', '虛空殲星艦'],
+  ['禁卫神皇舰', 'Praetorian Sovereign', '禁衛神皇艦'],
+  ['创世终焉泰坦', 'Genesis Doomsday Titan', '創世終焉泰坦'],
+  ['云端同步中...', 'Syncing Cloud...', '雲端同步中...'],
+  ['虚拟手柄', 'Virtual Stick', '虛擬手柄'],
+  ['僚机舰队:', 'Wingmen:', '僚機艦隊:']
 ];
 
 const I18N_DICT = {
@@ -785,8 +816,21 @@ const i18nManager = {
   translateString(str) {
     if (!str || typeof str !== 'string') return str;
     if (this.currentLang === 'zh-CN') return str;
-    const targetIdx = this.currentLang === 'en' ? 1 : 2;
     let out = str;
+
+    if (this.currentLang === 'en') {
+      out = out.replace(/第\s*(\d+)\s*星系/g, 'Galaxy $1');
+      out = out.replace(/第\s*(\d+)\s*战区/g, 'Sector $1');
+      out = out.replace(/第\s*(\d+)\s*波/g, 'Wave $1');
+      out = out.replace(/赏金倍率\s*([\d.]+x)/g, 'Bounty $1');
+      out = out.replace(/(\d+)\s*战区/g, '$1 Sectors');
+    } else if (this.currentLang === 'zh-TW') {
+      out = out.replace(/第\s*(\d+)\s*战区/g, '第$1戰區');
+      out = out.replace(/赏金倍率/g, '賞金倍率');
+      out = out.replace(/战区/g, '戰區');
+    }
+
+    const targetIdx = this.currentLang === 'en' ? 1 : 2;
     for (let i = 0; i < FULL_TRANSLATION_MAP.length; i++) {
       const row = FULL_TRANSLATION_MAP[i];
       if (out.includes(row[0])) {
@@ -867,19 +911,21 @@ const i18nManager = {
     this.walkAndTranslate(document.body);
     this.startAutoObserver();
   },
-
-  async setLanguage(lang, persistToAccount = false) {
+   async setLanguage(lang, persistToAccount = false) {
     if (!I18N_DICT[lang]) return;
     this.currentLang = lang;
     localStorage.setItem('starwar_lang', lang);
+    if (persistToAccount) {
+      localStorage.setItem('starwar_lang_confirmed', '1');
+    }
     this.applyToDOM();
 
-    const supa = this._getSupa();
-    if (persistToAccount && supa?.client && supa?.user) {
-      await supa.client
+    const supaInst = this._getSupa();
+    if (persistToAccount && supaInst?.client && supaInst?.user) {
+      await supaInst.client
         .from('player_language')
         .upsert({
-          user_id: supa.user.id,
+          user_id: supaInst.user.id,
           preferred_lang: lang,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' });
@@ -892,28 +938,33 @@ const i18nManager = {
   },
 
   skipLanguageSelection() {
+    localStorage.setItem('starwar_lang_confirmed', '1');
     document.getElementById('langSelectModal')?.classList.add('hidden');
   },
 
   async handleAuthLanguageCheck(user, isNewSignup = false) {
-    const supa = this._getSupa();
-    if (!user || !supa?.client) return;
-    if (isNewSignup) {
-      document.getElementById('langSelectModal')?.classList.remove('hidden');
-      return;
-    }
-    const { data } = await supa.client
+    const supaInst = this._getSupa();
+    if (!user || !supaInst?.client) return;
+
+    const { data } = await supaInst.client
       .from('player_language')
       .select('preferred_lang')
       .eq('user_id', user.id)
       .maybeSingle();
 
     const savedLang = data?.preferred_lang || null;
-    if (!savedLang) {
-      document.getElementById('langSelectModal')?.classList.remove('hidden');
-    } else {
+    if (savedLang) {
+      localStorage.setItem('starwar_lang_confirmed', '1');
       this.setLanguage(savedLang, false);
+      return;
     }
+
+    if (!isNewSignup && localStorage.getItem('starwar_lang_confirmed') === '1') {
+      await this.setLanguage(this.currentLang, true);
+      return;
+    }
+
+    document.getElementById('langSelectModal')?.classList.remove('hidden');
   }
 };
 
@@ -3974,6 +4025,7 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                 }
             }
         })();
+     if (typeof supa !== 'undefined') window.supa = supa;
     </script>
  <!-- 🌐 首次语言选择弹窗（默认全英文引导） -->
 <div id="langSelectModal" class="hidden fixed inset-0 z-[9995] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
