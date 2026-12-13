@@ -624,6 +624,128 @@ window.addEventListener('DOMContentLoaded', function() {
     // ⚠️ 请把下面引号里的内容替换为你的 sb_publishable_... 公开密钥
     const SUPABASE_ANON_KEY = 'sb_publishable_KJkzNI3vLkB1jui9D5OEMg_5lvmfuf5';
 
+     const I18N_DICT = {
+  'en': {
+    game_title: 'Starwar Ascension Simulator',
+    tab_upgrades: '🔧 Upgrades',
+    tab_fleet: '🚀 Fleet',
+    tab_sectors: '🪐 Sectors',
+    tab_ranks: '🎖️ Ranks',
+    btn_notice: '📢 Notice',
+    btn_gm: '🛠️ GM Panel',
+    btn_start_battle: 'Deploy Fleet',
+    maint_refresh: '🔄 Check Server Status',
+    notice_ack: 'Copy That, Launch! 🚀'
+  },
+  'zh-CN': {
+    game_title: '星际战争晋升模拟器',
+    tab_upgrades: '🔧 军械改装',
+    tab_fleet: '🚀 舰队指挥',
+    tab_sectors: '🪐 星系战区',
+    tab_ranks: '🎖️ 晋升序列',
+    btn_notice: '📢 公告',
+    btn_gm: '🛠️ GM后台',
+    btn_start_battle: '立即出击',
+    maint_refresh: '🔄 刷新检测开服状态',
+    notice_ack: '收到，立即出击 🚀'
+  },
+  'zh-TW': {
+    game_title: '星際戰爭晉升模擬器',
+    tab_upgrades: '🔧 軍械改裝',
+    tab_fleet: '🚀 艦隊指揮',
+    tab_sectors: '🪐 星系戰區',
+    tab_ranks: '🎖️ 晉升序列',
+    btn_notice: '📢 公告',
+    btn_gm: '🛠️ GM後台',
+    btn_start_battle: '立即出擊',
+    maint_refresh: '🔄 重新檢測開服狀態',
+    notice_ack: '收到，立即出擊 🚀'
+  }
+};
+
+const i18nManager = {
+  currentLang: localStorage.getItem('starwar_lang') || 'zh-CN',
+
+  _getSupa() {
+    return window.supaManager || (typeof supaManager !== 'undefined' ? supaManager : null);
+  },
+
+  t(key) {
+    const pack = I18N_DICT[this.currentLang] || I18N_DICT['zh-CN'];
+    return pack[key] || I18N_DICT['zh-CN'][key] || key;
+  },
+
+  applyToDOM() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = this.t(key);
+    });
+    ['en', 'zh-CN', 'zh-TW'].forEach(code => {
+      const btn = document.getElementById('langBtn-' + code);
+      if (!btn) return;
+      if (code === this.currentLang) {
+        btn.classList.add('bg-cyan-500', 'text-slate-950');
+        btn.classList.remove('text-slate-300');
+      } else {
+        btn.classList.remove('bg-cyan-500', 'text-slate-950');
+        btn.classList.add('text-slate-300');
+      }
+    });
+    if (window.game && typeof window.game.refreshUI === 'function') {
+      window.game.refreshUI();
+    }
+  },
+
+  async setLanguage(lang, persistToAccount = false) {
+    if (!I18N_DICT[lang]) return;
+    this.currentLang = lang;
+    localStorage.setItem('starwar_lang', lang);
+    this.applyToDOM();
+
+    const supa = this._getSupa();
+    if (persistToAccount && supa?.client && supa?.user) {
+      await supa.client
+        .from('player_language')
+        .upsert({
+          user_id: supa.user.id,
+          preferred_lang: lang,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+    }
+  },
+
+  async confirmInitialLanguage(lang) {
+    document.getElementById('langSelectModal')?.classList.add('hidden');
+    await this.setLanguage(lang, true);
+  },
+
+  skipLanguageSelection() {
+    document.getElementById('langSelectModal')?.classList.add('hidden');
+  },
+
+  async handleAuthLanguageCheck(user, isNewSignup = false) {
+    const supa = this._getSupa();
+    if (!user || !supa?.client) return;
+    if (isNewSignup) {
+      document.getElementById('langSelectModal')?.classList.remove('hidden');
+      return;
+    }
+    const { data } = await supa.client
+      .from('player_language')
+      .select('preferred_lang')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    const savedLang = data?.preferred_lang || null;
+    if (!savedLang) {
+      document.getElementById('langSelectModal')?.classList.remove('hidden');
+    } else {
+      this.setLanguage(savedLang, false);
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
     class SupabaseManager {
         constructor() {
             this.client = null;
@@ -679,6 +801,9 @@ window.addEventListener('DOMContentLoaded', function() {
                         if (payload.new) this.applyNoticeRow(payload.new);
                     })
                     .subscribe();
+            }
+                     if (this.user) {
+                    i18nManager.handleAuthLanguageCheck(this.user, false);
             }
             // 3. 检测当前登录邮箱是否在 game_admins 白名单里
             this.isAdmin = false;
@@ -3554,7 +3679,7 @@ window.addEventListener('DOMContentLoaded', function() {
                 <button onclick="closeGameNotice()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">✕</button>
             </div>
             <ul id="noticeList" class="space-y-2.5 text-xs text-slate-200 leading-relaxed max-h-64 overflow-y-auto pr-1"></ul>
-            <button onclick="closeGameNotice()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+            <button data-i18n="notice_ack" onclick="closeGameNotice()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">
                 收到，立即出击 🚀
             </button>
         </div>
@@ -3562,10 +3687,16 @@ window.addEventListener('DOMContentLoaded', function() {
 
         <!-- 🛠️ 右下角悬浮按钮组（全服公告 + GM后台） -->
     <div class="fixed bottom-4 right-4 z-[8500] flex items-center gap-2">
-        <button onclick="openGameNotice()" class="px-3 py-2 rounded-xl bg-cyan-600/90 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg border border-cyan-300/40 backdrop-blur">
+        <button data-i18n="btn_notice" onclick="openGameNotice()" class="px-3 py-2 rounded-xl bg-cyan-600/90 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg border border-cyan-300/40 backdrop-blur">
             📢 公告
         </button>
-        <button id="gmNoticeEntryBtn" onclick="openGmNoticePanel()" class="hidden px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-lg border border-amber-200">
+     <!-- 🌐 一键语言切换胶囊 -->
+    <div class="flex items-center bg-slate-900/90 border border-cyan-500/40 rounded-xl p-0.5 text-[11px] font-bold shadow-lg">
+        <button onclick="i18nManager.setLanguage('en', true)" id="langBtn-en" class="lang-pill px-2 py-1 rounded-lg transition-all text-slate-300 hover:text-white">EN</button>
+        <button onclick="i18nManager.setLanguage('zh-CN', true)" id="langBtn-zh-CN" class="lang-pill px-2 py-1 rounded-lg transition-all text-slate-300 hover:text-white">简</button>
+        <button onclick="i18nManager.setLanguage('zh-TW', true)" id="langBtn-zh-TW" class="lang-pill px-2 py-1 rounded-lg transition-all text-slate-300 hover:text-white">繁</button>
+    </div>
+<button id="gmNoticeEntryBtn" data-i18n="btn_gm" onclick="openGmNoticePanel()" class="hidden px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-...
             🛠️ GM后台
         </button>
     </div>
@@ -3672,5 +3803,41 @@ window.addEventListener('DOMContentLoaded', function() {
             }
         })();
     </script>
+ <!-- 🌐 首次语言选择弹窗（默认全英文引导） -->
+<div id="langSelectModal" class="hidden fixed inset-0 z-[9995] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="max-w-md w-full bg-slate-900 border-2 border-cyan-500/60 rounded-2xl p-6 shadow-2xl space-y-5 text-center">
+    <div class="w-12 h-12 mx-auto rounded-2xl bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-2xl">🌐</div>
+    <div>
+      <h2 class="text-lg font-bold text-cyan-300 tracking-wide">Select Your Primary Language</h2>
+      <p class="text-xs text-slate-400 mt-1">Choose your preferred interface language. You can change this anytime.</p>
+    </div>
+    <div class="space-y-2.5 text-left">
+      <button onclick="i18nManager.confirmInitialLanguage('en')" class="w-full p-3.5 rounded-xl bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 transition-all flex items-center justify-between group">
+        <div>
+          <div class="text-sm font-bold text-white group-hover:text-cyan-300">English</div>
+          <div class="text-[11px] text-slate-400">International Standard Edition</div>
+        </div>
+        <span class="text-cyan-400 text-xs font-bold">Select →</span>
+      </button>
+      <button onclick="i18nManager.confirmInitialLanguage('zh-CN')" class="w-full p-3.5 rounded-xl bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 transition-all flex items-center justify-between group">
+        <div>
+          <div class="text-sm font-bold text-white group-hover:text-cyan-300">简体中文</div>
+          <div class="text-[11px] text-slate-400">Simplified Chinese</div>
+        </div>
+        <span class="text-cyan-400 text-xs font-bold">选择 →</span>
+      </button>
+      <button onclick="i18nManager.confirmInitialLanguage('zh-TW')" class="w-full p-3.5 rounded-xl bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 transition-all flex items-center justify-between group">
+        <div>
+          <div class="text-sm font-bold text-white group-hover:text-cyan-300">繁體中文</div>
+          <div class="text-[11px] text-slate-400">Traditional Chinese</div>
+        </div>
+        <span class="text-cyan-400 text-xs font-bold">選擇 →</span>
+      </button>
+    </div>
+    <button onclick="i18nManager.skipLanguageSelection()" class="w-full py-2 text-xs text-slate-400 hover:text-slate-200 underline underline-offset-4">
+      Decide Later (Ask me on next login)
+    </button>
+  </div>
+</div>
 </body>
 </html>
