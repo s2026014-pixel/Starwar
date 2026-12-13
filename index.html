@@ -624,47 +624,129 @@ window.addEventListener('DOMContentLoaded', function() {
     // ⚠️ 请把下面引号里的内容替换为你的 sb_publishable_... 公开密钥
     const SUPABASE_ANON_KEY = 'sb_publishable_KJkzNI3vLkB1jui9D5OEMg_5lvmfuf5';
 
-     const I18N_DICT = {
-  'en': {
-    game_title: 'Starwar Ascension Simulator',
-    tab_upgrades: '🔧 Upgrades',
-    tab_fleet: '🚀 Fleet',
-    tab_sectors: '🪐 Sectors',
-    tab_ranks: '🎖️ Ranks',
-    btn_notice: '📢 Notice',
-    btn_gm: '🛠️ GM Panel',
-    btn_start_battle: 'Deploy Fleet',
-    maint_refresh: '🔄 Check Server Status',
-    notice_ack: 'Copy That, Launch! 🚀'
-  },
-  'zh-CN': {
-    game_title: '星际战争晋升模拟器',
-    tab_upgrades: '🔧 军械改装',
-    tab_fleet: '🚀 舰队指挥',
-    tab_sectors: '🪐 星系战区',
-    tab_ranks: '🎖️ 晋升序列',
-    btn_notice: '📢 公告',
-    btn_gm: '🛠️ GM后台',
-    btn_start_battle: '立即出击',
-    maint_refresh: '🔄 刷新检测开服状态',
-    notice_ack: '收到，立即出击 🚀'
-  },
-  'zh-TW': {
-    game_title: '星際戰爭晉升模擬器',
-    tab_upgrades: '🔧 軍械改裝',
-    tab_fleet: '🚀 艦隊指揮',
-    tab_sectors: '🪐 星系戰區',
-    tab_ranks: '🎖️ 晉升序列',
-    btn_notice: '📢 公告',
-    btn_gm: '🛠️ GM後台',
-    btn_start_battle: '立即出擊',
-    maint_refresh: '🔄 重新檢測開服狀態',
-    notice_ack: '收到，立即出擊 🚀'
-  }
+// ==================== 🌐 全站三语完整词典 (EN / 简 / 繁) ====================
+const FULL_TRANSLATION_MAP = [
+  // 1. 启动页与顶部导航
+  ['星际战争晋升模拟器', 'Starwar Ascension Simulator', '星際戰爭晉升模擬器'],
+  ['列兵五 → 最高指挥官', 'Private V → Supreme Commander', '列兵五 → 最高指揮官'],
+  ['检测到指挥官档案，可继续征战', 'Commander profile detected, ready to deploy', '檢測到指揮官檔案，可繼續征戰'],
+  ['当前军衔：', 'Current Rank: ', '當前軍銜：'],
+  ['当前战区：', 'Current Sector: ', '當前戰區：'],
+  ['旗舰战力：', 'Flagship Power: ', '旗艦戰力：'],
+  ['累计击杀：', 'Total Kills: ', '累計擊殺：'],
+  ['退出账号', 'Sign Out', '退出賬號'],
+  ['星图', 'Star Map', '星圖'],
+  ['榜单', 'Leaderboard', '榜單'],
+  ['点击 星图 切换星系与新服', 'Tap Star Map to switch galaxy & server', '點擊 星圖 切換星系與新服'],
+  ['点击 榜单 查看全服战力排行', 'Tap Leaderboard for global power rankings', '點擊 榜單 查看全服戰力排行'],
+  ['继续征战 · 立即出击', 'Resume Campaign · Deploy', '繼續征戰 · 立即出擊'],
+  ['立即出击', 'Deploy Fleet', '立即出擊'],
+  ['清空存档并重新入伍', 'Reset Save & Re-enlist', '清空存檔並重新入伍'],
+
+  // 2. 赛季卡片
+  ['S1 赛季', 'Season 1', 'S1 賽季'],
+  ['赛季手册→', 'Season Pass →', '賽季手冊→'],
+  ['猎户远征 · 行动代号', 'Orion Expedition · Operation Code', '獵戶遠征 · 行動代號'],
+  ['剩余', 'Remaining', '剩餘'],
+  ['天', 'd', '天'],
+  ['小时', 'h', '小時'],
+
+  // 3. 战斗主界面与底部页签
+  ['军械改装', 'Armory', '軍械改裝'],
+  ['舰队指挥', 'Fleet', '艦隊指揮'],
+  ['星系战区', 'Sectors', '星系戰區'],
+  ['晋升序列', 'Ranks', '晉升序列'],
+  ['自动战斗', 'Auto Battle', '自動戰鬥'],
+  ['手动瞄准', 'Manual Aim', '手動瞄準'],
+  ['旗舰护盾', 'Flagship Shield', '旗艦護盾'],
+  ['舰队总战力', 'Total Fleet Power', '艦隊總戰力'],
+  ['星币储备', 'Star Credits', '星幣儲備'],
+  ['暗物质', 'Dark Matter', '暗物質'],
+  ['荣誉勋章', 'Honor Medals', '榮譽勳章'],
+  ['跃迁核心', 'Warp Cores', '躍遷核心'],
+  ['每秒伤害', 'DPS', '每秒傷害'],
+  ['暴击率', 'Crit Rate', '暴擊率'],
+  ['暴击伤害', 'Crit DMG', '暴擊傷害'],
+
+  // 4. 升级项与战舰编制
+  ['主炮阵列', 'Main Cannon Array', '主炮陣列'],
+  ['量子护盾', 'Quantum Shield', '量子護盾'],
+  ['跃迁引擎', 'Warp Engine', '躍遷引擎'],
+  ['火控雷达', 'Fire-Control Radar', '火控雷達'],
+  ['纳米修复', 'Nano Repair', '納米修復'],
+  ['反物质弹头', 'Antimatter Warhead', '反物質彈頭'],
+  ['升级', 'Upgrade', '升級'],
+  ['已满级', 'MAXED', '已滿級'],
+  ['拦截机', 'Interceptor', '攔截機'],
+  ['护卫舰', 'Frigate', '護衛艦'],
+  ['驱逐舰', 'Destroyer', '驅逐艦'],
+  ['巡洋舰', 'Cruiser', '巡洋艦'],
+  ['战列舰', 'Battleship', '戰列艦'],
+  ['无畏舰', 'Dreadnought', '無畏艦'],
+  ['泰坦母舰', 'Titan Mothership', '泰坦母艦'],
+  ['建造', 'Build', '建造'],
+  ['编队上限', 'Fleet Cap', '編隊上限'],
+
+  // 5. 军衔体系
+  ['列兵五', 'Private V', '列兵五'],
+  ['列兵四', 'Private IV', '列兵四'],
+  ['列兵三', 'Private III', '列兵三'],
+  ['列兵二', 'Private II', '列兵二'],
+  ['列兵一', 'Private I', '列兵一'],
+  ['士官五', 'Sergeant V', '士官五'],
+  ['士官四', 'Sergeant IV', '士官四'],
+  ['士官三', 'Sergeant III', '士官三'],
+  ['士官二', 'Sergeant II', '士官二'],
+  ['士官一', 'Sergeant I', '士官一'],
+  ['少尉', 'Ensign', '少尉'],
+  ['中尉', 'Lieutenant', '中尉'],
+  ['上尉', 'Captain', '上尉'],
+  ['少校', 'Major', '少校'],
+  ['中校', 'Lt. Colonel', '中校'],
+  ['上校五', 'Colonel V', '上校五'],
+  ['上校四', 'Colonel IV', '上校四'],
+  ['上校三', 'Colonel III', '上校三'],
+  ['上校二', 'Colonel II', '上校二'],
+  ['上校一', 'Colonel I', '上校一'],
+  ['准将', 'Brigadier', '準將'],
+  ['少将', 'Rear Admiral', '少將'],
+  ['中将', 'Vice Admiral', '中將'],
+  ['上将', 'Admiral', '上將'],
+  ['元帅', 'Grand Marshal', '元帥'],
+  ['最高指挥官', 'Supreme Commander', '最高指揮官'],
+  ['晋升军衔', 'Promote Rank', '晉升軍銜'],
+
+  // 6. 战区与系统弹窗
+  ['第1战区', 'Sector 1', '第1戰區'],
+  ['第2战区', 'Sector 2', '第2戰區'],
+  ['第3战区', 'Sector 3', '第3戰區'],
+  ['第4战区', 'Sector 4', '第4戰區'],
+  ['第5战区', 'Sector 5', '第5戰區'],
+  ['第6战区', 'Sector 6', '第6戰區'],
+  ['猎户座边缘星域深空要塞', 'Orion Rim Deep-Space Fortress', '獵戶座邊緣星域深空要塞'],
+  ['系统公告', 'System Notice', '系統公告'],
+  ['公告', 'Notice', '公告'],
+  ['GM后台', 'GM Panel', 'GM後台'],
+  ['收到，立即出击', 'Copy That, Launch!', '收到，立即出擊'],
+  ['刷新检测开服状态', 'Check Server Status', '刷新檢測開服狀態'],
+  ['全服战力排行榜', 'Global Power Leaderboard', '全服戰力排行榜'],
+  ['跨服星图总览', 'Cross-Server Star Map', '跨服星圖總覽'],
+  ['关闭', 'Close', '關閉'],
+  ['确认', 'Confirm', '確認'],
+  ['取消', 'Cancel', '取消']
+];
+
+const I18N_DICT = {
+  'en': { btn_notice: '📢 Notice', btn_gm: '🛠️ GM Panel', notice_ack: 'Copy That, Launch! 🚀' },
+  'zh-CN': { btn_notice: '📢 公告', btn_gm: '🛠️ GM后台', notice_ack: '收到，立即出击 🚀' },
+  'zh-TW': { btn_notice: '📢 公告', btn_gm: '🛠️ GM後台', notice_ack: '收到，立即出擊 🚀' }
 };
 
 const i18nManager = {
   currentLang: localStorage.getItem('starwar_lang') || 'zh-CN',
+  _originalTexts: new WeakMap(),
+  _observer: null,
+  _isTranslating: false,
 
   _getSupa() {
     return window.supaManager || (typeof supaManager !== 'undefined' ? supaManager : null);
@@ -675,10 +757,76 @@ const i18nManager = {
     return pack[key] || I18N_DICT['zh-CN'][key] || key;
   },
 
+  translateString(str) {
+    if (!str || typeof str !== 'string') return str;
+    if (this.currentLang === 'zh-CN') return str;
+    const targetIdx = this.currentLang === 'en' ? 1 : 2;
+    let out = str;
+    for (let i = 0; i < FULL_TRANSLATION_MAP.length; i++) {
+      const row = FULL_TRANSLATION_MAP[i];
+      if (out.includes(row[0])) {
+        out = out.split(row[0]).join(row[targetIdx]);
+      }
+    }
+    return out;
+  },
+
+  walkAndTranslate(root = document.body) {
+    if (!root || this._isTranslating) return;
+    this._isTranslating = true;
+    try {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parentTag = node.parentElement?.tagName;
+        if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'TEXTAREA') continue;
+        if (node.parentElement?.closest('#langSelectModal')) continue;
+
+        const raw = node.nodeValue;
+        if (!raw || !raw.trim()) continue;
+
+        if (!this._originalTexts.has(node)) {
+          if (/[\u4e00-\u9fa5]/.test(raw)) {
+            this._originalTexts.set(node, raw);
+          } else {
+            continue;
+          }
+        }
+        const orig = this._originalTexts.get(node);
+        const nextText = this.currentLang === 'zh-CN' ? orig : this.translateString(orig);
+        if (node.nodeValue !== nextText) {
+          node.nodeValue = nextText;
+        }
+      }
+    } finally {
+      this._isTranslating = false;
+    }
+  },
+
+  startAutoObserver() {
+    if (this._observer || !document.body) return;
+    this._observer = new MutationObserver((mutations) => {
+      if (this._isTranslating || this.currentLang === 'zh-CN') return;
+      for (const m of mutations) {
+        if (m.type === 'childList') {
+          m.addedNodes.forEach(n => {
+            if (n.nodeType === 1) this.walkAndTranslate(n);
+            else if (n.nodeType === 3 && n.parentElement) this.walkAndTranslate(n.parentElement);
+          });
+        } else if (m.type === 'characterData' && m.target.parentElement) {
+          this.walkAndTranslate(m.target.parentElement);
+        }
+      }
+    });
+    this._observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  },
+
   applyToDOM() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
-      if (key) el.textContent = this.t(key);
+      if (key && I18N_DICT[this.currentLang]?.[key]) {
+        el.textContent = this.t(key);
+      }
     });
     ['en', 'zh-CN', 'zh-TW'].forEach(code => {
       const btn = document.getElementById('langBtn-' + code);
@@ -691,9 +839,8 @@ const i18nManager = {
         btn.classList.add('text-slate-300');
       }
     });
-    if (window.game && typeof window.game.refreshUI === 'function') {
-      window.game.refreshUI();
-    }
+    this.walkAndTranslate(document.body);
+    this.startAutoObserver();
   },
 
   async setLanguage(lang, persistToAccount = false) {
