@@ -1221,6 +1221,30 @@ const i18nManager = {
         out = out.split(row[0]).join(row[targetIdx]);
       }
     }
+    // 【AI 自动兜底翻译器】如果词典跑完还残存任何中文，自动后台翻译并永久缓存
+    if (/[\u4e00-\u9fa5]/.test(out)) {
+      const cacheKey = `auto_i18n_${this.currentLang}_${out}`;
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) return cached;
+
+      if (!this._pendingTranslate) this._pendingTranslate = new Set();
+      if (!this._pendingTranslate.has(cacheKey)) {
+        this._pendingTranslate.add(cacheKey);
+        const tl = this.currentLang === 'en' ? 'en' : 'zh-TW';
+        fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=${tl}&dt=t&q=${encodeURIComponent(out)}`)
+          .then(r => r.json())
+          .then(data => {
+            const translated = data?.[0]?.map(item => item[0]).join('') || out;
+            if (translated && translated !== out) {
+              localStorage.setItem(cacheKey, translated);
+           if (this.walkAndTranslate) this.walkAndTranslate();
+            }
+          })
+          .catch(() => {})
+          .finally(() => this._pendingTranslate.delete(cacheKey));
+      }
+    }
+
     return out;
   },
 
