@@ -188,6 +188,10 @@ window.addEventListener('DOMContentLoaded', function() {
                     <span class="text-2xl group-hover:scale-110 transition">🏆</span>
                     <span class="text-xs font-bold text-amber-200">榜单</span>
                 </button>
+                             <button onclick="game && game.openFriendsModal()" class="w-24 h-20 glass-panel hover:bg-cyan-950/40 border border-cyan-500/45 hover:border-cyan-400 rounded-2xl flex flex-col items-center justify-center gap-1 transition cursor-pointer sci-btn group shrink-0">
+                    <span class="text-2xl group-hover:scale-110 transition">👥</span>
+                    <span class="text-xs font-bold text-cyan-200">好友</span>
+                </button>
 
                 <!-- 右侧留出轻提示说明，保持视觉平衡 -->
                 <div class="flex-1 text-right text-[11px] text-slate-400 leading-relaxed pr-1">
@@ -4497,5 +4501,199 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
     </button>
   </div>
 </div>
+ <!-- ==================== 独立浮窗 3：星际好友指挥中心 Modal ==================== -->
+<div id="friendsModalOverlay" class="hidden fixed inset-0 z-[65] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="glass-panel max-w-lg w-full max-h-[84vh] rounded-3xl border border-cyan-500/45 shadow-2xl flex flex-col overflow-hidden">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">👥</span>
+        <div>
+          <h3 class="font-black text-base text-white">星际好友与同盟</h3>
+          <p class="text-[11px] text-cyan-300">添加好友并查看好友实时战力排行</p>
+        </div>
+      </div>
+      <button onclick="document.getElementById('friendsModalOverlay').classList.add('hidden')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+    </div>
+
+    <div class="p-4 overflow-y-auto space-y-3 flex-1">
+      <div class="flex gap-2">
+        <input id="gameFriendInput" type="text" placeholder="输入好友注册邮箱或昵称..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-400 outline-none select-text">
+        <button onclick="game && game.searchGameFriend()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer">搜索</button>
+      </div>
+      <div id="gameFriendSearchBox" class="space-y-2"></div>
+      <div id="gameFriendReqBox" class="space-y-2"></div>
+      <div class="text-xs font-bold text-slate-300 pt-1">我的好友列表</div>
+      <div id="gameFriendListBox" class="space-y-2">
+        <div class="text-center text-xs text-slate-400 py-4">请先登录云端账号后查看好友</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function patchFriendsAndDualLeaderboard() {
+  const wait = setInterval(() => {
+    if (!window.game || !window.supaManager) return;
+    clearInterval(wait);
+
+    game.lbFilterMode = 'global';
+
+    supaManager.fetchFriendIds = async function() {
+      if (!this.client || !this.user) return [];
+      const { data } = await this.client
+        .from('friendships')
+        .select('*')
+        .eq('status', 'accepted')
+        .or(`requester_id.eq.${this.user.id},addressee_id.eq.${this.user.id}`);
+      const ids = [this.user.id];
+      (data || []).forEach(r => ids.push(r.requester_id === this.user.id ? r.addressee_id : r.requester_id));
+      return ids;
+    };
+
+    const origFetchLb = supaManager.fetchLeaderboard.bind(supaManager);
+    supaManager.fetchLeaderboard = async function(mode = 'global') {
+      if (mode !== 'friends') return origFetchLb();
+      if (!this.client || !this.user) return { error: '请先登录邮箱账号后查看好友排行' };
+      const ids = await this.fetchFriendIds();
+      const { data, error } = await this.client
+        .from('leaderboard')
+        .select('*')
+        .in('user_id', ids)
+        .order('rank_idx', { ascending: false })
+        .order('combat_power', { ascending: false });
+      return error ? { error: error.message } : { data: data || [] };
+    };
+
+    game.openFriendsModal = function() {
+      document.getElementById('friendsModalOverlay').classList.remove('hidden');
+      this.refreshGameFriends();
+    };
+
+    game.searchGameFriend = async function() {
+      if (!supaManager.user) { this.showToast('请先登录云端账号！'); return; }
+      const kw = document.getElementById('gameFriendInput').value.trim();
+      const box = document.getElementById('gameFriendSearchBox');
+      if (!kw) return;
+      box.innerHTML = '<div class="text-xs text-slate-400">搜索中...</div>';
+      const { data, error } = await supaManager.client.rpc('search_commander', { keyword: kw });
+      if (error || !data?.length) {
+        box.innerHTML = `<div class="text-xs text-slate-400">${error ? error.message : '未找到该指挥官'}</div>`;
+        return;
+      }
+      box.innerHTML = data.map(u => `
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-cyan-500/40 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-white">${u.nickname}</div>
+            <div class="text-[10px] text-cyan-300">${u.rank_title} · 战力 ${this.formatNumber(u.combat_power)}</div>
+          </div>
+          <button onclick="game.sendGameFriendReq('${u.user_id}', '${u.nickname.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold text-[11px] cursor-pointer">+ 加好友</button>
+        </div>
+      `).join('');
+    };
+
+    game.sendGameFriendReq = async function(targetId, targetName) {
+      const { error } = await supaManager.client.from('friendships').insert({
+        requester_id: supaManager.user.id,
+        requester_name: supaManager.getDisplayName(),
+        addressee_id: targetId,
+        addressee_name: targetName,
+        status: 'pending'
+      });
+      this.showToast(error ? '已发送过申请或已是好友' : `✅ 已向【${targetName}】发送好友申请！`);
+      document.getElementById('gameFriendSearchBox').innerHTML = '';
+    };
+
+    game.respondGameFriend = async function(id, accept) {
+      if (accept) await supaManager.client.from('friendships').update({ status: 'accepted' }).eq('id', id);
+      else await supaManager.client.from('friendships').delete().eq('id', id);
+      this.refreshGameFriends();
+    };
+
+    game.refreshGameFriends = async function() {
+      const listBox = document.getElementById('gameFriendListBox');
+      const reqBox = document.getElementById('gameFriendReqBox');
+      if (!supaManager.user) {
+        listBox.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">请先在主界面登录邮箱账号</div>';
+        return;
+      }
+      const uid = supaManager.user.id;
+      const { data } = await supaManager.client.from('friendships').select('*').or(`requester_id.eq.${uid},addressee_id.eq.${uid}`);
+      const rows = data || [];
+      const incoming = rows.filter(r => r.status === 'pending' && r.addressee_id === uid);
+      const accepted = rows.filter(r => r.status === 'accepted');
+
+      reqBox.innerHTML = incoming.map(r => `
+        <div class="p-2.5 rounded-xl bg-amber-950/30 border border-amber-400/50 flex items-center justify-between">
+          <div class="text-xs text-amber-200">📩 <strong>${r.requester_name}</strong> 请求加为好友</div>
+          <div class="flex gap-1.5">
+            <button onclick="game.respondGameFriend('${r.id}', true)" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 font-bold text-[11px] cursor-pointer">同意</button>
+            <button onclick="game.respondGameFriend('${r.id}', false)" class="px-2 py-1 rounded bg-slate-800 text-slate-300 text-[11px] cursor-pointer">拒绝</button>
+          </div>
+        </div>
+      `).join('');
+
+      if (!accepted.length) {
+        listBox.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">暂无好友，快去上方搜索添加吧！</div>';
+        return;
+      }
+      const fIds = accepted.map(r => r.requester_id === uid ? r.addressee_id : r.requester_id);
+      const { data: profs } = await supaManager.client.from('leaderboard').select('*').in('user_id', fIds);
+      const pMap = {}; (profs || []).forEach(p => pMap[p.user_id] = p);
+
+      listBox.innerHTML = accepted.map(r => {
+        const fid = r.requester_id === uid ? r.addressee_id : r.requester_id;
+        const p = pMap[fid];
+        const name = p ? p.nickname : (r.requester_id === uid ? r.addressee_name : r.requester_name);
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">${name}</div>
+              <div class="text-[10px] text-cyan-300">${p ? `${p.rank_title} · 战力 ${this.formatNumber(p.combat_power)}` : '暂未上传战绩'}</div>
+            </div>
+            <button onclick="game.respondGameFriend('${r.id}', false)" class="px-2 py-1 rounded bg-rose-950/70 text-rose-300 text-[10px] cursor-pointer">删除</button>
+          </div>
+        `;
+      }).join('');
+    };
+
+    game.renderLobbyLeaderboard = function() {
+      const box = document.getElementById('lobbyLeaderboardList');
+      if (!box) return;
+      const switcherHtml = `
+        <div class="grid grid-cols-2 gap-2 mb-3 p-1 rounded-xl bg-slate-950 border border-slate-800">
+          <button onclick="game.lbFilterMode='global'; game.renderLobbyLeaderboard();" class="py-1.5 rounded-lg text-xs font-bold cursor-pointer ${game.lbFilterMode === 'global' ? 'bg-amber-400 text-slate-950' : 'text-slate-400'}">🌍 全服总榜</button>
+          <button onclick="game.lbFilterMode='friends'; game.renderLobbyLeaderboard();" class="py-1.5 rounded-lg text-xs font-bold cursor-pointer ${game.lbFilterMode === 'friends' ? 'bg-cyan-400 text-slate-950' : 'text-slate-400'}">👥 好友排行</button>
+        </div>
+        <div id="lobbyLbInner"><div class="text-center text-xs text-slate-400 py-6">加载中...</div></div>
+      `;
+      box.innerHTML = switcherHtml;
+      supaManager.fetchLeaderboard(game.lbFilterMode).then(res => {
+        const inner = document.getElementById('lobbyLbInner');
+        if (!inner) return;
+        if (res.error) { inner.innerHTML = `<div class="text-center text-xs text-rose-400 py-6">${res.error}</div>`; return; }
+        const list = res.data || [];
+        if (!list.length) { inner.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">${game.lbFilterMode === 'friends' ? '暂无好友上榜，先添加好友吧！' : '暂无榜单数据'}</div>`; return; }
+        const myId = supaManager.user?.id;
+        inner.innerHTML = list.map((row, idx) => {
+          const isMe = myId && row.user_id === myId;
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+          return `
+            <div class="p-2.5 mb-2 rounded-xl border flex items-center justify-between gap-2 ${isMe ? 'bg-amber-950/25 border-amber-400' : 'bg-slate-900/85 border-slate-800'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 text-center font-sci font-bold text-xs text-amber-300">${medal}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${row.nickname} ${isMe ? '(我)' : ''}</div>
+                  <div class="text-[10px] text-cyan-300">${row.rank_title} · 击杀 ${this.formatNumber(row.total_kills)}</div>
+                </div>
+              </div>
+              <div class="font-sci font-bold text-xs text-amber-300">⚡ ${this.formatNumber(row.combat_power)}</div>
+            </div>
+          `;
+        }).join('');
+      });
+    };
+  }, 300);
+})();
+</script>
 </body>
 </html>
