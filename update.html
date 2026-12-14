@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>STARWAR // 星际战争晋升模拟器官方社区</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-deep: #050811;
-      --bg-card: rgba(13, 21, 38, 0.85);
-      --bg-nav: rgba(9, 14, 26, 0.92);
-      --border-glow: rgba(56, 189, 248, 0.26);
+      --bg-card: rgba(13, 21, 38, 0.88);
+      --bg-nav: rgba(9, 14, 26, 0.94);
+      --border-glow: rgba(56, 189, 248, 0.28);
       --accent-cyan: #38bdf8;
       --accent-gold: #fbbf24;
       --accent-purple: #a855f7;
@@ -24,389 +25,105 @@
       background: var(--bg-deep);
       color: var(--text-main);
       line-height: 1.6;
-      padding-bottom: 92px; /* 给底部导航留出空间 */
+      padding-bottom: 92px;
       overflow-x: hidden;
     }
 
-    canvas#starfield {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-    }
+    canvas#starfield { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
-    /* 顶部栏 */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      position: sticky; top: 0; z-index: 40;
       backdrop-filter: blur(14px);
-      background: rgba(5, 8, 17, 0.85);
+      background: rgba(5, 8, 17, 0.88);
       border-bottom: 1px solid rgba(56, 189, 248, 0.16);
-      padding: 12px 18px;
+      padding: 12px 16px;
     }
 
-    .nav-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .nav-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; color: #fff; }
+    .brand-badge { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #030712; font-size: 0.68rem; padding: 2px 7px; border-radius: 5px; font-weight: 900; }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .lang-switch { display: flex; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 8px; overflow: hidden; }
+    .lang-btn { background: transparent; border: none; color: var(--text-muted); padding: 5px 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .lang-btn.active { background: var(--accent-cyan); color: #030712; }
+    .btn-play { text-decoration: none; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #090d16; font-weight: 800; font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      color: #fff;
-    }
+    main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+    .tab-page { display: none; animation: fadeIn 0.2s ease; }
+    .tab-page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .brand-badge {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #030712;
-      font-size: 0.68rem;
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-weight: 900;
-    }
+    .section-title { font-size: 1.15rem; font-weight: 800; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .section-title::before { content: ""; width: 4px; height: 18px; background: var(--accent-cyan); border-radius: 4px; }
+    .card { background: var(--bg-card); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
 
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .lang-switch {
-      display: flex;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    .lang-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 5px 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .lang-btn.active {
-      background: var(--accent-cyan);
-      color: #030712;
-    }
-
-    .btn-play {
-      text-decoration: none;
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #090d16;
-      font-weight: 800;
-      font-size: 0.8rem;
-      padding: 6px 12px;
-      border-radius: 8px;
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
-    }
-
-    /* 主内容区 */
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 22px 16px;
-    }
-
-    .tab-page {
-      display: none;
-      animation: fadeIn 0.22s ease;
-    }
-
-    .tab-page.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 通用卡片与标题 */
-    .section-title {
-      font-size: 1.2rem;
-      font-weight: 800;
-      margin: 24px 0 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-title::before {
-      content: "";
-      width: 4px;
-      height: 18px;
-      background: var(--accent-cyan);
-      border-radius: 4px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 14px;
-    }
-
-    /* ========== TAB 1: 首页 ========== */
     .hero {
-      border-radius: 18px;
-      padding: 28px 22px;
+      border-radius: 18px; padding: 26px 20px;
       background: radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.22), transparent 55%),
-                  radial-gradient(circle at 15% 85%, rgba(168, 85, 247, 0.18), transparent 50%),
-                  var(--bg-card);
-      border: 1px solid var(--border-glow);
-      margin-bottom: 20px;
+                  radial-gradient(circle at 15% 85%, rgba(168, 85, 247, 0.18), transparent 50%), var(--bg-card);
+      border: 1px solid var(--border-glow); margin-bottom: 18px;
     }
+    .hero-tag { display: inline-block; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--accent-cyan); padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; margin-bottom: 10px; }
+    .hero h1 { font-size: clamp(1.45rem, 3.5vw, 2.1rem); font-weight: 900; line-height: 1.25; margin-bottom: 10px; background: linear-gradient(90deg, #fff 0%, #bae6fd 60%, #fbbf24 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px; }
 
-    .hero-tag {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--accent-cyan);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
+    .btn-primary { display: inline-block; text-decoration: none; border: none; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #040914; font-weight: 800; padding: 9px 16px; border-radius: 10px; font-size: 0.86rem; cursor: pointer; }
+    .btn-gold { border: none; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #090d16; font-weight: 800; padding: 9px 16px; border-radius: 10px; font-size: 0.86rem; cursor: pointer; }
+    .btn-ghost { border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(15, 23, 42, 0.8); color: #e2e8f0; font-weight: 700; padding: 7px 12px; border-radius: 9px; font-size: 0.8rem; cursor: pointer; }
+    .btn-danger { border: 1px solid rgba(244, 63, 94, 0.4); background: rgba(136, 19, 55, 0.45); color: #fda4af; font-weight: 700; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; cursor: pointer; }
 
-    .hero h1 {
-      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
-      font-weight: 900;
-      line-height: 1.25;
-      margin-bottom: 10px;
-      background: linear-gradient(90deg, #fff 0%, #bae6fd 60%, #fbbf24 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .badge-ver { font-size: 0.74rem; font-weight: 800; color: var(--accent-gold); display: block; margin-bottom: 4px; }
+    .card h3 { font-size: 1.02rem; margin-bottom: 6px; color: #fff; }
+    .card p { font-size: 0.86rem; color: var(--text-muted); }
 
-    .hero p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-      margin-bottom: 18px;
-    }
+    .guide-steps { margin-top: 8px; padding-left: 18px; color: #cbd5e1; font-size: 0.86rem; display: flex; flex-direction: column; gap: 6px; }
 
-    .hero-cta-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    /* 双榜切换胶囊 */
+    .sub-tabs { display: flex; gap: 8px; background: rgba(15, 23, 42, 0.9); padding: 5px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.2); margin-bottom: 14px; }
+    .sub-tab-btn { flex: 1; border: none; background: transparent; color: var(--text-muted); font-weight: 800; font-size: 0.85rem; padding: 8px; border-radius: 9px; cursor: pointer; }
+    .sub-tab-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #030712; }
 
-    .btn-primary {
-      text-decoration: none;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #040914;
-      font-weight: 800;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
-    .badge-ver {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--accent-gold);
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .card h3 { font-size: 1.05rem; margin-bottom: 6px; color: #fff; }
-    .card p  { font-size: 0.88rem; color: var(--text-muted); }
-
-    .pill {
-      display: inline-block;
-      margin-top: 10px;
-      font-size: 0.72rem;
-      padding: 2px 9px;
-      border-radius: 6px;
-      font-weight: 700;
-    }
-    .pill-dev  { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
-    .pill-plan { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
-
-    /* ========== TAB 2: 攻略 ========== */
-    .guide-tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-bottom: 8px;
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--accent-gold);
-    }
-
-    .guide-steps {
-      margin-top: 10px;
-      padding-left: 18px;
-      color: #cbd5e1;
-      font-size: 0.88rem;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    /* ========== TAB 3: 排行 ========== */
-    .rank-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .rank-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-card);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-
-    .rank-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .rank-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 0.85rem;
-      background: rgba(148, 163, 184, 0.16);
-      color: #cbd5e1;
-    }
-
+    .rank-list { display: flex; flex-direction: column; gap: 10px; }
+    .rank-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 12px; padding: 13px 15px; }
+    .rank-row.me { border-color: var(--accent-gold); background: rgba(251, 191, 36, 0.08); }
+    .rank-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .rank-num { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; background: rgba(148, 163, 184, 0.16); color: #cbd5e1; shrink: 0; }
     .rank-1 { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #090d16; }
     .rank-2 { background: linear-gradient(135deg, #94a3b8, #e2e8f0); color: #090d16; }
     .rank-3 { background: linear-gradient(135deg, #b45309, #f97316); color: #fff; }
+    .rank-name { font-weight: 700; font-size: 0.94rem; color: #fff; }
+    .rank-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .rank-val { font-weight: 800; color: var(--accent-cyan); font-size: 0.94rem; text-align: right; }
 
-    .rank-name { font-weight: 700; font-size: 0.95rem; color: #fff; }
-    .rank-sub  { font-size: 0.78rem; color: var(--text-muted); }
-    .rank-val  { font-weight: 800; color: var(--accent-cyan); font-size: 0.95rem; text-align: right; }
+    /* 表单与好友输入框 */
+    .input-box { width: 100%; padding: 10px 12px; border-radius: 10px; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(148, 163, 184, 0.3); color: #fff; font-size: 0.88rem; outline: none; }
+    .input-box:focus { border-color: var(--accent-cyan); }
+    .form-row { display: flex; gap: 8px; margin-top: 10px; }
 
-    /* ========== TAB 4: 我的 ========== */
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
+    .profile-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .avatar { width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(135deg, #0284c7, #a855f7); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; color: #fff; flex-shrink: 0; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .stat-box { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 12px; padding: 11px 8px; text-align: center; }
+    .stat-num { font-size: 1.05rem; font-weight: 900; color: var(--accent-gold); }
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
-    .avatar {
-      width: 58px;
-      height: 58px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #0284c7, #a855f7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 900;
-      color: #fff;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
-    }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .stat-box {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 12px;
-      padding: 12px 10px;
-      text-align: center;
-    }
-
-    .stat-num {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: var(--accent-gold);
-    }
-
-    .stat-label {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* 底部固定 App 风格导航栏 */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      background: var(--bg-nav);
-      backdrop-filter: blur(18px);
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: var(--bg-nav); backdrop-filter: blur(18px);
       border-top: 1px solid rgba(56, 189, 248, 0.22);
-      display: flex;
-      justify-content: space-around;
+      display: flex; justify-content: space-around;
       padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
     }
-
-    .nav-tab {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: color 0.2s, transform 0.15s;
-    }
-
-    .nav-tab .icon {
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-
-    .nav-tab.active {
-      color: var(--accent-cyan);
-    }
-
-    .nav-tab.active .icon {
-      transform: translateY(-2px);
-      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.7));
-    }
+    .nav-tab { flex: 1; background: transparent; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.74rem; font-weight: 700; cursor: pointer; position: relative; }
+    .nav-tab .icon { font-size: 1.25rem; line-height: 1; }
+    .nav-tab.active { color: var(--accent-cyan); }
+    .badge-dot { position: absolute; top: 0; right: 28%; background: #f43f5e; color: #fff; font-size: 0.65rem; font-weight: 900; padding: 1px 5px; border-radius: 999px; }
   </style>
 </head>
 <body>
   <canvas id="starfield"></canvas>
 
-  <!-- 顶部栏 -->
   <header>
     <div class="nav-inner">
       <div class="brand">
@@ -419,7 +136,7 @@
           <button class="lang-btn" onclick="setLang('zh-TW')">繁</button>
           <button class="lang-btn" onclick="setLang('en')">EN</button>
         </div>
-        <a href="./index.html" class="btn-play" data-i18n="btn_launch">进入游戏 ↗</a>
+        <a href="./index.html" class="btn-play">进入游戏 ↗</a>
       </div>
     </div>
   </header>
@@ -428,239 +145,483 @@
     <!-- ==================== 1. 首页 ==================== -->
     <section id="tab-home" class="tab-page active">
       <div class="hero">
-        <span class="hero-tag" data-i18n="hero_tag">✦ 最新大版本 · MAJOR v1.5</span>
-        <h1 data-i18n="hero_title">星际战争晋升模拟器 · 官方指挥中心</h1>
-        <p data-i18n="hero_desc">
-          全局三语本地化与官方版本门户正式上线！在这里查看未来大版本规划、进阶战力攻略、全服舰长战力榜以及你的个人云端战绩档案。
-        </p>
-        <div class="hero-cta-row">
-          <a href="./index.html" class="btn-primary" data-i18n="hero_btn">立即启动舰队出击 🚀</a>
-        </div>
+        <span class="hero-tag">✦ 最新大版本 · MAJOR v1.6</span>
+        <h1>星际战争晋升模拟器 · 官方指挥中心</h1>
+        <p>云端账号双端互通、星际好友系统与好友战力排行榜现已正式上线！所有数据 100% 实时同步自游戏云端服务器。</p>
+        <a href="./index.html" class="btn-primary">立即启动舰队出击 🚀</a>
       </div>
 
-      <h2 class="section-title" data-i18n="roadmap_title">未来大版本规划 (Roadmap)</h2>
+      <h2 class="section-title">未来大版本规划 (Roadmap)</h2>
       <div class="grid-2">
         <div class="card">
           <span class="badge-ver">NEXT · v2.0</span>
-          <h3 data-i18n="rm1_title">次世代战线与旗舰模型重制</h3>
-          <p data-i18n="rm1_desc">告别基础三角形几何，实装随军衔进化的 5 阶动态装甲旗舰、离子推进尾焰、流光护盾及压迫感巨型 Boss。</p>
-          <span class="pill pill-dev" data-i18n="st_dev">制作中 · P0 优先级</span>
+          <h3>次世代战线与旗舰模型重制</h3>
+          <p>实装随军衔进化的 5 阶动态装甲旗舰、离子推进尾焰、流光护盾及巨型星系 Boss。</p>
         </div>
         <div class="card">
           <span class="badge-ver">MAJOR · v2.5</span>
-          <h3 data-i18n="rm2_title">无尽深渊模式 (Endless)</h3>
-          <p data-i18n="rm2_desc">通关全部剧情战区后永久解锁！每 5 关出现 1 个首领，首层继承最终剧情 Boss 属性并按层数无限进化。</p>
-          <span class="pill pill-plan" data-i18n="st_plan">排期规划中</span>
+          <h3>无尽深渊模式 (Endless)</h3>
+          <p>通关全部剧情战区后永久解锁，每 5 关出现 1 个首领并按层数无限进化。</p>
         </div>
-        <div class="card">
-          <span class="badge-ver">MAJOR · v3.0</span>
-          <h3 data-i18n="rm3_title">星际好友与舰队同盟</h3>
-          <p data-i18n="rm3_desc">支持舰长 UID 互加好友、每日能源补给互赠以及好友战力与无尽层数实时对比排行。</p>
-          <span class="pill pill-plan" data-i18n="st_plan">排期规划中</span>
-        </div>
-        <div class="card">
-          <span class="badge-ver">MAJOR · v4.0</span>
-          <h3 data-i18n="rm4_title">奇点重生轮回 (Rebirth)</h3>
-          <p data-i18n="rm4_desc">大后期终极跃迁系统，重置基础进度换取永久奇点核心，点亮全局伤害乘区与自动跃迁天赋树。</p>
-          <span class="pill pill-plan" data-i18n="st_plan">排期规划中</span>
-        </div>
-      </div>
-
-      <h2 class="section-title" data-i18n="log_title">大版本更新档案</h2>
-      <div class="card">
-        <span class="badge-ver">v1.5.0 · 2026-12-14</span>
-        <h3 data-i18n="v15_t">全域三语本地化与官方社区门户上线</h3>
-        <ul class="guide-steps">
-          <li data-i18n="v15_1">上线三层智能本地化引擎，支持简/繁/英无缝瞬切与自动兜底翻译。</li>
-          <li data-i18n="v15_2">建立官方门户（首页 / 攻略 / 排行 / 我的），游戏内小热补丁请点击右下角 [公告 / Notice] 查看。</li>
-        </ul>
       </div>
     </section>
 
     <!-- ==================== 2. 攻略 ==================== -->
     <section id="tab-guide" class="tab-page">
-      <h2 class="section-title" data-i18n="g_header">星际指挥官实战攻略库</h2>
-
+      <h2 class="section-title">星际指挥官实战攻略库</h2>
       <div class="card">
-        <span class="guide-tag" data-i18n="g1_tag">新手必看 · 晋升速通</span>
-        <h3 data-i18n="g1_title">如何快速从列兵晋升至将星军衔？</h3>
+        <span class="badge-ver">新手必看 · 晋升速通</span>
+        <h3>如何快速从列兵五晋升至最高指挥官？</h3>
         <ul class="guide-steps">
-          <li data-i18n="g1_s1">前期优先将资金投入【主炮火力】与【攻速模块】，击杀效率提升后挂机金币收益翻倍。</li>
-          <li data-i18n="g1_s2">军衔晋升不仅解锁更高战区，还会永久提升基础战力倍率，达到晋升条件后第一时间点击晋升。</li>
-          <li data-i18n="g1_s3">解锁【自动晋升】后可开启全自动挂机推图，轻松跨越中前期战区。</li>
+          <li>前期优先升级【高能粒子主炮】与【超频冷却装填器】，击杀效率翻倍后挂机金币暴涨。</li>
+          <li>军衔每升一阶都会永久提升基础属性与金币倍率，并解锁更多僚机编制名额。</li>
         </ul>
       </div>
-
       <div class="card">
-        <span class="guide-tag" data-i18n="g2_tag">高难攻坚 · 首领机制</span>
-        <h3 data-i18n="g2_title">战区 Boss 破盾与轨道歼灭光束释放时机</h3>
+        <span class="badge-ver">首领攻坚 · 破盾时机</span>
+        <h3>第 6 波战区首领与轨道轰炸释放技巧</h3>
         <ul class="guide-steps">
-          <li data-i18n="g2_s1">每个战区关底首领均拥有高额护盾与狂暴倒计时，切忌在普通小怪波次浪费主动技能。</li>
-          <li data-i18n="g2_s2">保留【轨道轰炸核心】充能，待 Boss 进场且我方僚机全弹发射瞬间释放，可打出爆发破盾秒杀。</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <span class="guide-tag" data-i18n="g3_tag">舰队编成 · 收益最大化</span>
-        <h3 data-i18n="g3_title">僚机编队与赛季通行证资源规划</h3>
-        <ul class="guide-steps">
-          <li data-i18n="g3_s1">僚机提供稳定的全自动追踪火力，在面对多目标护卫舰群时清场效率极高。</li>
-          <li data-i18n="g3_s2">每日完成赛季通行证（S1 赛季）活跃任务，可免费领取大量核心升级晶体与稀有涂装经验。</li>
+          <li>前 5 波清剿完毕后自动进入第 6 波首领战，建议保留【轨道轰炸】在首领进场瞬间齐射。</li>
         </ul>
       </div>
     </section>
 
-    <!-- ==================== 3. 排行 ==================== -->
+    <!-- ==================== 3. 排行（全服真实榜 + 好友榜） ==================== -->
     <section id="tab-rank" class="tab-page">
-      <h2 class="section-title" data-i18n="r_header">全服星际舰长战力排行榜 (TOP 20)</h2>
-      <div class="card" style="padding: 12px 16px; margin-bottom: 14px; font-size: 0.84rem; color: #94a3b8;">
-        <span data-i18n="r_sync_tip">📡 数据实时同步自游戏内 Supabase 云端服务器</span>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin: 10px 0 12px;">
+        <h2 class="section-title" style="margin:0;">星际战力排行榜</h2>
+        <button class="btn-ghost" onclick="loadCurrentRankTab()">↻ 刷新数据</button>
       </div>
+
+      <div class="sub-tabs">
+        <button id="rankTabGlobal" class="sub-tab-btn active" onclick="switchRankMode('global')">🌍 全服总榜 (真实玩家)</button>
+        <button id="rankTabFriends" class="sub-tab-btn" onclick="switchRankMode('friends')">👥 好友排行榜</button>
+      </div>
+
       <div id="rank-container" class="rank-list">
-        <div class="card" style="text-align:center; color:#94a3b8;">正在连接星际云端数据库...</div>
+        <div class="card" style="text-align:center; color:#94a3b8;">正在连接 Supabase 云端数据库...</div>
       </div>
     </section>
 
-    <!-- ==================== 4. 我的 ==================== -->
+    <!-- ==================== 4. 我的（真实登录 + 好友管理） ==================== -->
     <section id="tab-me" class="tab-page">
-      <h2 class="section-title" data-i18n="m_header">舰长个人战绩档案</h2>
-      <div class="card">
-        <div class="profile-header">
-          <div class="avatar" id="me-avatar">🚀</div>
-          <div>
-            <h3 id="me-name" style="font-size:1.15rem;">未检测到本地存档</h3>
-            <p id="me-sub" style="font-size:0.82rem; color:#94a3b8;">请先进入游戏登录账号，官网将自动同步你的战绩</p>
-          </div>
-        </div>
+      <h2 class="section-title">指挥官云端中心</h2>
 
-        <div class="stat-grid">
-          <div class="stat-box">
-            <div class="stat-num" id="me-rank">--</div>
-            <div class="stat-label" data-i18n="m_stat1">当前军衔</div>
+      <!-- 未登录：真实邮箱登录/注册表单 -->
+      <div id="me-guest-card" class="card">
+        <h3>☁️ 登录联邦云端账号</h3>
+        <p style="margin-top:4px;">使用游戏内相同的邮箱账号登录，实时查看个人战绩、添加好友及查看好友排行榜。</p>
+        <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+          <input id="portalEmail" class="input-box" type="email" placeholder="输入指挥官邮箱" />
+          <input id="portalPwd" class="input-box" type="password" placeholder="输入密码 (至少6位)" />
+          <div style="display:flex; gap:10px;">
+            <button class="btn-primary" style="flex:1;" onclick="portalSignIn()">🔑 登录</button>
+            <button class="btn-gold" style="flex:1;" onclick="portalSignUp()">✨ 注册并登录</button>
           </div>
-          <div class="stat-box">
-            <div class="stat-num" id="me-power">--</div>
-            <div class="stat-label" data-i18n="m_stat2">舰队总战力</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="me-kills">--</div>
-            <div class="stat-label" data-i18n="m_stat3">累计击毁</div>
-          </div>
+          <div id="portalAuthMsg" style="font-size:0.82rem; color:#fbbf24;"></div>
         </div>
       </div>
 
-      <div class="card">
-        <h3 data-i18n="m_tool_title">快捷指挥部通道</h3>
-        <div class="hero-cta-row" style="margin-top:12px;">
-          <a href="./index.html" class="btn-primary" data-i18n="m_btn_back">返回游戏继续征战</a>
+      <!-- 已登录：真实个人档案 + 好友系统 -->
+      <div id="me-user-area" style="display:none;">
+        <div class="card">
+          <div class="profile-header">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div class="avatar" id="me-avatar">🚀</div>
+              <div style="min-width:0;">
+                <h3 id="me-name" style="margin:0;">指挥官</h3>
+                <p id="me-email" style="font-size:0.78rem; color:#34d399; word-break:break-all;">--</p>
+              </div>
+            </div>
+            <button class="btn-danger" onclick="portalSignOut()">退出</button>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-num" id="me-rank">读取中...</div>
+              <div class="stat-label">当前军衔</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="me-power">--</div>
+              <div class="stat-label">总战力</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="me-kills">--</div>
+              <div class="stat-label">累计击毁</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 添加好友 -->
+        <div class="card">
+          <h3>➕ 添加星际好友</h3>
+          <p>输入好友的 <strong>注册邮箱</strong> 或 <strong>指挥官昵称</strong> 搜索并发送好友申请：</p>
+          <div class="form-row">
+            <input id="friendSearchInput" class="input-box" type="text" placeholder="输入邮箱或昵称..." />
+            <button class="btn-primary" style="shrink:0;" onclick="searchFriend()">搜索</button>
+          </div>
+          <div id="friendSearchResult" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <!-- 好友申请列表 -->
+        <div class="card" id="friendRequestsCard" style="display:none;">
+          <h3>📩 新的好友申请</h3>
+          <div id="friendRequestsList" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <!-- 我的好友列表 -->
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <h3 style="margin:0;">👥 我的好友舰队 (<span id="friendCount">0</span>)</h3>
+            <button class="btn-ghost" onclick="loadFriendsData()">↻ 刷新</button>
+          </div>
+          <div id="friendsList" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+            <p style="font-size:0.84rem;">暂无好友，快去上方搜索添加吧！</p>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- 底部App风格四大导航栏 -->
+  <!-- 底部四大导航栏 -->
   <nav class="bottom-nav">
     <button class="nav-tab active" onclick="switchTab('home', this)">
-      <span class="icon">🏠</span>
-      <span data-i18n="nav_home">首页</span>
+      <span class="icon">🏠</span><span>首页</span>
     </button>
     <button class="nav-tab" onclick="switchTab('guide', this)">
-      <span class="icon">📖</span>
-      <span data-i18n="nav_guide">攻略</span>
+      <span class="icon">📖</span><span>攻略</span>
     </button>
     <button class="nav-tab" onclick="switchTab('rank', this)">
-      <span class="icon">🏆</span>
-      <span data-i18n="nav_rank">排行</span>
+      <span class="icon">🏆</span><span>排行</span>
     </button>
     <button class="nav-tab" onclick="switchTab('me', this)">
-      <span class="icon">👤</span>
-      <span data-i18n="nav_me">我的</span>
+      <span class="icon">👤</span><span>我的</span>
+      <span id="navFriendBadge" class="badge-dot" style="display:none;">0</span>
     </button>
   </nav>
 
   <script>
-    // 1. 底部 Tab 切换逻辑
-    function switchTab(tabName, btnEl) {
-      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tabName).classList.add('active');
-      btnEl.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const SUPABASE_URL = 'https://rbqkkejbgyfdwceahcim.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_KJkzNI3vLkB1jui9D5OEMg_5lvmfuf5';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      if (tabName === 'rank') loadLeaderboard();
-      if (tabName === 'me') loadLocalProfile();
-    }
+    let currentUser = null;
+    let rankMode = 'global';
 
-    // 2. 格式化战力数字
     function fmtNum(n) {
-      if (!n || isNaN(n)) return '0';
+      n = Number(n) || 0;
+      if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T';
       if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
       if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
       if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
       return Math.floor(n).toString();
     }
 
-    // 3. 自动读取同域名下游戏本地存档展示在“我的”页面
-    function loadLocalProfile() {
-      try {
-        // 兼容常见本地存档键名
-        const raw = localStorage.getItem('starwar_save') || localStorage.getItem('saveData') || localStorage.getItem('gameState');
-        const userEmail = localStorage.getItem('starwar_user_email') || '';
-        if (raw) {
-          const data = JSON.parse(raw);
-          const name = data.playerName || data.username || (userEmail ? userEmail.split('@')[0] : '星际指挥官');
-          document.getElementById('me-name').textContent = name;
-          document.getElementById('me-sub').textContent = userEmail || '本地云端已同步 · 随时可返回战场';
-          document.getElementById('me-avatar').textContent = name.slice(0, 1).toUpperCase();
-          document.getElementById('me-rank').textContent = data.rankName || ('Lv.' + (data.rankIndex || 1));
-          document.getElementById('me-power').textContent = fmtNum(data.power || data.totalPower || data.dps || 0);
-          document.getElementById('me-kills').textContent = fmtNum(data.kills || data.totalKills || 0);
-        }
-      } catch (e) {
-        console.log('Profile sync skipped', e);
+    function getNickname(user) {
+      if (!user) return '指挥官';
+      return user.email ? user.email.split('@')[0] : '联邦指挥官';
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btnEl.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tabName === 'rank') loadCurrentRankTab();
+      if (tabName === 'me' && currentUser) loadProfileAndFriends();
+    }
+
+    // ==================== 真实登录状态同步 ====================
+    async function initPortalAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      renderAuthState();
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        renderAuthState();
+      });
+    }
+
+    function renderAuthState() {
+      const guestCard = document.getElementById('me-guest-card');
+      const userArea = document.getElementById('me-user-area');
+      if (currentUser) {
+        guestCard.style.display = 'none';
+        userArea.style.display = 'block';
+        const nick = getNickname(currentUser);
+        document.getElementById('me-name').textContent = nick;
+        document.getElementById('me-email').textContent = currentUser.email || '☁️ 已连接云端';
+        document.getElementById('me-avatar').textContent = nick.slice(0, 1).toUpperCase();
+        loadProfileAndFriends();
+      } else {
+        guestCard.style.display = 'block';
+        userArea.style.display = 'none';
+        document.getElementById('navFriendBadge').style.display = 'none';
       }
     }
 
-    // 4. 加载排行榜（优先尝试读取本地缓存或展示示范榜，后续可直接填入你的 Supabase URL/Key 实时拉取）
-    let rankLoaded = false;
-    function loadLeaderboard() {
-      if (rankLoaded) return;
-      const container = document.getElementById('rank-container');
-      // 示范榜单结构（在 index.html 接入 Supabase 查询后可直接共享数据）
-      const demoRanks = [
-        { name: 's2026014', rank: '上校二 (7-2)', power: '3.26M' },
-        { name: 'Valkyrie_Zero', rank: '准将一 (8-1)', power: '18.90M' },
-        { name: 'NovaCommander', rank: '中校五 (6-5)', power: '1.84M' },
-        { name: 'Hyperion_X', rank: '少校三 (5-3)', power: '640.5K' },
-        { name: 'StarDrifter', rank: '上尉四 (4-4)', power: '215.2K' }
-      ];
+    async function portalSignIn() {
+      const email = document.getElementById('portalEmail').value.trim();
+      const password = document.getElementById('portalPwd').value;
+      const msg = document.getElementById('portalAuthMsg');
+      if (!email || !password) { msg.textContent = '请输入邮箱和密码'; return; }
+      msg.textContent = '正在登录云端指挥中心...';
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      msg.textContent = error ? '❌ 登录失败：' + error.message : '✅ 登录成功！';
+    }
 
-      container.innerHTML = demoRanks.map((item, idx) => {
-        const topClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : '';
-        return `
-          <div class="rank-row">
-            <div class="rank-left">
-              <div class="rank-num ${topClass}">${idx + 1}</div>
-              <div>
-                <div class="rank-name">${item.name}</div>
-                <div class="rank-sub">${item.rank}</div>
-              </div>
+    async function portalSignUp() {
+      const email = document.getElementById('portalEmail').value.trim();
+      const password = document.getElementById('portalPwd').value;
+      const msg = document.getElementById('portalAuthMsg');
+      if (!email || password.length < 6) { msg.textContent = '请输入有效邮箱和至少6位密码'; return; }
+      msg.textContent = '正在注册指挥官档案...';
+      const { error } = await sb.auth.signUp({ email, password });
+      msg.textContent = error ? '❌ 注册失败：' + error.message : '✅ 注册并登录成功！';
+    }
+
+    async function portalSignOut() {
+      await sb.auth.signOut();
+      currentUser = null;
+      renderAuthState();
+    }
+
+    // ==================== 个人真实战绩 + 好友系统 ====================
+    async function loadProfileAndFriends() {
+      if (!currentUser) return;
+      const { data: lbRow } = await sb
+        .from('leaderboard')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+      if (lbRow) {
+        document.getElementById('me-rank').textContent = lbRow.rank_title || '列兵五';
+        document.getElementById('me-power').textContent = fmtNum(lbRow.combat_power);
+        document.getElementById('me-kills').textContent = fmtNum(lbRow.total_kills);
+      } else {
+        document.getElementById('me-rank').textContent = '列兵五';
+        document.getElementById('me-power').textContent = '0';
+        document.getElementById('me-kills').textContent = '0';
+      }
+      await loadFriendsData();
+    }
+
+    async function searchFriend() {
+      const kw = document.getElementById('friendSearchInput').value.trim();
+      const resBox = document.getElementById('friendSearchResult');
+      if (!kw) return;
+      resBox.innerHTML = '<div style="font-size:0.82rem; color:#94a3b8;">正在搜索全服指挥官...</div>';
+
+      const { data, error } = await sb.rpc('search_commander', { keyword: kw });
+      if (error) {
+        resBox.innerHTML = `<div style="font-size:0.82rem; color:#fda4af;">搜索出错（请确认已在 Supabase 执行建表 SQL）：${error.message}</div>`;
+        return;
+      }
+      if (!data || !data.length) {
+        resBox.innerHTML = '<div style="font-size:0.82rem; color:#94a3b8;">未找到匹配的指挥官（对方需先登录过游戏）</div>';
+        return;
+      }
+      resBox.innerHTML = data.map(u => `
+        <div class="rank-row" style="padding:10px 12px;">
+          <div>
+            <div class="rank-name">${u.nickname}</div>
+            <div class="rank-sub">${u.rank_title} · 战力 ${fmtNum(u.combat_power)}</div>
+          </div>
+          <button class="btn-primary" style="padding:6px 12px; font-size:0.78rem;" onclick="sendFriendReq('${u.user_id}', '${u.nickname.replace(/'/g, "\\'")}')">+ 加好友</button>
+        </div>
+      `).join('');
+    }
+
+    async function sendFriendReq(targetId, targetName) {
+      if (!currentUser) return;
+      const myName = getNickname(currentUser);
+      const { error } = await sb.from('friendships').insert({
+        requester_id: currentUser.id,
+        requester_name: myName,
+        addressee_id: targetId,
+        addressee_name: targetName,
+        status: 'pending'
+      });
+      if (error) {
+        alert(error.code === '23505' ? '你们已经是好友或已发送过申请啦！' : '发送失败：' + error.message);
+      } else {
+        alert(`✅ 已向【${targetName}】发送好友申请！`);
+        document.getElementById('friendSearchResult').innerHTML = '';
+      }
+    }
+
+    async function loadFriendsData() {
+      if (!currentUser) return;
+      const { data, error } = await sb
+        .from('friendships')
+        .select('*')
+        .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+      if (error) return;
+      const rows = data || [];
+      const incoming = rows.filter(r => r.status === 'pending' && r.addressee_id === currentUser.id);
+      const accepted = rows.filter(r => r.status === 'accepted');
+
+      // 徽章提示
+      const badge = document.getElementById('navFriendBadge');
+      if (incoming.length > 0) {
+        badge.textContent = incoming.length;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+
+      // 渲染收到的申请
+      const reqCard = document.getElementById('friendRequestsCard');
+      const reqList = document.getElementById('friendRequestsList');
+      if (incoming.length > 0) {
+        reqCard.style.display = 'block';
+        reqList.innerHTML = incoming.map(r => `
+          <div class="rank-row" style="padding:10px 12px;">
+            <div>
+              <div class="rank-name">${r.requester_name}</div>
+              <div class="rank-sub">请求添加你为星际好友</div>
             </div>
-            <div class="rank-val">⚡ ${item.power}</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-primary" style="padding:5px 10px; font-size:0.76rem;" onclick="respondFriend('${r.id}', true)">同意</button>
+              <button class="btn-danger" onclick="respondFriend('${r.id}', false)">拒绝</button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        reqCard.style.display = 'none';
+      }
+
+      // 渲染已通过好友
+      document.getElementById('friendCount').textContent = accepted.length;
+      const fList = document.getElementById('friendsList');
+      if (!accepted.length) {
+        fList.innerHTML = '<p style="font-size:0.84rem; color:#94a3b8;">暂无好友，快去上方搜索添加吧！</p>';
+        return;
+      }
+
+      const friendIds = accepted.map(r => r.requester_id === currentUser.id ? r.addressee_id : r.requester_id);
+      const { data: profiles } = await sb.from('leaderboard').select('*').in('user_id', friendIds);
+      const profileMap = {};
+      (profiles || []).forEach(p => { profileMap[p.user_id] = p; });
+
+      fList.innerHTML = accepted.map(r => {
+        const fid = r.requester_id === currentUser.id ? r.addressee_id : r.requester_id;
+        const fallbackName = r.requester_id === currentUser.id ? r.addressee_name : r.requester_name;
+        const p = profileMap[fid];
+        return `
+          <div class="rank-row" style="padding:10px 12px;">
+            <div>
+              <div class="rank-name">${p ? p.nickname : fallbackName}</div>
+              <div class="rank-sub">${p ? `${p.rank_title} · 战力 ${fmtNum(p.combat_power)}` : '尚未上传战绩'}</div>
+            </div>
+            <button class="btn-danger" onclick="respondFriend('${r.id}', false)">删除</button>
           </div>
         `;
       }).join('');
-      rankLoaded = true;
     }
 
-    // 5. 动态星空背景
+    async function respondFriend(rowId, accept) {
+      if (accept) {
+        await sb.from('friendships').update({ status: 'accepted' }).eq('id', rowId);
+      } else {
+        await sb.from('friendships').delete().eq('id', rowId);
+      }
+      loadFriendsData();
+    }
+
+    // ==================== 真实全服榜 + 好友排行榜 ====================
+    function switchRankMode(mode) {
+      rankMode = mode;
+      document.getElementById('rankTabGlobal').classList.toggle('active', mode === 'global');
+      document.getElementById('rankTabFriends').classList.toggle('active', mode === 'friends');
+      loadCurrentRankTab();
+    }
+
+    async function loadCurrentRankTab() {
+      const container = document.getElementById('rank-container');
+      container.innerHTML = '<div class="card" style="text-align:center; color:#94a3b8;">正在实时拉取云端战绩...</div>';
+
+      if (rankMode === 'global') {
+        const { data, error } = await sb
+          .from('leaderboard')
+          .select('*')
+          .order('rank_idx', { ascending: false })
+          .order('combat_power', { ascending: false })
+          .limit(50);
+
+        if (error) {
+          container.innerHTML = `<div class="card" style="color:#fda4af;">加载失败：${error.message}</div>`;
+          return;
+        }
+        renderRankRows(data || [], '全服暂无上榜指挥官，快登录游戏出击登榜吧！');
+      } else {
+        if (!currentUser) {
+          container.innerHTML = '<div class="card" style="text-align:center;">请先切换到右下角【我的】登录账号，即可查看好友排行榜！</div>';
+          return;
+        }
+        const { data: fRows } = await sb
+          .from('friendships')
+          .select('*')
+          .eq('status', 'accepted')
+          .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+        const ids = [currentUser.id];
+        (fRows || []).forEach(r => {
+          ids.push(r.requester_id === currentUser.id ? r.addressee_id : r.requester_id);
+        });
+
+        const { data, error } = await sb
+          .from('leaderboard')
+          .select('*')
+          .in('user_id', ids)
+          .order('rank_idx', { ascending: false })
+          .order('combat_power', { ascending: false });
+
+        if (error) {
+          container.innerHTML = `<div class="card" style="color:#fda4af;">加载好友榜失败：${error.message}</div>`;
+          return;
+        }
+        renderRankRows(data || [], '你还没有添加好友，前往【我的】添加好友一起比拼吧！');
+      }
+    }
+
+    function renderRankRows(list, emptyText) {
+      const container = document.getElementById('rank-container');
+      if (!list.length) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:#94a3b8;">${emptyText}</div>`;
+        return;
+      }
+      container.innerHTML = list.map((item, idx) => {
+        const isMe = currentUser && item.user_id === currentUser.id;
+        const topClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : '';
+        const rankLabel = (item.rank_title || '列兵五').replace(/^(最高指挥官\s*\d+)(?![\d⭐])/, '$1⭐');
+        return `
+          <div class="rank-row ${isMe ? 'me' : ''}">
+            <div class="rank-left">
+              <div class="rank-num ${topClass}">${idx + 1}</div>
+              <div>
+                <div class="rank-name">${item.nickname} ${isMe ? '<span style="font-size:0.72rem; color:#fbbf24;">(我)</span>' : ''}</div>
+                <div class="rank-sub">${rankLabel} · 击杀 ${fmtNum(item.total_kills)}</div>
+              </div>
+            </div>
+            <div class="rank-val">⚡ ${fmtNum(item.combat_power)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 动态星空背景
     const canvas = document.getElementById('starfield');
     const ctx = canvas.getContext('2d');
     let stars = [];
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      stars = Array.from({ length: 100 }, () => ({
+      stars = Array.from({ length: 90 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
         r: Math.random() * 1.5 + 0.3,
@@ -684,142 +645,7 @@
     resize();
     animate();
 
-    // 6. 三语切换
-    const I18N = {
-      'zh-CN': {
-        btn_launch: '进入游戏 ↗',
-        nav_home: '首页', nav_guide: '攻略', nav_rank: '排行', nav_me: '我的',
-        hero_tag: '✦ 最新大版本 · MAJOR v1.5',
-        hero_title: '星际战争晋升模拟器 · 官方指挥中心',
-        hero_desc: '全局三语本地化与官方版本门户正式上线！在这里查看未来大版本规划、进阶战力攻略、全服舰长战力榜以及你的个人云端战绩档案。',
-        hero_btn: '立即启动舰队出击 🚀',
-        roadmap_title: '未来大版本规划 (Roadmap)',
-        rm1_title: '次世代战线与旗舰模型重制',
-        rm1_desc: '告别基础三角形几何，实装随军衔进化的 5 阶动态装甲旗舰、离子推进尾焰、流光护盾及压迫感巨型 Boss。',
-        rm2_title: '无尽深渊模式 (Endless)',
-        rm2_desc: '通关全部剧情战区后永久解锁！每 5 关出现 1 个首领，首层继承最终剧情 Boss 属性并按层数无限进化。',
-        rm3_title: '星际好友与舰队同盟',
-        rm3_desc: '支持舰长 UID 互加好友、每日能源补给互赠以及好友战力与无尽层数实时对比排行。',
-        rm4_title: '奇点重生轮回 (Rebirth)',
-        rm4_desc: '大后期终极跃迁系统，重置基础进度换取永久奇点核心，点亮全局伤害乘区与自动跃迁天赋树。',
-        st_dev: '制作中 · P0 优先级', st_plan: '排期规划中',
-        log_title: '大版本更新档案',
-        v15_t: '全域三语本地化与官方社区门户上线',
-        v15_1: '上线三层智能本地化引擎，支持简/繁/英无缝瞬切与自动兜底翻译。',
-        v15_2: '建立官方门户（首页 / 攻略 / 排行 / 我的），游戏内小热补丁请点击右下角 [公告 / Notice] 查看。',
-        g_header: '星际指挥官实战攻略库',
-        g1_tag: '新手必看 · 晋升速通', g1_title: '如何快速从列兵晋升至将星军衔？',
-        g1_s1: '前期优先将资金投入【主炮火力】与【攻速模块】，击杀效率提升后挂机金币收益翻倍。',
-        g1_s2: '军衔晋升不仅解锁更高战区，还会永久提升基础战力倍率，达到晋升条件后第一时间点击晋升。',
-        g1_s3: '解锁【自动晋升】后可开启全自动挂机推图，轻松跨越中前期战区。',
-        g2_tag: '高难攻坚 · 首领机制', g2_title: '战区 Boss 破盾与轨道歼灭光束释放时机',
-        g2_s1: '每个战区关底首领均拥有高额护盾与狂暴倒计时，切忌在普通小怪波次浪费主动技能。',
-        g2_s2: '保留【轨道轰炸核心】充能，待 Boss 进场且我方僚机全弹发射瞬间释放，可打出爆发破盾秒杀。',
-        g3_tag: '舰队编成 · 收益最大化', g3_title: '僚机编队与赛季通行证资源规划',
-        g3_s1: '僚机提供稳定的全自动追踪火力，在面对多目标护卫舰群时清场效率极高。',
-        g3_s2: '每日完成赛季通行证（S1 赛季）活跃任务，可免费领取大量核心升级晶体与稀有涂装经验。',
-        r_header: '全服星际舰长战力排行榜 (TOP 20)',
-        r_sync_tip: '📡 数据实时同步自游戏内 Supabase 云端服务器',
-        m_header: '舰长个人战绩档案',
-        m_stat1: '当前军衔', m_stat2: '舰队总战力', m_stat3: '累计击毁',
-        m_tool_title: '快捷指挥部通道', m_btn_back: '返回游戏继续征战'
-      },
-      'zh-TW': {
-        btn_launch: '進入遊戲 ↗',
-        nav_home: '首頁', nav_guide: '攻略', nav_rank: '排行', nav_me: '我的',
-        hero_tag: '✦ 最新大版本 · MAJOR v1.5',
-        hero_title: '星際戰爭晉升模擬器 · 官方指揮中心',
-        hero_desc: '全局三語本地化與官方版本門戶正式上線！在這裡查看未來大版本規劃、進階戰力攻略、全服艦長戰力榜以及你的個人雲端戰績檔案。',
-        hero_btn: '立即啟動艦隊出擊 🚀',
-        roadmap_title: '未來大版本規劃 (Roadmap)',
-        rm1_title: '次世代戰線與旗艦模型重製',
-        rm1_desc: '告別基礎三角形幾何，實裝隨軍銜進化的 5 階動態裝甲旗艦、離子推進尾焰、流光護盾及壓迫感巨型 Boss。',
-        rm2_title: '無盡深淵模式 (Endless)',
-        rm2_desc: '通關全部劇情戰區後永久解鎖！每 5 關出現 1 個首領，首層繼承最終劇情 Boss 屬性並按層數無限進化。',
-        rm3_title: '星際好友與艦隊同盟',
-        rm3_desc: '支援艦長 UID 互加好友、每日能源補給互贈以及好友戰力與無盡層數即時對比排行。',
-        rm4_title: '奇點重生輪迴 (Rebirth)',
-        rm4_desc: '大後期終極躍遷系統，重置基礎進度換取永久奇點核心，點亮全局傷害乘區與自動躍遷天賦樹。',
-        st_dev: '製作中 · P0 優先級', st_plan: '排期規劃中',
-        log_title: '大版本更新檔案',
-        v15_t: '全域三語本地化與官方社區門戶上線',
-        v15_1: '上線三層智能本地化引擎，支援簡/繁/英無縫瞬切與自動兜底翻譯。',
-        v15_2: '建立官方門戶（首頁 / 攻略 / 排行 / 我的），遊戲內小熱補丁請點擊右下角 [公告 / Notice] 查看。',
-        g_header: '星際指揮官實戰攻略庫',
-        g1_tag: '新手必看 · 晉升速通', g1_title: '如何快速從列兵晉升至將星軍銜？',
-        g1_s1: '前期優先將資金投入【主砲火力】與【攻速模組】，擊殺效率提升後掛機金幣收益翻倍。',
-        g1_s2: '軍銜晉升不僅解鎖更高戰區，還會永久提升基礎戰力倍率，達到晉升條件後第一時間點擊晉升。',
-        g1_s3: '解鎖【自動晉升】後可開啟全自動掛機推圖，輕鬆跨越中前期戰區。',
-        g2_tag: '高難攻堅 · 首領機制', g2_title: '戰區 Boss 破盾與軌道殲滅光束釋放時機',
-        g2_s1: '每個戰區關底首領均擁有高額護盾與狂暴倒計時，切忌在普通小怪波次浪費主動技能。',
-        g2_s2: '保留【軌道轟炸核心】充能，待 Boss 進場且我方僚機全彈發射瞬間釋放，可打出爆發破盾秒殺。',
-        g3_tag: '艦隊編成 · 收益最大化', g3_title: '僚機編隊與賽季通行證資源規劃',
-        g3_s1: '僚機提供穩定的全自動追蹤火力，在面對多目標護衛艦群時清場效率極高。',
-        g3_s2: '每日完成賽季通行證（S1 賽季）活躍任務，可免費領取大量核心升級晶體與稀有塗裝經驗。',
-        r_header: '全服星際艦長戰力排行榜 (TOP 20)',
-        r_sync_tip: '📡 數據即時同步自遊戲內 Supabase 雲端伺服器',
-        m_header: '艦長個人戰績檔案',
-        m_stat1: '當前軍銜', m_stat2: '艦隊總戰力', m_stat3: '累計擊毀',
-        m_tool_title: '快捷指揮部通道', m_btn_back: '返回遊戲繼續征戰'
-      },
-      'en': {
-        btn_launch: 'Play Now ↗',
-        nav_home: 'Home', nav_guide: 'Guides', nav_rank: 'Ranking', nav_me: 'Me',
-        hero_tag: '✦ LATEST EXPANSION · MAJOR v1.5',
-        hero_title: 'Starwar Ascension · Official Command Hub',
-        hero_desc: 'Full trilingual localization & the official community portal are live! Explore the roadmap, tactical guides, global rankings, and your commander profile.',
-        hero_btn: 'Launch Fleet Now 🚀',
-        roadmap_title: 'Development Roadmap',
-        rm1_title: 'Next-Gen Frontline & Flagship Overhaul',
-        rm1_desc: 'Replacing basic triangles with 5-tier rank-evolving flagships, plasma thrusters, energy shields, and menacing boss hulls.',
-        rm2_title: 'Endless Abyss Mode',
-        rm2_desc: 'Unlocked permanently after clearing all story sectors! Face a Boss every 5 waves, scaling infinitely from the final story Boss.',
-        rm3_title: 'Friends & Fleet Alliance',
-        rm3_desc: 'Add commanders via UID, exchange daily energy gifts, and compare fleet power on Friends Leaderboards.',
-        rm4_title: 'Singularity Rebirth',
-        rm4_desc: 'Endgame ascension system. Reset base progress for permanent Singularity Cores and global multiplier perks.',
-        st_dev: 'In Progress · P0', st_plan: 'Planned',
-        log_title: 'Major Release Archive',
-        v15_t: 'Global Trilingual Localization & Official Portal',
-        v15_1: 'Launched 3-layer localization engine supporting seamless EN / ZH-CN / ZH-TW switching.',
-        v15_2: 'Built official 4-tab portal (Home / Guides / Ranking / Me). Check in-game [Notice] for daily hotfixes.',
-        g_header: 'Commander Tactical Guides',
-        g1_tag: 'Beginner · Fast Rank-Up', g1_title: 'How to Promote Rapidly from Private to General?',
-        g1_s1: 'Prioritize Main Cannon Power and Fire Rate early on to double idle credit income.',
-        g1_s2: 'Promoting unlocks higher sectors and permanently multiplies base combat power.',
-        g1_s3: 'Unlock Auto-Promote for effortless AFK progression through early and mid sectors.',
-        g2_tag: 'Boss Tactics · Shield Break', g2_title: 'Boss Shield Breaking & Orbital Beam Timing',
-        g2_s1: 'Sector Bosses feature heavy shields and enrage timers—save active abilities during regular waves.',
-        g2_s2: 'Trigger Orbital Annihilation Beam right as the Boss enters alongside full wingman salvos.',
-        g3_tag: 'Fleet Setup · Max Yield', g3_title: 'Wingman Squadrons & Season Pass Planning',
-        g3_s1: 'Wingmen deliver auto-homing fire, excelling at clearing dense frigate swarms.',
-        g3_s2: 'Complete daily S1 Season Pass missions for free core crystals and rare hull XP.',
-        r_header: 'Global Fleet Power Leaderboard (TOP 20)',
-        r_sync_tip: '📡 Synced with in-game Supabase cloud database',
-        m_header: 'Commander Service Record',
-        m_stat1: 'Current Rank', m_stat2: 'Total Power', m_stat3: 'Total Kills',
-        m_tool_title: 'Command Shortcuts', m_btn_back: 'Return to Battlefield'
-      }
-    };
-
-    function setLang(lang) {
-      localStorage.setItem('starwar_lang', lang);
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active',
-          (lang === 'zh-CN' && btn.textContent === '简') ||
-          (lang === 'zh-TW' && btn.textContent === '繁') ||
-          (lang === 'en' && btn.textContent === 'EN')
-        );
-      });
-      const dict = I18N[lang] || I18N['zh-CN'];
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
-      });
-    }
-
-    const savedLang = localStorage.getItem('starwar_lang');
-    if (savedLang && I18N[savedLang]) setLang(savedLang);
+    initPortalAuth();
   </script>
 </body>
 </html>
