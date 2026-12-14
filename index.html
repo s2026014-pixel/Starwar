@@ -1184,7 +1184,23 @@ const i18nManager = {
     let out = str;
 
     if (this.currentLang === 'en') {
+      // 1. 轨道轰炸播报
       out = out.replace(/⚡\s*LV\.(\d+)\s*轨道歼灭光束齐射！造成\s*([0-9.KMBTQaQiSxSpOcNoe+]+)\s*毁灭伤害！/g, '⚡ LV.$1 Orbital Annihilation Beam! Dealt $2 Devastating DMG!');
+      // 2. 自动晋升 / 跨阶晋升播报
+      out = out.replace(/⭐\s*自动晋升！当前军衔：【([^】]+)】\(([^)]+)\)，状态已回满！/g, '⭐ Auto-Promoted! Current Rank: [$1] ($2) — Hull & Shield Restored!');
+      out = out.replace(/🎖️\s*自动授勋！跨阶晋升为【([^】]+)】，换装【([^】]+)】！/g, '🎖️ Promoted to [$1]! Flagship Upgraded to [$2]!');
+      // 3. 战区跃迁 & 无尽巡逻播报
+      out = out.replace(/🌌\s*舰队已跃迁至【([^】]+)】！/g, '🌌 Fleet Warped to [$1]!');
+      out = out.replace(/♾️\s*已开启无尽巡逻模式，攒够军衔即可进军下一战区！/g, '♾️ Endless Patrol Active — Earn Rank XP to Advance to Next Sector!');
+      // 4. 通关结算描述 & 解锁按钮
+      out = out.replace(/成功击破第6波首领【([^】]+)】！/g, 'Defeated Wave 6 Boss [$1]!');
+      out = out.replace(/需晋升【([^】]+)】解锁下关/g, 'Req: Promote to [$1] to Unlock');
+      // 5. 左下角操作说明分段兜底
+      out = out.replace(/操控[:：]\s*鼠标指针跟随\/拖拽\s*或\s*左下角/g, 'Controls: Mouse Follow/Drag or Bottom-Left');
+      out = out.replace(/\/\s*实体游戏手柄[；;]/g, '/ Gamepad;');
+      out = out.replace(/规则[:：]\s*前5波清剿后自动开启/g, 'Rule: Clearing first 5 waves triggers');
+      out = out.replace(/第6波首领决战[。.]?/g, 'Wave 6 Boss Battle.');
+      // 6. 通用序号与倍率
       out = out.replace(/第\s*(\d+)\s*星系/g, 'Galaxy $1');
       out = out.replace(/第\s*(\d+)\s*战区/g, 'Sector $1');
       out = out.replace(/第\s*(\d+)\s*波/g, 'Wave $1');
