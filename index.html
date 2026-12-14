@@ -4694,6 +4694,293 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
     };
   }, 300);
 })();
+ <!-- ==================== 独立浮窗 4：星际轮回 · 重生飞升中心 Modal ==================== -->
+<div id="rebirthModalOverlay" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="glass-panel max-w-lg w-full max-h-[86vh] rounded-3xl border border-fuchsia-500/50 shadow-2xl flex flex-col overflow-hidden">
+    <!-- 顶部标题 -->
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-fuchsia-950/60 via-slate-900 to-purple-950/60">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">🧬</span>
+        <div>
+          <h3 class="font-black text-base text-white tracking-wide">星际轮回 · 重生飞升</h3>
+          <p class="text-[11px] text-fuchsia-300">巅峰指挥官专属轮回，换取永久跨世暗物质神力</p>
+        </div>
+      </div>
+      <button onclick="document.getElementById('rebirthModalOverlay').classList.add('hidden')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+    </div>
+
+    <!-- 主体滚动区 -->
+    <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
+      <!-- 暗物质与重生次数总览 -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-2xl bg-slate-900/90 border border-fuchsia-500/35 text-center">
+          <div class="text-[11px] text-slate-400">当前暗物质结晶</div>
+          <div id="rbDarkMatterVal" class="font-sci font-black text-xl text-fuchsia-400 mt-0.5">💠 0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/90 border border-amber-500/35 text-center">
+          <div class="text-[11px] text-slate-400">累计轮回重生次数</div>
+          <div id="rbCountVal" class="font-sci font-black text-xl text-amber-300 mt-0.5">0 次</div>
+        </div>
+      </div>
+
+      <!-- 本次重生预计结算面板 -->
+      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-fuchsia-950/40 to-slate-900 border border-fuchsia-400/40 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-fuchsia-200">本次立即重生预计获得</span>
+          <span id="rbPreviewGain" class="font-sci font-black text-lg text-fuchsia-300">+0 💠</span>
+        </div>
+        <p id="rbConditionHint" class="text-[11px] text-slate-300 leading-relaxed">
+          达成 <span class="text-amber-300 font-bold">最高指挥官 50⭐</span> 及以上方可开启星际重生。重生将重置军衔、金币、关卡与常规武器等级；永久保留钻石、战令、好友与暗物质科技。
+        </p>
+        <button id="rbConfirmBtn" onclick="game && game.executeRebirth()" class="w-full py-2.5 rounded-xl font-black text-xs bg-gradient-to-r from-fuchsia-600 to-purple-500 hover:from-fuchsia-500 hover:to-purple-400 text-white shadow-lg shadow-fuchsia-900/40 transition cursor-pointer">
+          🧬 立即触发星际重生
+        </button>
+      </div>
+
+      <!-- 永久暗物质科技树 -->
+      <div class="text-xs font-bold text-fuchsia-200 pt-1">🌌 暗物质永久神格强化（重生永不重置）</div>
+      <div id="rbPerksList" class="space-y-2"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initRebirthSystem() {
+  const wait = setInterval(() => {
+    if (!window.game) return;
+    clearInterval(wait);
+
+    function ensureRebirthState() {
+      if (!game.state) return;
+      if (typeof game.state.rebirthCount !== 'number') game.state.rebirthCount = 0;
+      if (typeof game.state.darkMatter !== 'number') game.state.darkMatter = 0;
+      if (!game.state.rebirthPerks) {
+        game.state.rebirthPerks = { atk: 0, gold: 0, discount: 0, startRank: 0 };
+      }
+    }
+    ensureRebirthState();
+
+    // 精确判断当前星数：最高指挥官 50⭐ 及以上解锁
+    game.getSupremeStars = function() {
+      ensureRebirthState();
+      const rIdx = Number(this.state.rankIdx || 0);
+      if (typeof this.getRankTitle === 'function') {
+        const title = String(this.getRankTitle(rIdx) || '');
+        const m = title.match(/最高指挥官\s*(\d+)/);
+        if (m) return parseInt(m[1], 10);
+      }
+      // 常规军衔共 18 阶 (0~17)，18 起为最高指挥官 1⭐，故 67 为最高指挥官 50⭐
+      return rIdx >= 18 ? (rIdx - 17) : 0;
+    };
+
+    game.canRebirthNow = function() {
+      return this.getSupremeStars() >= 50;
+    };
+
+    function injectRebirthButtons() {
+      const friendsBtn = document.querySelector('button[onclick*="openFriendsModal"]');
+      if (friendsBtn && !document.getElementById('lobbyRebirthBtn')) {
+        const btn = document.createElement('button');
+        btn.id = 'lobbyRebirthBtn';
+        btn.onclick = () => game.openRebirthModal();
+        btn.className = 'w-24 h-20 glass-panel hover:bg-fuchsia-950/45 border border-fuchsia-500/50 hover:border-fuchsia-400 rounded-2xl flex flex-col items-center justify-center gap-1 transition cursor-pointer sci-btn group shrink-0';
+        btn.innerHTML = `
+          <span class="text-2xl group-hover:scale-110 transition">🧬</span>
+          <span class="text-xs font-bold text-fuchsia-200">重生</span>
+        `;
+        friendsBtn.parentNode.insertBefore(btn, friendsBtn.nextSibling);
+      }
+
+      if (!document.getElementById('hudRebirthBtn')) {
+        const hudBtn = document.createElement('button');
+        hudBtn.id = 'hudRebirthBtn';
+        hudBtn.onclick = () => game.openRebirthModal();
+        hudBtn.className = 'fixed bottom-24 right-3 z-30 px-3 py-2 rounded-2xl bg-fuchsia-950/85 hover:bg-fuchsia-900 border border-fuchsia-400/60 text-fuchsia-200 font-bold text-xs shadow-lg backdrop-blur-md flex items-center gap-1.5 cursor-pointer';
+        hudBtn.innerHTML = `<span>🧬</span><span>重生</span>`;
+        document.body.appendChild(hudBtn);
+      }
+    }
+    injectRebirthButtons();
+
+    // 达到最高指挥官 50⭐ 后，星数越高获得的暗物质结晶越多
+    game.calcRebirthReward = function() {
+      ensureRebirthState();
+      const stars = this.getSupremeStars();
+      if (stars < 50) return 0;
+      const cp = typeof this.getCombatPower === 'function' ? this.getCombatPower() : Number(this.state.gold || 0);
+      const starBonus = 30 + (stars - 50) * 3 + Math.floor(Math.pow(stars - 50, 1.35));
+      const powerBonus = Math.floor(Math.log10(Math.max(10, cp)) * 2);
+      const cycleBonus = 1 + (this.state.rebirthCount || 0) * 0.20;
+      return Math.max(30, Math.floor((starBonus + powerBonus) * cycleBonus));
+    };
+
+    game.getRebirthAtkMult = function() {
+      ensureRebirthState();
+      const resonance = 1 + (this.state.rebirthPerks.discount || 0) * 0.15;
+      return (1 + (this.state.rebirthPerks.atk || 0) * 0.25) * resonance;
+    };
+    game.getRebirthGoldMult = function() {
+      ensureRebirthState();
+      const resonance = 1 + (this.state.rebirthPerks.discount || 0) * 0.15;
+      return (1 + (this.state.rebirthPerks.gold || 0) * 0.30) * resonance;
+    };
+
+    if (typeof game.getTotalDamage === 'function') {
+      const origDmg = game.getTotalDamage.bind(game);
+      game.getTotalDamage = function(...args) {
+        return origDmg(...args) * this.getRebirthAtkMult();
+      };
+    }
+    if (typeof game.addGold === 'function') {
+      const origAddGold = game.addGold.bind(game);
+      game.addGold = function(amount, ...rest) {
+        return origAddGold(amount * this.getRebirthGoldMult(), ...rest);
+      };
+    }
+
+    const PERK_CONFIGS = [
+      {
+        key: 'atk',
+        icon: '⚔️',
+        name: '永恒火力核心',
+        desc: '永久提升全舰队基础攻击力 +25% / 级',
+        maxLv: 999,
+        baseCost: 15,
+        costStep: 10
+      },
+      {
+        key: 'gold',
+        icon: '💰',
+        name: '跨世财富协议',
+        desc: '永久提升击杀与挂机金币收益 +30% / 级',
+        maxLv: 999,
+        baseCost: 15,
+        costStep: 10
+      },
+      {
+        key: 'startRank',
+        icon: '🎖️',
+        name: '先祖军衔继承',
+        desc: '每次重生后初始军衔直接 +2 阶（最高上校开局）',
+        maxLv: 6,
+        baseCost: 25,
+        costStep: 20
+      },
+      {
+        key: 'discount',
+        icon: '🚀',
+        name: '暗物质全维共振',
+        desc: '额外乘算提升攻击力与金币收益 +15% / 级',
+        maxLv: 100,
+        baseCost: 20,
+        costStep: 15
+      }
+    ];
+
+    game.openRebirthModal = function() {
+      ensureRebirthState();
+      document.getElementById('rebirthModalOverlay').classList.remove('hidden');
+      this.renderRebirthModal();
+    };
+
+    game.renderRebirthModal = function() {
+      ensureRebirthState();
+      const dm = this.state.darkMatter || 0;
+      const cnt = this.state.rebirthCount || 0;
+      const stars = this.getSupremeStars();
+      const gain = this.calcRebirthReward();
+      const canRebirth = gain > 0;
+
+      document.getElementById('rbDarkMatterVal').textContent = `💠 ${dm}`;
+      document.getElementById('rbCountVal').textContent = `${cnt} 次`;
+      document.getElementById('rbPreviewGain').textContent = `+${gain} 💠`;
+
+      const btn = document.getElementById('rbConfirmBtn');
+      if (canRebirth) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-45', 'cursor-not-allowed');
+        btn.textContent = `🧬 立即重生飞升（当前 ${stars}⭐ · 获得 +${gain} 💠）`;
+      } else {
+        btn.disabled = true;
+        btn.classList.add('opacity-45', 'cursor-not-allowed');
+        const curProgress = stars > 0 ? `最高指挥官 ${stars}⭐ / 50⭐` : '尚未晋升最高指挥官';
+        btn.textContent = `🔒 需达到【最高指挥官 50⭐】解锁（当前：${curProgress}）`;
+      }
+
+      const listEl = document.getElementById('rbPerksList');
+      listEl.innerHTML = PERK_CONFIGS.map(cfg => {
+        const lv = this.state.rebirthPerks[cfg.key] || 0;
+        const isMax = lv >= cfg.maxLv;
+        const cost = cfg.baseCost + lv * cfg.costStep;
+        const canBuy = !isMax && dm >= cost;
+        return `
+          <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span>${cfg.icon}</span>
+                <span class="text-xs font-bold text-white">${cfg.name}</span>
+                <span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 font-sci text-[10px]">Lv.${lv}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${cfg.desc}</div>
+            </div>
+            <button onclick="game.upgradeRebirthPerk('${cfg.key}')" ${canBuy ? '' : 'disabled'}
+              class="px-3 py-2 rounded-xl font-bold text-xs shrink-0 cursor-pointer ${canBuy ? 'bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+              ${isMax ? '已满级' : `💠 ${cost}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    };
+
+    game.upgradeRebirthPerk = function(key) {
+      ensureRebirthState();
+      const cfg = PERK_CONFIGS.find(c => c.key === key);
+      if (!cfg) return;
+      const lv = this.state.rebirthPerks[key] || 0;
+      const cost = cfg.baseCost + lv * cfg.costStep;
+      if (lv >= cfg.maxLv || (this.state.darkMatter || 0) < cost) return;
+
+      this.state.darkMatter -= cost;
+      this.state.rebirthPerks[key] = lv + 1;
+      if (typeof this.saveGame === 'function') this.saveGame();
+      if (typeof this.updateUI === 'function') this.updateUI();
+      this.renderRebirthModal();
+      this.showToast(`✨ 【${cfg.name}】已强化至 Lv.${lv + 1}！`);
+    };
+
+    game.executeRebirth = function() {
+      ensureRebirthState();
+      const gain = this.calcRebirthReward();
+      if (gain <= 0) {
+        this.showToast('军衔达到【最高指挥官 50⭐】后方可触发星际重生！');
+        return;
+      }
+      if (!confirm(`确定执行【星际重生】吗？\n\n本次将获得：+${gain} 💠 暗物质结晶\n重置项：军衔、金币、当前关卡、常规武器等级\n永久保留：钻石、战令、好友、暗物质神格与累计重生次数`)) {
+        return;
+      }
+
+      const startRank = Math.min(12, (this.state.rebirthPerks.startRank || 0) * 2);
+      this.state.rebirthCount = (this.state.rebirthCount || 0) + 1;
+      this.state.darkMatter = (this.state.darkMatter || 0) + gain;
+
+      this.state.rankIdx = startRank;
+      this.state.gold = 500 * (1 + startRank * 3);
+      this.state.stage = 1;
+      this.state.wave = 1;
+      if (this.state.upgrades) {
+        Object.keys(this.state.upgrades).forEach(k => { this.state.upgrades[k] = 1; });
+      }
+      if (Array.isArray(this.state.weapons)) {
+        this.state.weapons.forEach((w, idx) => { w.lv = idx === 0 ? 1 : 0; });
+      }
+
+      if (typeof this.saveGame === 'function') this.saveGame();
+      if (typeof this.updateUI === 'function') this.updateUI();
+      this.renderRebirthModal();
+      this.showToast(`🧬 第 ${this.state.rebirthCount} 次星际重生成功！获得 +${gain} 💠 暗物质！`);
+    };
+  }, 300);
+})();
 </script>
 </body>
 </html>
