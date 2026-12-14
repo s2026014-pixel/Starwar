@@ -1221,25 +1221,27 @@ const i18nManager = {
         }
         const orig = this._originalTexts.get(node);
         const nextText = this.currentLang === 'zh-CN' ? orig : this.translateString(orig);
-        if (node.nodeValue !== nextText) {
+          if (node.nodeValue !== nextText) {
           node.nodeValue = nextText;
         }
+      }
+
+      // 同步翻译所有输入框与文本框的 placeholder 占位提示
+      if (root.querySelectorAll) {
+        root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+          if (!el.dataset.origPlaceholder) {
+            el.dataset.origPlaceholder = el.getAttribute('placeholder');
+          }
+          const origPh = el.dataset.origPlaceholder;
+          const nextPh = this.currentLang === 'zh-CN' ? origPh : this.translateString(origPh);
+          if (el.getAttribute('placeholder') !== nextPh) {
+            el.setAttribute('placeholder', nextPh);
+          }
+        });
       }
     } finally {
       this._isTranslating = false;
     }
-  },
-
-  startAutoObserver() {
-    if (this._observer || !document.body) return;
-    this._observer = new MutationObserver((mutations) => {
-      if (this._isTranslating || this.currentLang === 'zh-CN') return;
-      for (const m of mutations) {
-        if (m.type === 'childList') {
-          m.addedNodes.forEach(n => {
-            if (n.nodeType === 1) this.walkAndTranslate(n);
-            else if (n.nodeType === 3 && n.parentElement) this.walkAndTranslate(n.parentElement);
-          });
         } else if (m.type === 'characterData' && m.target.parentElement) {
           this.walkAndTranslate(m.target.parentElement);
         }
