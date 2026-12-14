@@ -4976,6 +4976,354 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
     };
   }, 300);
 })();
+ </script>
+ <!-- ==================== 独立浮窗 5：♾️ 无尽深渊模式（肃清全战区 + 最高指挥官20⭐解锁） ==================== -->
+<div id="endlessModalOverlay" class="hidden fixed inset-0 z-[72] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="glass-panel max-w-lg w-full max-h-[86vh] rounded-3xl border border-rose-500/50 shadow-2xl flex flex-col overflow-hidden">
+    <!-- 顶部标题 -->
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-rose-950/70 via-slate-900 to-orange-950/60">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">♾️</span>
+        <div>
+          <h3 class="font-black text-base text-white tracking-wide">无尽深渊 · 终极远征试炼</h3>
+          <p class="text-[11px] text-rose-300">肃清全战区且达最高指挥官 20⭐ 后开启无限波次挑战</p>
+        </div>
+      </div>
+      <button onclick="document.getElementById('endlessModalOverlay').classList.add('hidden')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+    </div>
+
+    <!-- 主体内容 -->
+    <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
+      <!-- 战绩总览 -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="p-3 rounded-2xl bg-slate-900/90 border border-rose-500/35 text-center">
+          <div class="text-[10px] text-slate-400">历史最高波次</div>
+          <div id="endlessBestWaveVal" class="font-sci font-black text-lg text-rose-400 mt-0.5">第 0 波</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/90 border border-amber-500/35 text-center">
+          <div class="text-[10px] text-slate-400">累计深渊击破</div>
+          <div id="endlessTotalKillsVal" class="font-sci font-black text-lg text-amber-300 mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/90 border border-fuchsia-500/35 text-center">
+          <div class="text-[10px] text-slate-400">深渊暗物质收益</div>
+          <div id="endlessTotalDmVal" class="font-sci font-black text-lg text-fuchsia-300 mt-0.5">+0 💠</div>
+        </div>
+      </div>
+
+      <!-- 双重准入门槛实时检测面板 -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/95 border border-amber-500/35 space-y-2">
+        <div class="text-xs font-bold text-amber-200">🛡️ 无尽深渊准入资格检测（需同时满足）</div>
+        <div class="flex items-center justify-between text-xs bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-800">
+          <span class="text-slate-300">条件一：肃清所有主线战区（第 120 关）</span>
+          <span id="endlessCondZones" class="font-bold text-rose-400">🔒 未肃清</span>
+        </div>
+        <div class="flex items-center justify-between text-xs bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-800">
+          <span class="text-slate-300">条件二：军衔达到最高指挥官 20⭐</span>
+          <span id="endlessCondRank" class="font-bold text-rose-400">🔒 未达标</span>
+        </div>
+      </div>
+
+      <!-- 波次与 Boss 刷新规则 -->
+      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-rose-950/40 to-slate-900 border border-rose-400/35 space-y-1.5 text-xs">
+        <div class="font-bold text-rose-200">🔥 深渊波次与 Boss 降临机制</div>
+        <ul class="space-y-1 text-[11px] text-slate-300 list-disc pl-4 leading-relaxed">
+          <li><span class="text-white font-bold">第 1～4 波</span>：深渊先锋舰队轮番冲击，逐波强化。</li>
+          <li><span class="text-amber-300 font-bold">第 5 波（固定领主）</span>：降临 <span class="text-amber-300 font-bold">主线第 120 关终极 Boss</span> 镇守关口！</li>
+          <li><span class="text-fuchsia-300 font-bold">第 10、15、20... 波（每 5 波）</span>：<span class="text-fuchsia-300 font-bold">系统自动生成随机词缀 Boss</span>（随机狂暴/重甲/虚空词缀与称号，无限递增）。</li>
+          <li>每突破 <span class="text-cyan-300 font-bold">5 波</span> 奖励 <span class="text-cyan-300 font-bold">+30 💎 钻石</span>，每突破 <span class="text-fuchsia-300 font-bold">10 波</span> 提炼 <span class="text-fuchsia-300 font-bold">+2 💠 暗物质结晶</span>。</li>
+        </ul>
+      </div>
+
+      <!-- 启动按钮 -->
+      <button id="endlessStartBtn" onclick="game && game.startEndlessMode()" class="w-full py-3 rounded-xl font-black text-xs bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-500 hover:to-orange-400 text-white shadow-lg shadow-rose-950/50 transition cursor-pointer">
+        ⚔️ 立即进入无尽深渊（第 1 波起战）
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 战斗中顶部无尽深渊实时战况条 -->
+<div id="endlessHudBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-2xl bg-rose-950/92 border border-rose-400/70 shadow-xl backdrop-blur-md flex items-center gap-3 max-w-[92vw]">
+  <div class="flex items-center gap-2 min-w-0">
+    <span id="endlessHudIcon" class="text-lg shrink-0">♾️</span>
+    <div class="min-w-0">
+      <div id="endlessHudTitle" class="text-[10px] text-rose-300 font-bold truncate">无尽深渊 · 第 1 波（先锋舰队）</div>
+      <div id="endlessHudStatus" class="font-sci font-black text-xs text-white mt-0.5">HP 100%</div>
+    </div>
+  </div>
+  <button onclick="game && game.exitEndlessMode(true)" class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-rose-800 border border-rose-400/50 text-[11px] font-bold text-rose-200 shrink-0 cursor-pointer">
+    结算退出
+  </button>
+</div>
+
+<script>
+(function initEndlessMode() {
+  const wait = setInterval(() => {
+    if (!window.game) return;
+    clearInterval(wait);
+
+    function ensureEndlessState() {
+      if (!game.state) return;
+      if (typeof game.state.endlessBestWave !== 'number') game.state.endlessBestWave = 0;
+      if (typeof game.state.endlessTotalKills !== 'number') game.state.endlessTotalKills = 0;
+      if (typeof game.state.endlessTotalDm !== 'number') game.state.endlessTotalDm = 0;
+    }
+    ensureEndlessState();
+
+    // 在大厅按钮排自动注入 [♾️ 无尽] 按钮
+    function injectEndlessButton() {
+      const rebirthBtn = document.getElementById('lobbyRebirthBtn') || document.querySelector('button[onclick*="openRebirthModal"]');
+      if (rebirthBtn && !document.getElementById('lobbyEndlessBtn')) {
+        const btn = document.createElement('button');
+        btn.id = 'lobbyEndlessBtn';
+        btn.onclick = () => game.openEndlessModal();
+        btn.className = 'w-20 sm:w-24 h-20 glass-panel hover:bg-rose-950/45 border border-rose-500/50 hover:border-rose-400 rounded-2xl flex flex-col items-center justify-center gap-1 transition cursor-pointer sci-btn group shrink-0';
+        btn.innerHTML = `
+          <span class="text-2xl group-hover:scale-110 transition">♾️</span>
+          <span class="text-xs font-bold text-rose-200">无尽</span>
+        `;
+        rebirthBtn.parentNode.insertBefore(btn, rebirthBtn.nextSibling);
+      }
+    }
+    injectEndlessButton();
+
+    // 检查是否已肃清全部战区（主线120关全部通关）
+    game.hasClearedAllZones = function() {
+      if (!this.state) return false;
+      const maxCleared = Number(this.state.maxStage || this.state.highestStage || this.state.stage || 1);
+      const totalZones = Array.isArray(this.zones) ? this.zones.length : 12;
+      const curZone = Number(this.state.zoneIdx || this.state.currentZone || 0);
+      if (this.state.allZonesCleared === true) return true;
+      if (maxCleared > 120) return true;
+      if (maxCleared === 120 && (this.state.bossDefeated120 === true || Number(this.state.wave || 1) > 10)) return true;
+      if (curZone >= totalZones) return true;
+      return false;
+    };
+
+    // 检查是否达到最高指挥官 20⭐
+    game.hasSupreme20Stars = function() {
+      if (typeof this.getSupremeStars === 'function') {
+        return this.getSupremeStars() >= 20;
+      }
+      const rIdx = Number(this.state?.rankIdx || 0);
+      return rIdx >= 109; // 90 起为 1⭐，109 为 20⭐
+    };
+
+    game.canEnterEndless = function() {
+      return this.hasClearedAllZones() && this.hasSupreme20Stars();
+    };
+
+    // 第 10、15、20... 波自动生成随机词缀 Boss
+    const BOSS_PREFIXES = ['虚空狂暴', '暗物质重甲', '超光速相位', '混沌坍缩', '恒星吞噬', '维度撕裂', '量子不朽', '深渊灾厄'];
+    const BOSS_TITLES = ['泰坦巨兽', '星河毁灭者', '终焉裁决机', '利维坦母舰', '深渊主宰', '湮灭执行官', '星神投影'];
+
+    game.generateProceduralBoss = function(wave) {
+      const prefix = BOSS_PREFIXES[Math.floor(Math.random() * BOSS_PREFIXES.length)];
+      const title = BOSS_TITLES[Math.floor(Math.random() * BOSS_TITLES.length)];
+      const tier = Math.floor(wave / 5);
+      const hpMult = 6.5 + tier * 1.4 + Math.random() * 2.0;
+      return {
+        name: `【${prefix}·${title} Lv.${wave}】`,
+        hpMult,
+        icon: '👾'
+      };
+    };
+
+    game.endlessRun = {
+      active: false,
+      wave: 1,
+      enemyName: '深渊先锋舰队',
+      enemyIcon: '🚀',
+      isBoss: false,
+      hp: 100,
+      maxHp: 100,
+      kills: 0,
+      goldEarned: 0,
+      gemEarned: 0,
+      dmEarned: 0,
+      timer: null
+    };
+
+    game.openEndlessModal = function() {
+      ensureEndlessState();
+      document.getElementById('endlessBestWaveVal').textContent = `第 ${this.state.endlessBestWave || 0} 波`;
+      document.getElementById('endlessTotalKillsVal').textContent = `${this.state.endlessTotalKills || 0}`;
+      document.getElementById('endlessTotalDmVal').textContent = `+${this.state.endlessTotalDm || 0} 💠`;
+
+      const zonesOk = this.hasClearedAllZones();
+      const stars = typeof this.getSupremeStars === 'function' ? this.getSupremeStars() : 0;
+      const rankOk = stars >= 20;
+
+      const zonesEl = document.getElementById('endlessCondZones');
+      if (zonesOk) {
+        zonesEl.textContent = '✅ 已肃清全部战区';
+        zonesEl.className = 'font-bold text-emerald-400';
+      } else {
+        const curStage = Number(this.state.maxStage || this.state.stage || 1);
+        zonesEl.textContent = `🔒 未肃清（当前第 ${Math.min(120, curStage)}/120 关）`;
+        zonesEl.className = 'font-bold text-rose-400';
+      }
+
+      const rankEl = document.getElementById('endlessCondRank');
+      if (rankOk) {
+        rankEl.textContent = `✅ 已达成（当前 ${stars}⭐）`;
+        rankEl.className = 'font-bold text-emerald-400';
+      } else {
+        const rankText = stars > 0 ? `最高指挥官 ${stars}⭐ / 20⭐` : '尚未晋升最高指挥官';
+        rankEl.textContent = `🔒 ${rankText}`;
+        rankEl.className = 'font-bold text-rose-400';
+      }
+
+      const startBtn = document.getElementById('endlessStartBtn');
+      if (zonesOk && rankOk) {
+        startBtn.disabled = false;
+        startBtn.classList.remove('opacity-45', 'cursor-not-allowed');
+        startBtn.textContent = '⚔️ 条件已全部达成 · 立即潜入无尽深渊';
+      } else {
+        startBtn.disabled = true;
+        startBtn.classList.add('opacity-45', 'cursor-not-allowed');
+        startBtn.textContent = '🔒 需肃清所有战区且达【最高指挥官 20⭐】后开启';
+      }
+
+      document.getElementById('endlessModalOverlay').classList.remove('hidden');
+    };
+
+    game.spawnEndlessWave = function(wave) {
+      const r = this.endlessRun;
+      r.wave = wave;
+      const baseScale = 500000 * Math.pow(1.32, wave - 1);
+
+      if (wave === 5) {
+        // 第 5 波固定降临第 120 关终极 Boss
+        r.isBoss = true;
+        r.enemyIcon = '👑';
+        r.enemyName = '【第120关终焉领主·星核主宰】';
+        r.maxHp = Math.floor(baseScale * 8.0);
+        this.showToast('⚠️ 第 5 波警报！主线第 120 关终极 Boss 降临无尽深渊！');
+      } else if (wave >= 10 && wave % 5 === 0) {
+        // 第 10、15、20... 波自动生成随机词缀 Boss
+        const procBoss = this.generateProceduralBoss(wave);
+        r.isBoss = true;
+        r.enemyIcon = procBoss.icon;
+        r.enemyName = procBoss.name;
+        r.maxHp = Math.floor(baseScale * procBoss.hpMult);
+        this.showToast(`👾 第 ${wave} 波深渊异变！自动生成领主 ${procBoss.name}！`);
+      } else {
+        // 第 1~4, 6~9, 11~14... 波常规深渊舰队
+        r.isBoss = false;
+        r.enemyIcon = '🚀';
+        r.enemyName = `深渊第 ${wave} 波先锋舰队`;
+        r.maxHp = Math.floor(baseScale);
+      }
+
+      r.hp = r.maxHp;
+      this.updateEndlessHud();
+    };
+
+    game.updateEndlessHud = function() {
+      const r = this.endlessRun;
+      const iconEl = document.getElementById('endlessHudIcon');
+      const titleEl = document.getElementById('endlessHudTitle');
+      const statusEl = document.getElementById('endlessHudStatus');
+      if (!statusEl) return;
+
+      if (iconEl) iconEl.textContent = r.enemyIcon;
+      if (titleEl) {
+        titleEl.textContent = `第 ${r.wave} 波 · ${r.enemyName}`;
+        titleEl.className = r.isBoss
+          ? 'text-[10px] text-amber-300 font-black truncate'
+          : 'text-[10px] text-rose-300 font-bold truncate';
+      }
+      const pct = Math.max(0, Math.min(100, Math.ceil((r.hp / Math.max(1, r.maxHp)) * 100)));
+      const fmtHp = typeof this.formatNumber === 'function' ? this.formatNumber(r.hp) : Math.ceil(r.hp);
+      statusEl.textContent = `HP ${fmtHp} (${pct}%)`;
+    };
+
+    game.startEndlessMode = function() {
+      ensureEndlessState();
+      if (!this.canEnterEndless()) {
+        this.showToast('🔒 需先肃清全部主线战区（120关）且军衔达到【最高指挥官 20⭐】！');
+        return;
+      }
+      document.getElementById('endlessModalOverlay').classList.add('hidden');
+      if (typeof window.startBattleNow === 'function') {
+        window.startBattleNow();
+      }
+      const r = this.endlessRun;
+      r.active = true;
+      r.kills = 0;
+      r.goldEarned = 0;
+      r.gemEarned = 0;
+      r.dmEarned = 0;
+      this.spawnEndlessWave(1);
+      document.getElementById('endlessHudBanner').classList.remove('hidden');
+      this.showToast('♾️ 已潜入无尽深渊！第 5 波将迎战第 120 关终极 Boss！');
+
+      if (r.timer) clearInterval(r.timer);
+      r.timer = setInterval(() => {
+        if (!r.active) return;
+        const baseDps = typeof this.getTotalDamage === 'function'
+          ? this.getTotalDamage() * 4.0
+          : Math.max(5000, (typeof this.getCombatPower === 'function' ? this.getCombatPower() : 10000) * 0.5);
+        r.hp -= baseDps * 0.25;
+
+        if (r.hp <= 0) {
+          const clearedWave = r.wave;
+          r.kills += 1;
+          this.state.endlessTotalKills = (this.state.endlessTotalKills || 0) + 1;
+
+          const goldDrop = Math.floor(2500 * Math.pow(1.25, clearedWave - 1) * (r.isBoss ? 5 : 1));
+          r.goldEarned += goldDrop;
+          if (typeof this.addGold === 'function') {
+            this.addGold(goldDrop);
+          } else {
+            this.state.gold = (this.state.gold || 0) + goldDrop;
+          }
+
+          if (clearedWave > (this.state.endlessBestWave || 0)) {
+            this.state.endlessBestWave = clearedWave;
+          }
+
+          // 每击破第 5、10、15... 波 Boss 奖励钻石
+          if (clearedWave % 5 === 0) {
+            r.gemEarned += 30;
+            this.state.diamonds = (this.state.diamonds || 0) + 30;
+            this.showToast(`💎 击杀第 ${clearedWave} 波领主 Boss！奖励 +30 钻石！`);
+          }
+
+          // 每击破第 10、20、30... 波自动生成 Boss 额外提炼暗物质结晶
+          if (clearedWave % 10 === 0) {
+            r.dmEarned += 2;
+            this.state.darkMatter = (this.state.darkMatter || 0) + 2;
+            this.state.endlessTotalDm = (this.state.endlessTotalDm || 0) + 2;
+            this.showToast(`💠 征服深渊第 ${clearedWave} 波！提炼 +2 暗物质结晶！`);
+          }
+
+          this.spawnEndlessWave(clearedWave + 1);
+        } else {
+          this.updateEndlessHud();
+        }
+      }, 250);
+    };
+
+    game.exitEndlessMode = function(showSummary) {
+      const r = this.endlessRun;
+      if (!r.active) return;
+      r.active = false;
+      if (r.timer) {
+        clearInterval(r.timer);
+        r.timer = null;
+      }
+      document.getElementById('endlessHudBanner').classList.add('hidden');
+      if (typeof this.saveGame === 'function') this.saveGame();
+      if (typeof this.updateUI === 'function') this.updateUI();
+      if (showSummary) {
+        alert(`♾️ 【无尽深渊试炼结算】\n\n本次抵达：第 ${r.wave} 波（历史最高：第 ${this.state.endlessBestWave} 波）\n累计击破：${r.kills} 波深渊舰队\n获得钻石：+${r.gemEarned} 💎\n提炼暗物质：+${r.dmEarned} 💠`);
+      }
+    };
+  }, 300);
+})();
+</script>
 </script>
 </body>
 </html>
