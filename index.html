@@ -4765,7 +4765,7 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
         if (m) return parseInt(m[1], 10);
       }
       // 常规军衔共 18 阶 (0~17)，18 起为最高指挥官 1⭐，故 67 为最高指挥官 50⭐
-      return rIdx >= 18 ? (rIdx - 17) : 0;
+      return rIdx >= 90 ? (rIdx - 89) : 0;
     };
 
     game.canRebirthNow = function() {
