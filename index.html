@@ -557,8 +557,8 @@ window.addEventListener('DOMContentLoaded', function() {
             <!-- 操作说明栏 -->
             <div class="glass-panel rounded-xl px-3.5 py-2 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <span class="text-cyan-300 font-semibold">操控：</span>鼠标指针跟随/拖拽 或 左下角 <span class="text-white font-semibold">虚拟手柄</span> / 实体游戏手柄；
-                    <span class="text-amber-300 font-semibold ml-1">规则：</span>前5波清剿后自动开启 <span class="text-rose-300 font-semibold">第6波首领决战</span>。
+                    <span class="text-cyan-300 font-semibold">操控: </span>鼠标指针跟随/拖拽 或 左下角 <span class="text-white font-semibold">虚拟手柄</span> / 实体游戏手柄；
+                    <span class="text-amber-300 font-semibold ml-1">规则: </span>前5波清剿后自动开启 <span class="text-rose-300 font-semibold">第6波首领决战</span>。
                 </div>
                 <div id="rankPerkBanner" class="text-amber-300/90 font-medium">
                     当前特权: 基础单兵脉冲步枪作战
@@ -1184,12 +1184,15 @@ const i18nManager = {
     let out = str;
 
     if (this.currentLang === 'en') {
+      out = out.replace(/⚡\s*LV\.(\d+)\s*轨道歼灭光束齐射！造成\s*([0-9.KMBTQaQiSxSpOcNoe+]+)\s*毁灭伤害！/g, '⚡ LV.$1 Orbital Annihilation Beam! Dealt $2 Devastating DMG!');
       out = out.replace(/第\s*(\d+)\s*星系/g, 'Galaxy $1');
       out = out.replace(/第\s*(\d+)\s*战区/g, 'Sector $1');
       out = out.replace(/第\s*(\d+)\s*波/g, 'Wave $1');
       out = out.replace(/赏金倍率\s*([\d.]+x)/g, 'Bounty $1');
       out = out.replace(/(\d+)\s*战区/g, '$1 Sectors');
     } else if (this.currentLang === 'zh-TW') {
+      out = out.replace(/轨道歼灭光束齐射！造成/g, '軌道殲滅光束齊射！造成');
+      out = out.replace(/毁灭伤害！/g, '毀滅傷害！');
       out = out.replace(/第\s*(\d+)\s*战区/g, '第$1戰區');
       out = out.replace(/赏金倍率/g, '賞金倍率');
       out = out.replace(/战区/g, '戰區');
