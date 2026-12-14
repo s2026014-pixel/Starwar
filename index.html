@@ -1257,6 +1257,7 @@ const i18nManager = {
         } else if (m.type === 'characterData' && m.parentElement) {
           this.walkAndTranslate(m.parentElement);
         }
+      }
     });
     this._observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   },
