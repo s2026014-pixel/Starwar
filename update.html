@@ -1,1 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STARWAR // 星际战争晋升模拟器官网</title>
+  <style>
+    :root {
+      --bg-deep: #050811;
+      --bg-card: rgba(13, 21, 38, 0.78);
+      --border-glow: rgba(56, 189, 248, 0.28);
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-purple: #a855f7;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    canvas#starfield {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* 顶部导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 8, 17, 0.82);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+      padding: 14px 24px;
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 1.15rem;
+      color: #fff;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #030712;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-switch {
+      display: flex;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-cyan);
+      color: #030712;
+    }
+
+    .btn-play {
+      text-decoration: none;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 8px 18px;
+      border-radius: 8px;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-play:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.55);
+    }
+
+    /* 主容器 */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 20px 96px;
+    }
+
+    /* 主视觉 Hero 区域 */
+    .hero {
+      position: relative;
+      border-radius: 20px;
+      padding: 48px 36px;
+      background: radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.18), transparent 55%),
+                  radial-gradient(circle at 15% 85%, rgba(168, 85, 247, 0.16), transparent 50%),
+                  var(--bg-card);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      margin-bottom: 56px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent-cyan);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.9rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 55%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 720px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 28px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      padding-top: 20px;
+    }
+
+    /* 区块标题 */
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 22px;
+      background: var(--accent-cyan);
+      border-radius: 4px;
+    }
+
+    /* 路线图预览卡片网格 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 64px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      padding: 24px;
+      transition: transform 0.22s, border-color 0.22s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .card-ver {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .status-live { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .status-dev  { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .status-plan { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+
+    /* 大版本历史时间线 */
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+      border-left: 2px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .release-item {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      padding: 26px;
+    }
+
+    .release-item::before {
+      content: "";
+      position: absolute;
+      left: -35px;
+      top: 28px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 12px var(--accent-cyan);
+    }
+
+    .release-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .release-version {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .release-date {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .release-list {
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <span>🚀 STARWAR</span>
+        <span class="brand-badge" data-i18n="portal_badge">MAJOR UPDATES</span>
+      </div>
+      <div class="nav-actions">
+        <div class="lang-switch">
+          <button class="lang-btn active" onclick="setLang('zh-CN')">简</button>
+          <button class="lang-btn" onclick="setLang('zh-TW')">繁</button>
+          <button class="lang-btn" onclick="setLang('en')">EN</button>
+        </div>
+        <a href="./index.html" class="btn-play" data-i18n="btn_launch">立即启动舰队 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 当前大版本主视觉 -->
+    <section class="hero">
+      <div class="hero-tag" data-i18n="hero_tag">✦ 最新大版本资料片 · MAJOR RELEASE v1.5</div>
+      <h1 data-i18n="hero_title">全域星际本地化与云端同盟纪元</h1>
+      <p data-i18n="hero_desc">
+        《星际战争晋升模拟器》正式迎来全局三语本地化架构与独立版本发布中心！下一阶段将全面重制次世代高精度战舰与战线模型，并陆续开启剧情终章后的无尽深渊、好友军团系统与奇点重生轮回。
+      </p>
+      <div class="hero-meta">
+        <span data-i18n="meta_ver">📦 当前主版本：v1.5.0</span>
+        <span data-i18n="meta_hotfix">🔧 日常热补丁请前往游戏内右下角 [Notice / 公告] 查看</span>
+      </div>
+    </section>
+
+    <!-- 未来大版本演进路线图 -->
+    <h2 class="section-title" data-i18n="roadmap_title">星际远征开发路线图 (Roadmap)</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="card-ver">NEXT · v2.0</span>
+        <h3 data-i18n="rm1_title">次世代战线与旗舰重制</h3>
+        <p data-i18n="rm1_desc">告别基础几何图形，实装随军衔进化的 5 阶动态装甲旗舰、离子推进尾焰、流光护盾及压迫感巨型首领模型。</p>
+        <span class="status-pill status-dev" data-i18n="status_dev">优先级 P0 · 制作中</span>
+      </div>
+      <div class="card">
+        <span class="card-ver">MAJOR · v2.5</span>
+        <h3 data-i18n="rm2_title">无尽深渊模式 (Endless)</h3>
+        <p data-i18n="rm2_desc">通关全部剧情战区后永久解锁！每 5 关迎战一位首领，首层直接继承剧情最终战区 Boss 规格并按层数指数级进化。</p>
+        <span class="status-pill status-plan" data-i18n="status_plan">规划排期中</span>
+      </div>
+      <div class="card">
+        <span class="card-ver">MAJOR · v3.0</span>
+        <h3 data-i18n="rm3_title">星际好友与舰队同盟</h3>
+        <p data-i18n="rm3_desc">接入 Supabase 云端社交网络，支持舰长 UID 互加好友、每日能源补给互赠以及好友战力与无尽层数实时排行。</p>
+        <span class="status-pill status-plan" data-i18n="status_plan">规划排期中</span>
+      </div>
+      <div class="card">
+        <span class="card-ver">MAJOR · v4.0</span>
+        <h3 data-i18n="rm4_title">奇点重生轮回 (Rebirth)</h3>
+        <p data-i18n="rm4_desc">大后期终极数值跃迁系统，重置基础进度换取永久奇点核心，点亮全局伤害乘区与自动跃迁天赋树。</p>
+        <span class="status-pill status-plan" data-i18n="status_plan">规划排期中</span>
+      </div>
+    </div>
+
+    <!-- 历史大版本档案 -->
+    <h2 class="section-title" data-i18n="archive_title">大版本更新档案 (Major Changelog)</h2>
+    <div class="timeline">
+      <article class="release-item">
+        <div class="release-header">
+          <span class="release-version" data-i18n="v15_title">v1.5.0 — 全域三语本地化与双轨更新中心</span>
+          <span class="release-date">2026-12-14</span>
+        </div>
+        <ul class="release-list">
+          <li data-i18n="v15_li1">上线三层智能本地化引擎（静态科幻术语词典 + 动态战况正则 + AI 自动兜底缓存），支持简/繁/英无缝瞬切。</li>
+          <li data-i18n="v15_li2">建立独立大版本更新门户网站（updates.html），与游戏内日常热补丁公告系统分离运营。</li>
+          <li data-i18n="v15_li3">优化轨道轰炸核心、自动晋升与舰队编队界面的多语言自适应排版。</li>
+        </ul>
+      </article>
+
+      <article class="release-item">
+        <div class="release-header">
+          <span class="release-version" data-i18n="v10_title">v1.0.0 — 星际战争晋升模拟器正式启航</span>
+          <span class="release-date">2026-12-01</span>
+        </div>
+        <ul class="release-list">
+          <li data-i18n="v10_li1">实装从列兵五级至最高统帅的完整军衔晋升体系与多星系战区推进玩法。</li>
+          <li data-i18n="v10_li2">上线军械库武器升级、僚机编队系统及轨道歼灭光束主动技能。</li>
+          <li data-i18n="v10_li3">接入 Supabase 云端存档实时同步与全服战力排行榜。</li>
+        </ul>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <p data-i18n="footer_text">STARWAR // 星际战争晋升模拟器 · 大版本发布门户</p>
+  </footer>
+
+  <script>
+    // 动态星空背景
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        v: Math.random() * 0.35 + 0.08,
+        a: Math.random() * 0.7 + 0.3
+      }));
+    }
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        s.x -= s.v;
+        if (s.x < 0) s.x = canvas.width;
+        ctx.fillStyle = `rgba(186, 230, 253, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(animate);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    animate();
+
+    // 三语切换字典
+    const I18N = {
+      'zh-CN': {
+        portal_badge: '大版本更新中心',
+        btn_launch: '立即启动舰队 ↗',
+        hero_tag: '✦ 最新大版本资料片 · MAJOR RELEASE v1.5',
+        hero_title: '全域星际本地化与云端同盟纪元',
+        hero_desc: '《星际战争晋升模拟器》正式迎来全局三语本地化架构与独立版本发布中心！下一阶段将全面重制次世代高精度战舰与战线模型，并陆续开启剧情终章后的无尽深渊、好友军团系统与奇点重生轮回。',
+        meta_ver: '📦 当前主版本：v1.5.0',
+        meta_hotfix: '🔧 日常小热补丁请前往游戏内右下角 [公告 / Notice] 查看',
+        roadmap_title: '星际远征开发路线图 (Roadmap)',
+        rm1_title: '次世代战线与旗舰重制',
+        rm1_desc: '告别基础几何图形，实装随军衔进化的 5 阶动态装甲旗舰、离子推进尾焰、流光护盾及压迫感巨型首领模型。',
+        rm2_title: '无尽深渊模式 (Endless)',
+        rm2_desc: '通关全部剧情战区后永久解锁！每 5 关迎战一位首领，首层直接继承剧情最终战区 Boss 规格并按层数指数级进化。',
+        rm3_title: '星际好友与舰队同盟',
+        rm3_desc: '接入 Supabase 云端社交网络，支持舰长 UID 互加好友、每日能源补给互赠以及好友战力与无尽层数实时排行。',
+        rm4_title: '奇点重生轮回 (Rebirth)',
+        rm4_desc: '大后期终极数值跃迁系统，重置基础进度换取永久奇点核心，点亮全局伤害乘区与自动跃迁天赋树。',
+        status_dev: '优先级 P0 · 制作中',
+        status_plan: '规划排期中',
+        archive_title: '大版本更新档案 (Major Changelog)',
+        v15_title: 'v1.5.0 — 全域三语本地化与双轨更新中心',
+        v15_li1: '上线三层智能本地化引擎（静态科幻术语词典 + 动态战况正则 + AI 自动兜底缓存），支持简/繁/英无缝瞬切。',
+        v15_li2: '建立独立大版本更新门户网站（updates.html），与游戏内日常热补丁公告系统分离运营。',
+        v15_li3: '优化轨道轰炸核心、自动晋升与舰队编队界面的多语言自适应排版。',
+        v10_title: 'v1.0.0 — 星际战争晋升模拟器正式启航',
+        v10_li1: '实装从列兵五级至最高统帅的完整军衔晋升体系与多星系战区推进玩法。',
+        v10_li2: '上线军械库武器升级、僚机编队系统及轨道歼灭光束主动技能。',
+        v10_li3: '接入 Supabase 云端存档实时同步与全服战力排行榜。',
+        footer_text: 'STARWAR // 星际战争晋升模拟器 · 大版本发布门户'
+      },
+      'zh-TW': {
+        portal_badge: '大版本更新中心',
+        btn_launch: '立即啟動艦隊 ↗',
+        hero_tag: '✦ 最新大版本資料片 · MAJOR RELEASE v1.5',
+        hero_title: '全域星際本地化與雲端同盟紀元',
+        hero_desc: '《星際戰爭晉升模擬器》正式迎來全局三語本地化架構與獨立版本發布中心！下一階段將全面重製次世代高精度戰艦與戰線模型，並陸續開啟劇情終章後的無盡深淵、好友軍團系統與奇點重生輪迴。',
+        meta_ver: '📦 當前主版本：v1.5.0',
+        meta_hotfix: '🔧 日常小熱補丁請前往遊戲內右下角 [公告 / Notice] 查看',
+        roadmap_title: '星際遠征開發路線圖 (Roadmap)',
+        rm1_title: '次世代戰線與旗艦重製',
+        rm1_desc: '告別基礎幾何圖形，實裝隨軍銜進化的 5 階動態裝甲旗艦、離子推進尾焰、流光護盾及壓迫感巨型首領模型。',
+        rm2_title: '無盡深淵模式 (Endless)',
+        rm2_desc: '通關全部劇情戰區後永久解鎖！每 5 關迎戰一位首領，首層直接繼承劇情最終戰區 Boss 規格並按層數指數級進化。',
+        rm3_title: '星際好友與艦隊同盟',
+        rm3_desc: '接入 Supabase 雲端社交網絡，支援艦長 UID 互加好友、每日能源補給互贈以及好友戰力與無盡層數即時排行。',
+        rm4_title: '奇點重生輪迴 (Rebirth)',
+        rm4_desc: '大後期終極數值躍遷系統，重置基礎進度換取永久奇點核心，點亮全局傷害乘區與自動躍遷天賦樹。',
+        status_dev: '優先級 P0 · 製作中',
+        status_plan: '規劃排期中',
+        archive_title: '大版本更新檔案 (Major Changelog)',
+        v15_title: 'v1.5.0 — 全域三語本地化與雙軌更新中心',
+        v15_li1: '上線三層智能本地化引擎（靜態科幻術語詞典 + 動態戰況正則 + AI 自動兜底快取），支援簡/繁/英無縫瞬切。',
+        v15_li2: '建立獨立大版本更新門戶網站（updates.html），與遊戲內日常熱補丁公告系統分離營運。',
+        v15_li3: '優化軌道轟炸核心、自動晉升與艦隊編隊介面的多語言自適應排版。',
+        v10_title: 'v1.0.0 — 星際戰爭晉升模擬器正式啟航',
+        v10_li1: '實裝從列兵五級至最高統帥的完整軍銜晉升體系與多星系戰區推進玩法。',
+        v10_li2: '上線軍械庫武器升級、僚機編隊系統及軌道殲滅光束主動技能。',
+        v10_li3: '接入 Supabase 雲端存檔即時同步與全服戰力排行榜。',
+        footer_text: 'STARWAR // 星際戰爭晉升模擬器 · 大版本發布門戶'
+      },
+      'en': {
+        portal_badge: 'MAJOR UPDATES',
+        btn_launch: 'Launch Fleet ↗',
+        hero_tag: '✦ LATEST EXPANSION · MAJOR RELEASE v1.5',
+        hero_title: 'Global Localization & Cloud Alliance Era',
+        hero_desc: 'Starwar: Ascension Simulator officially introduces full trilingual localization and a dedicated Major Release Portal! Up next: next-gen procedural warship & frontline models, followed by Endless Abyss, Fleet Friends, and Singularity Rebirth.',
+        meta_ver: '📦 Current Major Version: v1.5.0',
+        meta_hotfix: '🔧 For daily hotfixes & minor patches, check [Notice] in the bottom-right corner in-game.',
+        roadmap_title: 'Development Roadmap',
+        rm1_title: 'Next-Gen Frontline & Flagship Overhaul',
+        rm1_desc: 'Replacing basic geometric shapes with 5-tier rank-evolving flagships, plasma thrusters, energy shields, and menacing boss hulls.',
+        rm2_title: 'Endless Abyss Mode',
+        rm2_desc: 'Unlocked permanently after clearing all story sectors! Face a Boss every 5 waves, starting from the final story Boss and scaling infinitely.',
+        rm3_title: 'Friends & Fleet Alliance',
+        rm3_desc: 'Powered by Supabase cloud social sync: add commanders via UID, send daily energy gifts, and compete on Friends Leaderboards.',
+        rm4_title: 'Singularity Rebirth',
+        rm4_desc: 'Endgame prestige ascension system. Reset base progress for permanent Singularity Cores to unlock global multipliers and warp perks.',
+        status_dev: 'Priority P0 · In Progress',
+        status_plan: 'Planned',
+        archive_title: 'Major Release Archive',
+        v15_title: 'v1.5.0 — Global Localization & Dual-Track Update Portal',
+        v15_li1: 'Launched 3-layer localization engine (static sci-fi dictionary + dynamic regex + AI fallback cache) supporting EN / ZH-CN / ZH-TW.',
+        v15_li2: 'Established standalone Major Updates Portal (updates.html) separated from in-game daily hotfix notices.',
+        v15_li3: 'Refined responsive multi-language layouts for Orbital Strike, Auto-Promotion, and Fleet panels.',
+        v10_title: 'v1.0.0 — Official Launch',
+        v10_li1: 'Introduced complete military rank progression from Private V to Grand Marshal across multi-galaxy sectors.',
+        v10_li2: 'Added Armory upgrades, Wingman squadrons, and Orbital Annihilation Beam active ability.',
+        v10_li3: 'Integrated Supabase real-time cloud saves and global power leaderboards.',
+        footer_text: 'STARWAR // Ascension Simulator · Major Release Portal'
+      }
+    };
+
+    function setLang(lang) {
+      localStorage.setItem('starwar_lang', lang);
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active',
+          (lang === 'zh-CN' && btn.textContent === '简') ||
+          (lang === 'zh-TW' && btn.textContent === '繁') ||
+          (lang === 'en' && btn.textContent === 'EN')
+        );
+      });
+      const dict = I18N[lang] || I18N['zh-CN'];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    // 自动同步游戏内保存的语言偏好
+    const savedLang = localStorage.getItem('starwar_lang');
+    if (savedLang && I18N[savedLang]) setLang(savedLang);
+  </script>
+</body>
+</html>
