@@ -1242,10 +1242,21 @@ const i18nManager = {
     } finally {
       this._isTranslating = false;
     }
-        } else if (m.type === 'characterData' && m.target.parentElement) {
-          this.walkAndTranslate(m.target.parentElement);
+  },
+
+  startAutoObserver() {
+    if (this._observer || !document.body) return;
+    this._observer = new MutationObserver((mutations) => {
+      if (this._isTranslating || this.currentLang === 'zh-CN') return;
+      for (const m of mutations) {
+        if (m.type === 'childList') {
+          m.addedNodes.forEach(n => {
+            if (n.nodeType === 1) this.walkAndTranslate(n);
+            else if (n.nodeType === 3 && n.parentElement) this.walkAndTranslate(n.parentElement);
+          });
+        } else if (m.type === 'characterData' && m.parentElement) {
+          this.walkAndTranslate(m.parentElement);
         }
-      }
     });
     this._observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   },
