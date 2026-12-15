@@ -46,7 +46,7 @@
     .lang-switch { display: flex; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 8px; overflow: hidden; }
     .lang-btn { background: transparent; border: none; color: var(--text-muted); padding: 5px 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
     .lang-btn.active { background: var(--accent-cyan); color: #030712; }
-    .btn-play { text-decoration: none; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #090d16; font-weight: 800; font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; }
+    .btn-play { text-decoration: none; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #090d16; font-weight: 800; font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
 
     main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
     .tab-page { display: none; animation: fadeIn 0.2s ease; }
@@ -88,7 +88,7 @@
     .rank-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 12px; padding: 13px 15px; }
     .rank-row.me { border-color: var(--accent-gold); background: rgba(251, 191, 36, 0.08); }
     .rank-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .rank-num { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; background: rgba(148, 163, 184, 0.16); color: #cbd5e1; shrink: 0; }
+    .rank-num { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; background: rgba(148, 163, 184, 0.16); color: #cbd5e1; flex-shrink: 0; }
     .rank-1 { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #090d16; }
     .rank-2 { background: linear-gradient(135deg, #94a3b8, #e2e8f0); color: #090d16; }
     .rank-3 { background: linear-gradient(135deg, #b45309, #f97316); color: #fff; }
@@ -97,8 +97,9 @@
     .rank-val { font-weight: 800; color: var(--accent-cyan); font-size: 0.94rem; text-align: right; }
 
     /* 表单与好友输入框 */
-    .input-box { width: 100%; padding: 10px 12px; border-radius: 10px; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(148, 163, 184, 0.3); color: #fff; font-size: 0.88rem; outline: none; }
-    .input-box:focus { border-color: var(--accent-cyan); }
+    .input-box, .textarea-box { width: 100%; padding: 10px 12px; border-radius: 10px; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(148, 163, 184, 0.3); color: #fff; font-size: 0.88rem; outline: none; font-family: inherit; }
+    .textarea-box { min-height: 76px; resize: vertical; line-height: 1.5; }
+    .input-box:focus, .textarea-box:focus { border-color: var(--accent-cyan); }
     .form-row { display: flex; gap: 8px; margin-top: 10px; }
 
     .profile-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
@@ -107,6 +108,27 @@
     .stat-box { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 12px; padding: 11px 8px; text-align: center; }
     .stat-num { font-size: 1.05rem; font-weight: 900; color: var(--accent-gold); }
     .stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* 管理员编辑栏与浮窗 */
+    .admin-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(168, 85, 247, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.82rem;
+    }
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-panel {
+      width: 100%; max-width: 640px; max-height: 86vh; overflow-y: auto;
+      background: #0b1222; border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .edit-group { background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .edit-label { display: block; font-size: 0.76rem; font-weight: 700; color: #94a3b8; margin: 6px 0 4px; }
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
@@ -132,70 +154,51 @@
       </div>
       <div class="top-right">
         <div class="lang-switch">
-          <button class="lang-btn active" onclick="setLang('zh-CN')">简</button>
-          <button class="lang-btn" onclick="setLang('zh-TW')">繁</button>
-          <button class="lang-btn" onclick="setLang('en')">EN</button>
+          <button class="lang-btn active" data-lang="zh-CN" onclick="setLang('zh-CN')">简</button>
+          <button class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">繁</button>
+          <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
         </div>
-        <a href="./index.html" class="btn-play">进入游戏 ↗</a>
+        <a href="./index.html" class="btn-play" data-i18n="enterGame">进入游戏 ↗</a>
       </div>
     </div>
   </header>
 
   <main>
+    <!-- 管理员专属快捷栏（仅 s2026014 登录后可见） -->
+    <div id="adminQuickBar" class="admin-bar">
+      <div>👑 <strong style="color:#fbbf24;">指挥官管理模式已激活</strong> · 可随时修改官网版本公告、大方向规划与攻略</div>
+      <button class="btn-gold" style="padding:6px 12px; font-size:0.78rem; white-space:nowrap;" onclick="openPortalEditor()">✏️ 编辑官网内容</button>
+    </div>
+
     <!-- ==================== 1. 首页 ==================== -->
     <section id="tab-home" class="tab-page active">
       <div class="hero">
-        <span class="hero-tag">✦ 最新大版本 · MAJOR v1.6</span>
-        <h1>星际战争晋升模拟器 · 官方指挥中心</h1>
-        <p>云端账号双端互通、星际好友系统与好友战力排行榜现已正式上线！所有数据 100% 实时同步自游戏云端服务器。</p>
-        <a href="./index.html" class="btn-primary">立即启动舰队出击 🚀</a>
+        <span class="hero-tag" id="heroTag">✦ 最新大版本 · MAJOR v2.5</span>
+        <h1 id="heroTitle">星际战争晋升模拟器 · 官方指挥中心</h1>
+        <p id="heroDesc">「无尽深渊模式」现已正式实装！通关全部 120 关并达到最高指挥官 20⭐ 即可解锁无尽挑战，云端账号、星际好友与跨世重生系统同步运转中。</p>
+        <a href="./index.html" class="btn-primary" data-i18n="launchFleet">立即启动舰队出击 🚀</a>
       </div>
 
-      <h2 class="section-title">未来大版本规划 (Roadmap)</h2>
-      <div class="grid-2">
-        <div class="card">
-          <span class="badge-ver">NEXT · v2.0</span>
-          <h3>次世代战线与旗舰模型重制</h3>
-          <p>实装随军衔进化的 5 阶动态装甲旗舰、离子推进尾焰、流光护盾及巨型星系 Boss。</p>
-        </div>
-        <div class="card">
-          <span class="badge-ver">MAJOR · v2.5</span>
-          <h3>无尽深渊模式 (Endless)</h3>
-          <p>通关全部剧情战区后永久解锁，每 5 关出现 1 个首领并按层数无限进化。</p>
-        </div>
-      </div>
+      <h2 class="section-title" data-i18n="roadmapTitle">版本更新与大方向规划 (Roadmap)</h2>
+      <div class="grid-2" id="roadmapGrid"></div>
     </section>
 
     <!-- ==================== 2. 攻略 ==================== -->
     <section id="tab-guide" class="tab-page">
-      <h2 class="section-title">星际指挥官实战攻略库</h2>
-      <div class="card">
-        <span class="badge-ver">新手必看 · 晋升速通</span>
-        <h3>如何快速从列兵五晋升至最高指挥官？</h3>
-        <ul class="guide-steps">
-          <li>前期优先升级【高能粒子主炮】与【超频冷却装填器】，击杀效率翻倍后挂机金币暴涨。</li>
-          <li>军衔每升一阶都会永久提升基础属性与金币倍率，并解锁更多僚机编制名额。</li>
-        </ul>
-      </div>
-      <div class="card">
-        <span class="badge-ver">首领攻坚 · 破盾时机</span>
-        <h3>第 6 波战区首领与轨道轰炸释放技巧</h3>
-        <ul class="guide-steps">
-          <li>前 5 波清剿完毕后自动进入第 6 波首领战，建议保留【轨道轰炸】在首领进场瞬间齐射。</li>
-        </ul>
-      </div>
+      <h2 class="section-title" data-i18n="guideTitle">星际指挥官实战攻略库</h2>
+      <div id="guideList"></div>
     </section>
 
     <!-- ==================== 3. 排行（全服真实榜 + 好友榜） ==================== -->
     <section id="tab-rank" class="tab-page">
       <div style="display:flex; align-items:center; justify-content:space-between; margin: 10px 0 12px;">
-        <h2 class="section-title" style="margin:0;">星际战力排行榜</h2>
-        <button class="btn-ghost" onclick="loadCurrentRankTab()">↻ 刷新数据</button>
+        <h2 class="section-title" style="margin:0;" data-i18n="rankTitle">星际战力排行榜</h2>
+        <button class="btn-ghost" onclick="loadCurrentRankTab()" data-i18n="refreshBtn">↻ 刷新数据</button>
       </div>
 
       <div class="sub-tabs">
-        <button id="rankTabGlobal" class="sub-tab-btn active" onclick="switchRankMode('global')">🌍 全服总榜 (真实玩家)</button>
-        <button id="rankTabFriends" class="sub-tab-btn" onclick="switchRankMode('friends')">👥 好友排行榜</button>
+        <button id="rankTabGlobal" class="sub-tab-btn active" onclick="switchRankMode('global')" data-i18n="globalRank">🌍 全服总榜 (真实玩家)</button>
+        <button id="rankTabFriends" class="sub-tab-btn" onclick="switchRankMode('friends')" data-i18n="friendRank">👥 好友排行榜</button>
       </div>
 
       <div id="rank-container" class="rank-list">
@@ -205,18 +208,18 @@
 
     <!-- ==================== 4. 我的（真实登录 + 好友管理） ==================== -->
     <section id="tab-me" class="tab-page">
-      <h2 class="section-title">指挥官云端中心</h2>
+      <h2 class="section-title" data-i18n="meTitle">指挥官云端中心</h2>
 
       <!-- 未登录：真实邮箱登录/注册表单 -->
       <div id="me-guest-card" class="card">
-        <h3>☁️ 登录联邦云端账号</h3>
-        <p style="margin-top:4px;">使用游戏内相同的邮箱账号登录，实时查看个人战绩、添加好友及查看好友排行榜。</p>
+        <h3 data-i18n="loginCardTitle">☁️ 登录联邦云端账号</h3>
+        <p style="margin-top:4px;" data-i18n="loginCardDesc">使用游戏内相同的邮箱账号登录，实时查看个人战绩、添加好友及查看好友排行榜。</p>
         <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
           <input id="portalEmail" class="input-box" type="email" placeholder="输入指挥官邮箱" />
           <input id="portalPwd" class="input-box" type="password" placeholder="输入密码 (至少6位)" />
           <div style="display:flex; gap:10px;">
-            <button class="btn-primary" style="flex:1;" onclick="portalSignIn()">🔑 登录</button>
-            <button class="btn-gold" style="flex:1;" onclick="portalSignUp()">✨ 注册并登录</button>
+            <button class="btn-primary" style="flex:1;" onclick="portalSignIn()" data-i18n="btnSignIn">🔑 登录</button>
+            <button class="btn-gold" style="flex:1;" onclick="portalSignUp()" data-i18n="btnSignUp">✨ 注册并登录</button>
           </div>
           <div id="portalAuthMsg" style="font-size:0.82rem; color:#fbbf24;"></div>
         </div>
@@ -233,47 +236,50 @@
                 <p id="me-email" style="font-size:0.78rem; color:#34d399; word-break:break-all;">--</p>
               </div>
             </div>
-            <button class="btn-danger" onclick="portalSignOut()">退出</button>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button id="meAdminEditBtn" class="btn-gold" style="display:none; padding:6px 10px; font-size:0.76rem;" onclick="openPortalEditor()">✏️ 编辑官网</button>
+              <button class="btn-danger" onclick="portalSignOut()" data-i18n="btnSignOut">退出</button>
+            </div>
           </div>
 
           <div class="stat-grid">
             <div class="stat-box">
               <div class="stat-num" id="me-rank">读取中...</div>
-              <div class="stat-label">当前军衔</div>
+              <div class="stat-label" data-i18n="statRank">当前军衔</div>
             </div>
             <div class="stat-box">
               <div class="stat-num" id="me-power">--</div>
-              <div class="stat-label">总战力</div>
+              <div class="stat-label" data-i18n="statPower">总战力</div>
             </div>
             <div class="stat-box">
               <div class="stat-num" id="me-kills">--</div>
-              <div class="stat-label">累计击毁</div>
+              <div class="stat-label" data-i18n="statKills">累计击毁</div>
             </div>
           </div>
         </div>
 
         <!-- 添加好友 -->
         <div class="card">
-          <h3>➕ 添加星际好友</h3>
-          <p>输入好友的 <strong>注册邮箱</strong> 或 <strong>指挥官昵称</strong> 搜索并发送好友申请：</p>
+          <h3 data-i18n="addFriendTitle">➕ 添加星际好友</h3>
+          <p data-i18n="addFriendDesc">输入好友的注册邮箱或指挥官昵称搜索并发送好友申请：</p>
           <div class="form-row">
             <input id="friendSearchInput" class="input-box" type="text" placeholder="输入邮箱或昵称..." />
-            <button class="btn-primary" style="shrink:0;" onclick="searchFriend()">搜索</button>
+            <button class="btn-primary" style="flex-shrink:0;" onclick="searchFriend()" data-i18n="btnSearch">搜索</button>
           </div>
           <div id="friendSearchResult" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
         <!-- 好友申请列表 -->
         <div class="card" id="friendRequestsCard" style="display:none;">
-          <h3>📩 新的好友申请</h3>
+          <h3 data-i18n="friendReqTitle">📩 新的好友申请</h3>
           <div id="friendRequestsList" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
         <!-- 我的好友列表 -->
         <div class="card">
           <div style="display:flex; align-items:center; justify-content:space-between;">
-            <h3 style="margin:0;">👥 我的好友舰队 (<span id="friendCount">0</span>)</h3>
-            <button class="btn-ghost" onclick="loadFriendsData()">↻ 刷新</button>
+            <h3 style="margin:0;"><span data-i18n="myFriendsTitle">👥 我的好友舰队</span> (<span id="friendCount">0</span>)</h3>
+            <button class="btn-ghost" onclick="loadFriendsData()" data-i18n="btnRefreshSmall">↻ 刷新</button>
           </div>
           <div id="friendsList" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
             <p style="font-size:0.84rem;">暂无好友，快去上方搜索添加吧！</p>
@@ -283,19 +289,61 @@
     </section>
   </main>
 
+  <!-- 管理员专属：官网内容在线编辑器弹窗 -->
+  <div id="portalEditorModal" class="modal-mask">
+    <div class="modal-panel">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <h3 style="color:#fbbf24; font-size:1.05rem;">✏️ 官网内容在线编辑中心 (s2026014)</h3>
+        <button class="btn-ghost" onclick="closePortalEditor()">✕ 关闭</button>
+      </div>
+
+      <div class="edit-group">
+        <strong style="color:#38bdf8; font-size:0.85rem;">1. 首页顶部版本横幅</strong>
+        <label class="edit-label">版本徽标 (如：✦ 最新大版本 · MAJOR v2.5)</label>
+        <input id="editHeroTag" class="input-box" type="text" />
+        <label class="edit-label">主标题</label>
+        <input id="editHeroTitle" class="input-box" type="text" />
+        <label class="edit-label">更新简介 / 公告正文</label>
+        <textarea id="editHeroDesc" class="textarea-box"></textarea>
+      </div>
+
+      <div class="edit-group">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <strong style="color:#38bdf8; font-size:0.85rem;">2. 版本更新与大方向规划 (Roadmap 卡片)</strong>
+          <button class="btn-primary" style="padding:4px 10px; font-size:0.74rem;" onclick="addRoadmapDraft()">+ 新增规划卡片</button>
+        </div>
+        <div id="editRoadmapContainer" style="margin-top:8px; display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <div class="edit-group">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <strong style="color:#38bdf8; font-size:0.85rem;">3. 实战攻略库卡片</strong>
+          <button class="btn-primary" style="padding:4px 10px; font-size:0.74rem;" onclick="addGuideDraft()">+ 新增攻略卡片</button>
+        </div>
+        <div id="editGuideContainer" style="margin-top:8px; display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn-gold" style="flex:1;" onclick="savePortalContent()">💾 保存并全服发布</button>
+        <button class="btn-danger" onclick="resetPortalContent()">恢复默认</button>
+      </div>
+      <div id="editorStatusMsg" style="margin-top:8px; font-size:0.8rem; color:#34d399;"></div>
+    </div>
+  </div>
+
   <!-- 底部四大导航栏 -->
   <nav class="bottom-nav">
     <button class="nav-tab active" onclick="switchTab('home', this)">
-      <span class="icon">🏠</span><span>首页</span>
+      <span class="icon">🏠</span><span data-i18n="navHome">首页</span>
     </button>
     <button class="nav-tab" onclick="switchTab('guide', this)">
-      <span class="icon">📖</span><span>攻略</span>
+      <span class="icon">📖</span><span data-i18n="navGuide">攻略</span>
     </button>
     <button class="nav-tab" onclick="switchTab('rank', this)">
-      <span class="icon">🏆</span><span>排行</span>
+      <span class="icon">🏆</span><span data-i18n="navRank">排行</span>
     </button>
     <button class="nav-tab" onclick="switchTab('me', this)">
-      <span class="icon">👤</span><span>我的</span>
+      <span class="icon">👤</span><span data-i18n="navMe">我的</span>
       <span id="navFriendBadge" class="badge-dot" style="display:none;">0</span>
     </button>
   </nav>
@@ -307,7 +355,332 @@
 
     let currentUser = null;
     let rankMode = 'global';
+    let currentLang = localStorage.getItem('starwar_portal_lang') || 'zh-CN';
 
+    // ==================== 1. 三语翻译字典 (简 / 繁 / EN) ====================
+    const I18N = {
+      'zh-CN': {
+        enterGame: '进入游戏 ↗',
+        launchFleet: '立即启动舰队出击 🚀',
+        roadmapTitle: '版本更新与大方向规划 (Roadmap)',
+        guideTitle: '星际指挥官实战攻略库',
+        rankTitle: '星际战力排行榜',
+        refreshBtn: '↻ 刷新数据',
+        globalRank: '🌍 全服总榜 (真实玩家)',
+        friendRank: '👥 好友排行榜',
+        meTitle: '指挥官云端中心',
+        loginCardTitle: '☁️ 登录联邦云端账号',
+        loginCardDesc: '使用游戏内相同的邮箱账号登录，实时查看个人战绩、添加好友及查看好友排行榜。',
+        btnSignIn: '🔑 登录',
+        btnSignUp: '✨ 注册并登录',
+        btnSignOut: '退出',
+        statRank: '当前军衔',
+        statPower: '总战力',
+        statKills: '累计击毁',
+        addFriendTitle: '➕ 添加星际好友',
+        addFriendDesc: '输入好友的注册邮箱或指挥官昵称搜索并发送好友申请：',
+        btnSearch: '搜索',
+        friendReqTitle: '📩 新的好友申请',
+        myFriendsTitle: '👥 我的好友舰队',
+        btnRefreshSmall: '↻ 刷新',
+        navHome: '首页',
+        navGuide: '攻略',
+        navRank: '排行',
+        navMe: '我的',
+        emailPh: '输入指挥官邮箱',
+        pwdPh: '输入密码 (至少6位)',
+        friendPh: '输入邮箱或昵称...'
+      },
+      'zh-TW': {
+        enterGame: '進入遊戲 ↗',
+        launchFleet: '立即啟動艦隊出擊 🚀',
+        roadmapTitle: '版本更新與大方向規劃 (Roadmap)',
+        guideTitle: '星際指揮官實戰攻略庫',
+        rankTitle: '星際戰力排行榜',
+        refreshBtn: '↻ 刷新數據',
+        globalRank: '🌍 全服總榜 (真實玩家)',
+        friendRank: '👥 好友排行榜',
+        meTitle: '指揮官雲端中心',
+        loginCardTitle: '☁️ 登入聯邦雲端帳號',
+        loginCardDesc: '使用遊戲內相同的信箱帳號登入，即時查看個人戰績、新增好友及查看好友排行榜。',
+        btnSignIn: '🔑 登入',
+        btnSignUp: '✨ 註冊並登入',
+        btnSignOut: '登出',
+        statRank: '當前軍銜',
+        statPower: '總戰力',
+        statKills: '累計擊毀',
+        addFriendTitle: '➕ 新增星際好友',
+        addFriendDesc: '輸入好友的註冊信箱或指揮官暱稱搜尋並發送好友申請：',
+        btnSearch: '搜尋',
+        friendReqTitle: '📩 新的好友申請',
+        myFriendsTitle: '👥 我的好友艦隊',
+        btnRefreshSmall: '↻ 刷新',
+        navHome: '首頁',
+        navGuide: '攻略',
+        navRank: '排行',
+        navMe: '我的',
+        emailPh: '輸入指揮官信箱',
+        pwdPh: '輸入密碼 (至少6位)',
+        friendPh: '輸入信箱或暱稱...'
+      },
+      'en': {
+        enterGame: 'Play Now ↗',
+        launchFleet: 'Launch Fleet Now 🚀',
+        roadmapTitle: 'Updates & Future Roadmap',
+        guideTitle: 'Commander Tactical Guides',
+        rankTitle: 'Galactic Power Leaderboard',
+        refreshBtn: '↻ Refresh',
+        globalRank: '🌍 Global Top 50',
+        friendRank: '👥 Friends Rank',
+        meTitle: 'Commander Cloud Hub',
+        loginCardTitle: '☁️ Cloud Account Sign In',
+        loginCardDesc: 'Sign in with your in-game email to sync stats, add friends, and compete on friend leaderboards.',
+        btnSignIn: '🔑 Sign In',
+        btnSignUp: '✨ Sign Up',
+        btnSignOut: 'Sign Out',
+        statRank: 'Rank',
+        statPower: 'Combat Power',
+        statKills: 'Total Kills',
+        addFriendTitle: '➕ Add Galactic Friend',
+        addFriendDesc: 'Search by registered email or commander nickname to send a friend request:',
+        btnSearch: 'Search',
+        friendReqTitle: '📩 Friend Requests',
+        myFriendsTitle: '👥 My Friend Fleet',
+        btnRefreshSmall: '↻ Refresh',
+        navHome: 'Home',
+        navGuide: 'Guides',
+        navRank: 'Rank',
+        navMe: 'Profile',
+        emailPh: 'Commander email',
+        pwdPh: 'Password (min 6 chars)',
+        friendPh: 'Search email or nickname...'
+      }
+    };
+
+    function setLang(lang) {
+      if (!I18N[lang]) lang = 'zh-CN';
+      currentLang = lang;
+      localStorage.setItem('starwar_portal_lang', lang);
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.getElementById('portalEmail').placeholder = dict.emailPh;
+      document.getElementById('portalPwd').placeholder = dict.pwdPh;
+      document.getElementById('friendSearchInput').placeholder = dict.friendPh;
+    }
+
+    // ==================== 2. 可编辑官网数据与 s2026014 管理员后台 ====================
+    const DEFAULT_PORTAL_DATA = {
+      heroTag: '✦ 最新大版本 · MAJOR v2.5',
+      heroTitle: '星际战争晋升模拟器 · 官方指挥中心',
+      heroDesc: '「无尽深渊模式」现已正式实装！通关全部 120 关并达到最高指挥官 20⭐ 即可解锁无尽挑战，大厅与第 20 星系双入口随时出击！',
+      roadmap: [
+        {
+          badge: 'LIVE · v2.5 已上线',
+          title: '无尽深渊模式 (Endless Abyss)',
+          desc: '通关全部 120 关且达到最高指挥官 20⭐ 解锁。每 5 波挑战首领并按层数无限进化，掉落钻石与暗物质。'
+        },
+        {
+          badge: 'LIVE · v2.0 已上线',
+          title: '星际轮回 · 跨世重生飞升',
+          desc: '达到最高指挥官 50⭐ 开启轮回重生，获取永久暗物质神力并强化基础攻击、金币与起步军衔。'
+        },
+        {
+          badge: 'NEXT · v3.0 规划中',
+          title: '星际同盟战与旗舰皮肤涂装',
+          desc: '支持同盟成员集结攻打超巨型星系母舰，解锁传说级离子尾焰与专属指挥官徽章。'
+        }
+      ],
+      guides: [
+        {
+          badge: '新手必看 · 晋升速通',
+          title: '如何快速从列兵五晋升至最高指挥官？',
+          steps: [
+            '前期优先升级【高能粒子主炮】与【超频冷却装填器】，击杀效率翻倍后挂机金币暴涨。',
+            '军衔每升一阶都会永久提升基础属性与金币倍率，并解锁更多僚机编制名额。'
+          ]
+        },
+        {
+          badge: '巅峰进阶 · 轮回与无尽深渊',
+          title: '如何解锁并冲击无尽深渊高层波次？',
+          steps: [
+            '先推完主线全部 120 关并将军衔提升至最高指挥官 20⭐，即可在大厅或第 20 星系旁进入无尽深渊。',
+            '建议保留【轨道轰炸】在每 5 波首领进场瞬间齐射，快速破盾并稳定收割暗物质碎片。'
+          ]
+        }
+      ]
+    };
+
+    let portalData = JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA));
+    let draftData = null;
+
+    function isPortalAdmin() {
+      if (!currentUser || !currentUser.email) return false;
+      return currentUser.email.toLowerCase().startsWith('s2026014');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderPortalContent() {
+      document.getElementById('heroTag').textContent = portalData.heroTag;
+      document.getElementById('heroTitle').textContent = portalData.heroTitle;
+      document.getElementById('heroDesc').textContent = portalData.heroDesc;
+
+      const rGrid = document.getElementById('roadmapGrid');
+      rGrid.innerHTML = (portalData.roadmap || []).map(item => `
+        <div class="card">
+          <span class="badge-ver">${escapeHtml(item.badge)}</span>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.desc)}</p>
+        </div>
+      `).join('');
+
+      const gList = document.getElementById('guideList');
+      gList.innerHTML = (portalData.guides || []).map(g => `
+        <div class="card">
+          <span class="badge-ver">${escapeHtml(g.badge)}</span>
+          <h3>${escapeHtml(g.title)}</h3>
+          <ul class="guide-steps">
+            ${(g.steps || []).map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    async function loadPortalContent() {
+      // 1. 先读取本地缓存保证秒开
+      try {
+        const localRaw = localStorage.getItem('starwar_portal_content');
+        if (localRaw) portalData = Object.assign({}, DEFAULT_PORTAL_DATA, JSON.parse(localRaw));
+      } catch (e) {}
+      renderPortalContent();
+
+      // 2. 再尝试从 Supabase portal_config 表同步全服最新配置
+      try {
+        const { data, error } = await sb
+          .from('portal_config')
+          .select('data')
+          .eq('id', 'main')
+          .maybeSingle();
+        if (!error && data && data.data) {
+          portalData = Object.assign({}, DEFAULT_PORTAL_DATA, data.data);
+          localStorage.setItem('starwar_portal_content', JSON.stringify(portalData));
+          renderPortalContent();
+        }
+      } catch (e) {}
+    }
+
+    function openPortalEditor() {
+      if (!isPortalAdmin()) return;
+      draftData = JSON.parse(JSON.stringify(portalData));
+      document.getElementById('editHeroTag').value = draftData.heroTag || '';
+      document.getElementById('editHeroTitle').value = draftData.heroTitle || '';
+      document.getElementById('editHeroDesc').value = draftData.heroDesc || '';
+      document.getElementById('editorStatusMsg').textContent = '';
+      renderEditorLists();
+      document.getElementById('portalEditorModal').classList.add('open');
+    }
+
+    function closePortalEditor() {
+      document.getElementById('portalEditorModal').classList.remove('open');
+    }
+
+    function renderEditorLists() {
+      const rBox = document.getElementById('editRoadmapContainer');
+      rBox.innerHTML = draftData.roadmap.map((item, idx) => `
+        <div style="background:rgba(2,6,23,0.7); border:1px solid rgba(148,163,184,0.2); border-radius:10px; padding:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.75rem; color:#fbbf24; font-weight:700;">规划 #${idx + 1}</span>
+            <button class="btn-danger" style="padding:3px 8px; font-size:0.7rem;" onclick="removeRoadmapDraft(${idx})">删除</button>
+          </div>
+          <input class="input-box" style="margin-bottom:6px;" placeholder="阶段标签 (如 LIVE · v2.5)" value="${escapeHtml(item.badge)}" oninput="draftData.roadmap[${idx}].badge=this.value" />
+          <input class="input-box" style="margin-bottom:6px;" placeholder="大方向标题" value="${escapeHtml(item.title)}" oninput="draftData.roadmap[${idx}].title=this.value" />
+          <textarea class="textarea-box" style="min-height:56px;" placeholder="详细内容说明" oninput="draftData.roadmap[${idx}].desc=this.value">${escapeHtml(item.desc)}</textarea>
+        </div>
+      `).join('');
+
+      const gBox = document.getElementById('editGuideContainer');
+      gBox.innerHTML = draftData.guides.map((g, idx) => `
+        <div style="background:rgba(2,6,23,0.7); border:1px solid rgba(148,163,184,0.2); border-radius:10px; padding:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.75rem; color:#38bdf8; font-weight:700;">攻略 #${idx + 1}</span>
+            <button class="btn-danger" style="padding:3px 8px; font-size:0.7rem;" onclick="removeGuideDraft(${idx})">删除</button>
+          </div>
+          <input class="input-box" style="margin-bottom:6px;" placeholder="攻略标签" value="${escapeHtml(g.badge)}" oninput="draftData.guides[${idx}].badge=this.value" />
+          <input class="input-box" style="margin-bottom:6px;" placeholder="攻略标题" value="${escapeHtml(g.title)}" oninput="draftData.guides[${idx}].title=this.value" />
+          <textarea class="textarea-box" style="min-height:64px;" placeholder="每行一条攻略要点" oninput="draftData.guides[${idx}].steps=this.value.split('\\n').filter(Boolean)">${escapeHtml((g.steps || []).join('\n'))}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function addRoadmapDraft() {
+      draftData.roadmap.push({ badge: 'NEW · 新规划', title: '新版本内容标题', desc: '在这里填写更新内容或大方向说明...' });
+      renderEditorLists();
+    }
+    function removeRoadmapDraft(idx) {
+      draftData.roadmap.splice(idx, 1);
+      renderEditorLists();
+    }
+    function addGuideDraft() {
+      draftData.guides.push({ badge: '新攻略', title: '攻略标题', steps: ['第一条实战建议', '第二条实战建议'] });
+      renderEditorLists();
+    }
+    function removeGuideDraft(idx) {
+      draftData.guides.splice(idx, 1);
+      renderEditorLists();
+    }
+
+    async function savePortalContent() {
+      if (!isPortalAdmin()) return;
+      draftData.heroTag = document.getElementById('editHeroTag').value.trim();
+      draftData.heroTitle = document.getElementById('editHeroTitle').value.trim();
+      draftData.heroDesc = document.getElementById('editHeroDesc').value.trim();
+
+      portalData = JSON.parse(JSON.stringify(draftData));
+      localStorage.setItem('starwar_portal_content', JSON.stringify(portalData));
+      renderPortalContent();
+
+      const statusEl = document.getElementById('editorStatusMsg');
+      statusEl.textContent = '正在同步至云端服务器...';
+
+      const { error } = await sb
+        .from('portal_config')
+        .upsert({ id: 'main', data: portalData, updated_at: new Date().toISOString() });
+
+      if (error) {
+        statusEl.style.color = '#fbbf24';
+        statusEl.textContent = '✅ 已在当前设备保存生效！（如需全服访客同步，请在 Supabase 执行建表 SQL）';
+      } else {
+        statusEl.style.color = '#34d399';
+        statusEl.textContent = '✅ 保存成功！已实时发布到全服官网！';
+        setTimeout(closePortalEditor, 900);
+      }
+    }
+
+    async function resetPortalContent() {
+      if (!confirm('确定恢复为默认官网内容吗？')) return;
+      portalData = JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA));
+      localStorage.setItem('starwar_portal_content', JSON.stringify(portalData));
+      renderPortalContent();
+      await sb.from('portal_config').upsert({ id: 'main', data: portalData, updated_at: new Date().toISOString() });
+      closePortalEditor();
+    }
+
+    // ==================== 3. 通用工具与标签切换 ====================
     function fmtNum(n) {
       n = Number(n) || 0;
       if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T';
@@ -332,7 +705,7 @@
       if (tabName === 'me' && currentUser) loadProfileAndFriends();
     }
 
-    // ==================== 真实登录状态同步 ====================
+    // ==================== 4. 真实登录状态同步 ====================
     async function initPortalAuth() {
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session?.user || null;
@@ -347,11 +720,18 @@
     function renderAuthState() {
       const guestCard = document.getElementById('me-guest-card');
       const userArea = document.getElementById('me-user-area');
+      const adminBar = document.getElementById('adminQuickBar');
+      const meAdminBtn = document.getElementById('meAdminEditBtn');
+      const adminFlag = isPortalAdmin();
+
+      adminBar.style.display = adminFlag ? 'flex' : 'none';
+      if (meAdminBtn) meAdminBtn.style.display = adminFlag ? 'inline-block' : 'none';
+
       if (currentUser) {
         guestCard.style.display = 'none';
         userArea.style.display = 'block';
         const nick = getNickname(currentUser);
-        document.getElementById('me-name').textContent = nick;
+        document.getElementById('me-name').textContent = nick + (adminFlag ? ' 👑' : '');
         document.getElementById('me-email').textContent = currentUser.email || '☁️ 已连接云端';
         document.getElementById('me-avatar').textContent = nick.slice(0, 1).toUpperCase();
         loadProfileAndFriends();
@@ -388,7 +768,7 @@
       renderAuthState();
     }
 
-    // ==================== 个人真实战绩 + 好友系统 ====================
+    // ==================== 5. 个人真实战绩 + 好友系统 ====================
     async function loadProfileAndFriends() {
       if (!currentUser) return;
       const { data: lbRow } = await sb
@@ -417,7 +797,7 @@
 
       const { data, error } = await sb.rpc('search_commander', { keyword: kw });
       if (error) {
-        resBox.innerHTML = `<div style="font-size:0.82rem; color:#fda4af;">搜索出错（请确认已在 Supabase 执行建表 SQL）：${error.message}</div>`;
+        resBox.innerHTML = `<div style="font-size:0.82rem; color:#fda4af;">搜索出错：${error.message}</div>`;
         return;
       }
       if (!data || !data.length) {
@@ -465,7 +845,6 @@
       const incoming = rows.filter(r => r.status === 'pending' && r.addressee_id === currentUser.id);
       const accepted = rows.filter(r => r.status === 'accepted');
 
-      // 徽章提示
       const badge = document.getElementById('navFriendBadge');
       if (incoming.length > 0) {
         badge.textContent = incoming.length;
@@ -474,7 +853,6 @@
         badge.style.display = 'none';
       }
 
-      // 渲染收到的申请
       const reqCard = document.getElementById('friendRequestsCard');
       const reqList = document.getElementById('friendRequestsList');
       if (incoming.length > 0) {
@@ -495,7 +873,6 @@
         reqCard.style.display = 'none';
       }
 
-      // 渲染已通过好友
       document.getElementById('friendCount').textContent = accepted.length;
       const fList = document.getElementById('friendsList');
       if (!accepted.length) {
@@ -533,7 +910,7 @@
       loadFriendsData();
     }
 
-    // ==================== 真实全服榜 + 好友排行榜 ====================
+    // ==================== 6. 真实全服榜 + 好友排行榜 ====================
     function switchRankMode(mode) {
       rankMode = mode;
       document.getElementById('rankTabGlobal').classList.toggle('active', mode === 'global');
@@ -645,6 +1022,8 @@
     resize();
     animate();
 
+    setLang(currentLang);
+    loadPortalContent();
     initPortalAuth();
   </script>
 </body>
