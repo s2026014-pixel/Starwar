@@ -690,6 +690,7 @@
       localStorage.setItem('starwar_portal_content', JSON.stringify(portalData));
       localStorage.setItem('starwar_portal_custom_flag', '1');
       renderPortalContent();
+      closePortalEditor();
 
       const statusEl = document.getElementById('editorStatusMsg');
       statusEl.textContent = '正在同步至云端服务器...';
