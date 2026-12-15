@@ -5103,27 +5103,26 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
     setInterval(injectEndlessButton, 1000);
 
     // 检查是否已肃清全部战区（主线120关全部通关）
-    game.hasClearedAllZones = function() {
-      if (!this.state) return false;
-      const maxCleared = Number(this.state.maxStage || this.state.highestStage || this.state.stage || 1);
-      const totalZones = Array.isArray(this.zones) ? this.zones.length : 12;
-      const curZone = Number(this.state.zoneIdx || this.state.currentZone || 0);
-      if (this.state.allZonesCleared === true) return true;
-      if (maxCleared > 120) return true;
-      if (maxCleared === 120 && (this.state.bossDefeated120 === true || Number(this.state.wave || 1) > 10)) return true;
-      if (curZone >= totalZones) return true;
-      return false;
-    };
+game.hasClearedAllZones = function() {
+    if (!this.state) return false;
+    if (this.state.allZonesCleared === true) return true;
+    const sIdx = Number(this.state.sectorIdx ?? this.state.currentSector ?? this.state.zoneIdx ?? 0);
+    const clearedList = Array.isArray(this.state.clearedSectors) ? this.state.clearedSectors : [];
+    const maxCleared = Number(this.state.maxStage || this.state.highestStage || this.state.stage || 0);
+    if (clearedList.includes(119) || clearedList.length >= 120) return true;
+    if (sIdx >= 119 && (this.sectorCleared || this.state.sectorCleared || Number(this.state.wave || 1) >= 5)) return true;
+    if (maxCleared >= 120) return true;
+    return false;
+};
 
-    // 检查是否达到最高指挥官 20⭐
-    game.hasSupreme20Stars = function() {
-      if (typeof this.getSupremeStars === 'function') {
-        return this.getSupremeStars() >= 20;
-      }
-      const rIdx = Number(this.state?.rankIdx || 0);
-      return rIdx >= 109; // 90 起为 1⭐，109 为 20⭐
-    };
-
+// 检查是否达到最高指挥官 20⭐
+game.hasSupreme20Stars = function() {
+    if (typeof this.getSupremeStars === 'function' && this.getSupremeStars() >= 20) {
+        return true;
+    }
+    const rIdx = Number(this.state?.rankIdx || 0);
+    return rIdx >= 64; // 45 起为 1⭐，64 即为 20⭐
+};
     game.canEnterEndless = function() {
       return this.hasClearedAllZones() && this.hasSupreme20Stars();
     };
