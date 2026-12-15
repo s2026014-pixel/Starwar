@@ -4786,13 +4786,14 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
         friendsBtn.parentNode.insertBefore(btn, friendsBtn.nextSibling);
       }
 
-      if (!document.getElementById('hudRebirthBtn')) {
+      const bossRushBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('提前挑战首领'));
+      if (bossRushBtn && !document.getElementById('hudRebirthBtn')) {
         const hudBtn = document.createElement('button');
         hudBtn.id = 'hudRebirthBtn';
         hudBtn.onclick = () => game.openRebirthModal();
-        hudBtn.className = 'fixed bottom-24 right-3 z-30 px-3 py-2 rounded-2xl bg-fuchsia-950/85 hover:bg-fuchsia-900 border border-fuchsia-400/60 text-fuchsia-200 font-bold text-xs shadow-lg backdrop-blur-md flex items-center gap-1.5 cursor-pointer';
-        hudBtn.innerHTML = `<span>🧬</span><span>重生</span>`;
-        document.body.appendChild(hudBtn);
+        hudBtn.className = 'ml-2 px-3 py-1.5 rounded-xl bg-fuchsia-950/90 hover:bg-fuchsia-800 border border-fuchsia-400/60 text-xs font-bold text-fuchsia-200 shadow-lg transition cursor-pointer inline-flex items-center gap-1';
+        hudBtn.innerHTML = '<span>🧬</span><span>重生</span>';
+        bossRushBtn.parentNode.insertBefore(hudBtn, bossRushBtn.nextSibling);
       }
     }
     injectRebirthButtons();
@@ -5070,22 +5071,35 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
     }
     ensureEndlessState();
 
-    // 在大厅按钮排自动注入 [♾️ 无尽] 按钮
+    // 同时在【大厅按钮排】和【星系战区第20星系旁边】注入 [♾️ 无尽] 按钮
     function injectEndlessButton() {
+      // 1. 大厅入口按钮（排在「🧬 重生」按钮右边）
       const rebirthBtn = document.getElementById('lobbyRebirthBtn') || document.querySelector('button[onclick*="openRebirthModal"]');
       if (rebirthBtn && !document.getElementById('lobbyEndlessBtn')) {
-        const btn = document.createElement('button');
-        btn.id = 'lobbyEndlessBtn';
-        btn.onclick = () => game.openEndlessModal();
-        btn.className = 'w-20 sm:w-24 h-20 glass-panel hover:bg-rose-950/45 border border-rose-500/50 hover:border-rose-400 rounded-2xl flex flex-col items-center justify-center gap-1 transition cursor-pointer sci-btn group shrink-0';
-        btn.innerHTML = `
+        const lobbyBtn = document.createElement('button');
+        lobbyBtn.id = 'lobbyEndlessBtn';
+        lobbyBtn.onclick = () => game.openEndlessModal();
+        lobbyBtn.className = 'w-20 sm:w-24 h-20 glass-panel hover:bg-rose-950/45 border border-rose-500/50 hover:border-rose-400 rounded-2xl flex flex-col items-center justify-center gap-1 transition cursor-pointer sci-btn group shrink-0';
+        lobbyBtn.innerHTML = `
           <span class="text-2xl group-hover:scale-110 transition">♾️</span>
           <span class="text-xs font-bold text-rose-200">无尽</span>
         `;
-        rebirthBtn.parentNode.insertBefore(btn, rebirthBtn.nextSibling);
+        rebirthBtn.parentNode.insertBefore(lobbyBtn, rebirthBtn.nextSibling);
+      }
+
+      // 2. 星系战区面板入口按钮（排在「第20星系」按钮旁边）
+      const zone20Btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === '第20星系');
+      if (zone20Btn && !document.getElementById('zonePanelEndlessBtn')) {
+        const zoneBtn = document.createElement('button');
+        zoneBtn.id = 'zonePanelEndlessBtn';
+        zoneBtn.onclick = () => game.openEndlessModal();
+        zoneBtn.className = 'ml-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-rose-600/90 to-orange-500/90 hover:from-rose-500 hover:to-orange-400 border border-rose-300/60 text-xs font-black text-white shadow-md shadow-rose-950/50 transition cursor-pointer inline-flex items-center gap-1 shrink-0';
+        zoneBtn.innerHTML = '<span>♾️</span><span>无尽</span>';
+        zone20Btn.parentNode.insertBefore(zoneBtn, zone20Btn.nextSibling);
       }
     }
     injectEndlessButton();
+    setInterval(injectEndlessButton, 1000);
 
     // 检查是否已肃清全部战区（主线120关全部通关）
     game.hasClearedAllZones = function() {
