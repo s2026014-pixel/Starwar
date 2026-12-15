@@ -475,6 +475,7 @@
       document.getElementById('portalEmail').placeholder = dict.emailPh;
       document.getElementById('portalPwd').placeholder = dict.pwdPh;
       document.getElementById('friendSearchInput').placeholder = dict.friendPh;
+      if (typeof renderPortalContent === 'function') renderPortalContent();
     }
 
     // ==================== 2. 可编辑官网数据与 s2026014 管理员后台 ====================
@@ -535,13 +536,48 @@
         .replace(/"/g, '&quot;');
     }
 
+    const DEFAULT_PORTAL_I18N = {
+      'zh-CN': DEFAULT_PORTAL_DATA,
+      'zh-TW': {
+        heroTag: '✦ 最新大版本 · MAJOR v2.5',
+        heroTitle: '星際戰爭晉升模擬器 · 官方指揮中心',
+        heroDesc: '「無盡深淵模式」現已正式實裝！通關全部 120 關並達到最高指揮官 20⭐ 即可解鎖無盡挑戰，大廳與第 20 星系雙入口隨時出擊！',
+        roadmap: [
+          { badge: 'LIVE · v2.5 已上線', title: '無盡深淵模式 (Endless Abyss)', desc: '通關全部 120 關且達到最高指揮官 20⭐ 解鎖。每 5 波挑戰首領並按層數無限進化，掉落鑽石與暗物質。' },
+          { badge: 'LIVE · v2.0 已上線', title: '星際輪迴 · 跨世重生飛升', desc: '達到最高指揮官 50⭐ 開啟輪迴重生，獲取永久暗物質神力並強化基礎攻擊、金幣與起步軍銜。' },
+          { badge: 'NEXT · v3.0 規劃中', title: '星際同盟戰與旗艦皮膚塗裝', desc: '支持同盟成員集結攻打超巨型星系母艦，解鎖傳說級離子尾焰與專屬指揮官徽章。' }
+        ],
+        guides: [
+          { badge: '新手必看 · 晉升速通', title: '如何快速從列兵五晉升至最高指揮官？', steps: ['前期優先升級【高能粒子主炮】與【超頻冷卻裝填器】，擊殺效率翻倍後掛機金幣暴漲。', '軍銜每升一階都會永久提升基礎屬性與金幣倍率，並解鎖更多僚機編制名額。'] },
+          { badge: '巔峰進階 · 輪迴與無盡深淵', title: '如何解鎖並衝擊無盡深淵高層波次？', steps: ['先推完主線全部 120 關並將軍銜提升至最高指揮官 20⭐，即可在大廳或第 20 星系旁進入無盡深淵。', '建議保留【軌道轟炸】在每 5 波首領進場瞬間齊射，快速破盾並穩定收割暗物質碎片。'] }
+        ]
+      },
+      'en': {
+        heroTag: '✦ LATEST RELEASE · MAJOR v2.5',
+        heroTitle: 'STARWAR Ascension Simulator · Command Center',
+        heroDesc: 'Endless Abyss Mode is now live! Clear all 120 stages and reach Supreme Commander 20⭐ to unlock infinite waves from both the Lobby and Sector 20.',
+        roadmap: [
+          { badge: 'LIVE · v2.5 Released', title: 'Endless Abyss Mode', desc: 'Unlocked after clearing Stage 120 and reaching Supreme Commander 20⭐. Face evolving bosses every 5 waves for Diamonds and Dark Matter.' },
+          { badge: 'LIVE · v2.0 Released', title: 'Galactic Rebirth & Ascension', desc: 'Reach Supreme Commander 50⭐ to perform Rebirth, earning permanent Dark Matter perks for ATK, Gold, and Starting Rank.' },
+          { badge: 'NEXT · v3.0 Planned', title: 'Alliance Raids & Flagship Skins', desc: 'Team up with alliance commanders to defeat colossal sector motherships and unlock legendary thruster trails.' }
+        ],
+        guides: [
+          { badge: 'Beginner · Fast Promotion', title: 'How to quickly rank up from Private V to Supreme Commander?', steps: ['Prioritize upgrading [High-Energy Particle Cannon] and [Overclocked Cooler] early on to double kill speed and idle gold income.', 'Every rank promotion permanently boosts base stats, gold multipliers, and wingman fleet capacity.'] },
+          { badge: 'Endgame · Rebirth & Endless Abyss', title: 'How to unlock and push high waves in Endless Abyss?', steps: ['Clear all 120 campaign stages and reach Supreme Commander 20⭐ to enter Endless Abyss via the Lobby or Sector 20.', 'Save [Orbital Bombardment] for every 5th-wave Boss spawn to shatter shields instantly and farm Dark Matter shards.'] }
+        ]
+      }
+    };
+
     function renderPortalContent() {
-      document.getElementById('heroTag').textContent = portalData.heroTag;
-      document.getElementById('heroTitle').textContent = portalData.heroTitle;
-      document.getElementById('heroDesc').textContent = portalData.heroDesc;
+      const hasCustom = Boolean(localStorage.getItem('starwar_portal_custom_flag'));
+      const activeData = hasCustom ? portalData : (DEFAULT_PORTAL_I18N[currentLang] || portalData);
+
+      document.getElementById('heroTag').textContent = activeData.heroTag;
+            document.getElementById('heroTitle').textContent = activeData.heroTitle;
+      document.getElementById('heroDesc').textContent = activeData.heroDesc;
 
       const rGrid = document.getElementById('roadmapGrid');
-      rGrid.innerHTML = (portalData.roadmap || []).map(item => `
+      rGrid.innerHTML = (activeData.roadmap || []).map(item => `
         <div class="card">
           <span class="badge-ver">${escapeHtml(item.badge)}</span>
           <h3>${escapeHtml(item.title)}</h3>
@@ -550,7 +586,7 @@
       `).join('');
 
       const gList = document.getElementById('guideList');
-      gList.innerHTML = (portalData.guides || []).map(g => `
+      gList.innerHTML = (activeData.guides || []).map(g => `
         <div class="card">
           <span class="badge-ver">${escapeHtml(g.badge)}</span>
           <h3>${escapeHtml(g.title)}</h3>
@@ -652,6 +688,7 @@
 
       portalData = JSON.parse(JSON.stringify(draftData));
       localStorage.setItem('starwar_portal_content', JSON.stringify(portalData));
+      localStorage.setItem('starwar_portal_custom_flag', '1');
       renderPortalContent();
 
       const statusEl = document.getElementById('editorStatusMsg');
@@ -674,6 +711,7 @@
     async function resetPortalContent() {
       if (!confirm('确定恢复为默认官网内容吗？')) return;
       portalData = JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA));
+      localStorage.removeItem('starwar_portal_custom_flag');
       localStorage.setItem('starwar_portal_content', JSON.stringify(portalData));
       renderPortalContent();
       await sb.from('portal_config').upsert({ id: 'main', data: portalData, updated_at: new Date().toISOString() });
