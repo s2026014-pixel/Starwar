@@ -4258,9 +4258,12 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                         return;
                     }
 
-                    const curSectorGalaxy = SECTORS[this.state.sectorIdx] ? SECTORS[this.state.sectorIdx].galaxyId : 0;
-                    if (this.selectedGalaxyTab === undefined || this._lastTrackedSectorIdx !== this.state.sectorIdx) {
+                      const curSectorGalaxy = SECTORS[this.state.sectorIdx] ? SECTORS[this.state.sectorIdx].galaxyId : 0;
+                    if (window._savedGalaxyTab !== undefined && this._lastTrackedSectorIdx === this.state.sectorIdx) {
+                        this.selectedGalaxyTab = window._savedGalaxyTab;
+                    } else if (this.selectedGalaxyTab === undefined || this._lastTrackedSectorIdx !== this.state.sectorIdx) {
                         this.selectedGalaxyTab = curSectorGalaxy;
+                        window._savedGalaxyTab = curSectorGalaxy;
                         this._lastTrackedSectorIdx = this.state.sectorIdx;
                     }
                     const prevTabsEl = document.getElementById('galaxyTabsBar');
@@ -4269,7 +4272,7 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                     const gTabs = `<div id="galaxyTabsBar" class="flex gap-1.5 overflow-x-auto pb-2 mb-2 border-b border-slate-800/80">` +
                         GALAXIES.map(g => {
                             const activeG = this.selectedGalaxyTab === g.id;
-                            return `<button data-gid="${g.id}" onclick="game.selectedGalaxyTab=${g.id};game.renderTabContent();" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold transition ${activeG ? 'bg-cyan-500 text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'}">${g.shortName || `第${g.id + 1}星系`}</button>`;
+                            return `<button data-gid="${g.id}" onclick="game.selectedGalaxyTab=${g.id};window._savedGalaxyTab=${g.id};game.renderTabContent();" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold transition ${activeG ? 'bg-cyan-500 text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'}">第${g.id + 1}星系</button>`;
                         }).join('') + `</div>`;
                     const curGalaxy = GALAXIES[this.selectedGalaxyTab] || GALAXIES[0];
                     const gHeader = `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 mb-2 flex items-center justify-between text-xs">
