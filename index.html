@@ -5336,23 +5336,88 @@ game.hasSupreme20Stars = function() {
         this.updateEndlessHud();
     };
 
-    game.updateEndlessHud = function() {
+    game.renderEndlessSidePanel = function() {
         const r = this.endlessRun;
-        const iconEl = document.getElementById('endlessHudIcon');
-        const titleEl = document.getElementById('endlessHudTitle');
-        const statusEl = document.getElementById('endlessHudStatus');
-        if (!statusEl) return;
+        let panel = document.getElementById('endlessSidePanel');
+        const tabContent = document.getElementById('tabContent') || document.querySelector('#zonePanelEndlessBtn')?.closest('.glass-panel, [class*="overflow-y"]');
 
-        if (iconEl) iconEl.textContent = r.enemyIcon;
-        if (titleEl) {
-            titleEl.textContent = `第 ${r.wave} 波 · ${r.enemyName}`;
-            titleEl.className = r.isBoss
-                ? 'text-[10px] text-amber-300 font-black truncate'
-                : 'text-[10px] text-rose-300 font-bold truncate';
+        if (!this.abyssMode || !r?.active) {
+            if (panel) panel.remove();
+            if (tabContent) {
+                Array.from(tabContent.children).forEach(el => {
+                    if (el.id !== 'endlessSidePanel') el.style.display = '';
+                });
+            }
+            return;
         }
-        statusEl.textContent = r.isBoss
-            ? `首领降临中 · 已击破 ${r.kills} 敌舰`
-            : `波次进度 ${this.waveKills}/${this.waveTarget} · 已击破 ${r.kills} 敌舰`;
+
+        if (tabContent) {
+            Array.from(tabContent.children).forEach(el => {
+                if (el.id !== 'endlessSidePanel') el.style.display = 'none';
+            });
+            if (!panel) {
+                panel = document.createElement('div');
+                panel.id = 'endlessSidePanel';
+                panel.className = 'p-4 space-y-3 bg-gradient-to-b from-rose-950/60 via-slate-900/90 to-slate-950/95 rounded-2xl border border-rose-500/40 shadow-xl';
+                tabContent.prepend(panel);
+            }
+
+            const pct = r.isBoss ? 100 : Math.min(100, Math.round((this.waveKills / Math.max(1, this.waveTarget)) * 100));
+            const nextBossWave = Math.ceil(r.wave / 5) * 5;
+            panel.innerHTML = `
+                <div class="flex items-center justify-between border-b border-rose-500/30 pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">${r.enemyIcon}</span>
+                        <div>
+                            <div class="text-sm font-black text-rose-300">∞ 无尽深渊 · 第 ${r.wave} 波</div>
+                            <div class="text-[11px] text-slate-400">${r.enemyName}</div>
+                        </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">
+                        ${r.isBoss ? '首领决战' : `距首领 ${nextBossWave - r.wave} 波`}
+                    </span>
+                </div>
+
+                <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60 space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-300 font-bold">${r.isBoss ? '当前首领状态' : '本波歼灭进度'}</span>
+                        <span class="text-amber-300 font-black">${r.isBoss ? '全力集火中' : `${this.waveKills} / ${this.waveTarget}`}</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-200" style="width:${pct}%"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+                        <div class="text-[10px] text-slate-400">本次击破</div>
+                        <div class="text-sm font-black text-white mt-0.5">${r.kills} 艘</div>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+                        <div class="text-[10px] text-slate-400">本局暗物质</div>
+                        <div class="text-sm font-black text-purple-300 mt-0.5">+${r.dmEarned} 🌌</div>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+                        <div class="text-[10px] text-slate-400">历史最高</div>
+                        <div class="text-sm font-black text-amber-300 mt-0.5">第 ${this.state.endlessBestWave || 0} 波</div>
+                    </div>
+                </div>
+
+                <div class="text-[11px] text-rose-200/80 bg-rose-950/40 border border-rose-500/20 rounded-xl px-3 py-2 leading-relaxed">
+                    ⚠️ 深渊法则：每波敌人强化 <span class="text-amber-300 font-bold">+18%</span>，禁止紧急复活，战舰损毁或主动撤离即刻结算。
+                </div>
+
+                <button onclick="game.exitEndlessMode(true)" class="w-full py-2.5 rounded-xl text-xs font-black text-white bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 shadow-lg shadow-rose-950/50 transition">
+                    🚪 主动结算并撤出深渊
+                </button>
+            `;
+        }
+    };
+
+    game.updateEndlessHud = function() {
+        const banner = document.getElementById('endlessHudBanner');
+        if (banner) banner.classList.add('hidden');
+        this.renderEndlessSidePanel();
     };
 
     game.startEndlessMode = function() {
@@ -5362,7 +5427,8 @@ game.hasSupreme20Stars = function() {
             return;
         }
         document.getElementById('endlessModalOverlay').classList.add('hidden');
-        document.getElementById('endlessHudBanner').classList.remove('hidden');
+        const banner = document.getElementById('endlessHudBanner');
+        if (banner) banner.classList.add('hidden');
 
         const r = this.endlessRun;
         if (r.timer) { clearInterval(r.timer); r.timer = null; }
@@ -5386,7 +5452,7 @@ game.hasSupreme20Stars = function() {
 
         this.spawnEndlessWave(1);
         this.updateHeaderHUD();
-        this.showToast('∞ 已潜入无尽深渊！真画布波次交火开启，战舰损毁即结算退出！');
+        this.showToast('∞ 已潜入无尽深渊！右侧已切换为深渊实时战况面板！');
     };
 
     game.exitEndlessMode = function(showSummary) {
@@ -5398,7 +5464,9 @@ game.hasSupreme20Stars = function() {
             clearInterval(r.timer);
             r.timer = null;
         }
-        document.getElementById('endlessHudBanner').classList.add('hidden');
+        const banner = document.getElementById('endlessHudBanner');
+        if (banner) banner.classList.add('hidden');
+        this.renderEndlessSidePanel();
 
         this.bossActive = false;
         this.sectorCleared = false;
@@ -5414,6 +5482,7 @@ game.hasSupreme20Stars = function() {
         this.player.invulnTimer = 2.0;
         this.recalculateStats(true);
         this.updateHeaderHUD();
+        if (typeof this.renderTabContent === 'function') this.renderTabContent();
         this.saveState();
 
         if (showSummary) {
