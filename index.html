@@ -4047,20 +4047,27 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                 document.getElementById('xpBar').style.width = '100%';
             }
 
-            document.getElementById('goldText').textContent = this.formatNumber(this.state.gold);
-            document.getElementById('powerText').textContent = this.formatNumber(this.getCombatPower());
-            document.getElementById('sectorNameText').textContent = sector.name;
+                document.getElementById('goldText').textContent = this.formatNumber(this.state.gold);
+                document.getElementById('powerText').textContent = this.formatNumber(this.getCombatPower());
+                if (this.abyssMode && this.endlessRun?.active) {
+                    const r = this.endlessRun;
+                    document.getElementById('sectorNameText').textContent = `∞ 无尽深渊 · ${r.enemyName}`;
+                    document.getElementById('waveText').textContent = r.isBoss
+                        ? `WAVE ${r.wave} · 深渊首领决战`
+                        : `WAVE ${r.wave} (${this.waveKills}/${this.waveTarget}) · 击破 ${r.kills}`;
+                } else {
+                    document.getElementById('sectorNameText').textContent = sector.name;
 
-            if (this.sectorCleared) {
-                document.getElementById('waveText').textContent = '战区已肃清 ✓';
-            } else if (this.endlessMode) {
-                document.getElementById('waveText').textContent = '♾️ 无尽巡逻中 · 刷经验攒军衔';
-            } else if (this.wave > WAVES_PER_SECTOR || this.bossActive) {
-                document.getElementById('waveText').textContent = 'WAVE 6/6 · 首领决战';
-            } else {
-                document.getElementById('waveText').textContent = `WAVE ${this.wave}/${WAVES_PER_SECTOR} (${this.waveKills}/${this.waveTarget})`;
-            }
-
+                    if (this.sectorCleared) {
+                        document.getElementById('waveText').textContent = '战区已肃清 ✓';
+                    } else if (this.endlessMode) {
+                        document.getElementById('waveText').textContent = '∞ 无尽巡逻中 · 刷经验攒军衔';
+                    } else if (this.wave > WAVES_PER_SECTOR || this.bossActive) {
+                        document.getElementById('waveText').textContent = 'WAVE 6/6 · 首领决战';
+                    } else {
+                        document.getElementById('waveText').textContent = `WAVE ${this.wave}/${WAVES_PER_SECTOR} (${this.waveKills}/${this.waveTarget})`;
+                    }
+                }
             this.updatePlayerBars();
         }
 
@@ -4198,45 +4205,112 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                         </div>
                     `;
                 }).join('');
-        } else if (this.activeTab === 'sectors') {
-            if (this.selectedGalaxyTab === undefined) {
-                this.selectedGalaxyTab = SECTORS[this.state.sectorIdx] ? SECTORS[this.state.sectorIdx].galaxyId : 0;
-            }
-            const gTabs = `<div class="flex gap-1.5 overflow-x-auto pb-2 mb-2 border-b border-slate-800/80">` +
-                GALAXIES.map(g => {
-                    const activeG = this.selectedGalaxyTab === g.id;
-                    return `<button onclick="game.selectedGalaxyTab=${g.id};game.renderTabContent();" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${activeG ? 'bg-cyan-500 text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'}">第${g.id + 1}星系</button>`;
-                }).join('') + `</div>`;
-            const curGalaxy = GALAXIES[this.selectedGalaxyTab] || GALAXIES[0];
-            const gHeader = `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 mb-2 flex items-center justify-between text-xs">
-                <div><span class="font-bold" style="color:${curGalaxy.themeColor}">${curGalaxy.name}</span><span class="text-slate-400 ml-2 text-[11px]">${curGalaxy.sub}</span></div>
-                <span class="text-[11px] text-slate-400">6 战区</span>
-            </div>`;
-            box.innerHTML = gTabs + gHeader + SECTORS.filter(s => s.galaxyId === this.selectedGalaxyTab).map(s => {
-                const reqIdx = s.reqRankIdx !== undefined ? s.reqRankIdx : 0;
-                const unlocked = this.state.rankIdx >= reqIdx;
-                const reqLabel = s.reqRankTitle || (RANKS[reqIdx] ? RANKS[reqIdx].majorName : '更高军衔');
-                const isCurrent = this.state.sectorIdx === s.id;
-                const isCleared = this.state.clearedSectors.includes(s.id);
+                                } else if (this.activeTab === 'sectors') {
+                    if (this.abyssMode && this.endlessRun?.active) {
+                        const r = this.endlessRun;
+                        const pct = r.isBoss ? 100 : Math.min(100, Math.round((this.waveKills / Math.max(1, this.waveTarget)) * 100));
+                        const nextBossWave = Math.ceil(r.wave / 5) * 5;
+                        box.innerHTML = `
+                            <div class="p-4 space-y-3 bg-gradient-to-b from-rose-950/60 via-slate-900/95 to-slate-950 rounded-2xl border border-rose-500/40 shadow-xl">
+                                <div class="flex items-center justify-between border-b border-rose-500/30 pb-2.5">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-2xl">${r.enemyIcon}</span>
+                                        <div>
+                                            <div class="text-sm font-black text-rose-300">∞ 无尽深渊 · 第 ${r.wave} 波</div>
+                                            <div class="text-[11px] text-slate-400">${r.enemyName}</div>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">
+                                        ${r.isBoss ? '首领决战' : `距首领 ${nextBossWave - r.wave} 波`}
+                                    </span>
+                                </div>
+                                <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-700/60 space-y-1.5">
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-slate-300 font-bold">${r.isBoss ? '当前首领状态' : '本波歼灭进度'}</span>
+                                        <span class="text-amber-300 font-black">${r.isBoss ? '全力集火中' : `${this.waveKills} / ${this.waveTarget}`}</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-200" style="width:${pct}%"></div>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-center">
+                                    <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800">
+                                        <div class="text-[10px] text-slate-400">本次击破</div>
+                                        <div class="text-sm font-black text-white mt-0.5">${r.kills} 艘</div>
+                                    </div>
+                                    <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800">
+                                        <div class="text-[10px] text-slate-400">本局暗物质</div>
+                                        <div class="text-sm font-black text-purple-300 mt-0.5">+${r.dmEarned} 🌌</div>
+                                    </div>
+                                    <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800">
+                                        <div class="text-[10px] text-slate-400">历史最高</div>
+                                        <div class="text-sm font-black text-amber-300 mt-0.5">第 ${this.state.endlessBestWave || 0} 波</div>
+                                    </div>
+                                </div>
+                                <div class="text-[11px] text-rose-200/80 bg-rose-950/40 border border-rose-500/20 rounded-xl px-3 py-2 leading-relaxed">
+                                    ⚠️ 深渊法则：每波敌人强化 <span class="text-amber-300 font-bold">+18%</span>，禁止紧急复活，战舰损毁或主动撤离即刻结算。
+                                </div>
+                                <button onclick="game.exitEndlessMode(true)" class="w-full py-2.5 rounded-xl text-xs font-black text-white bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 shadow-lg shadow-rose-950/50 transition">
+                                    🚪 主动结算并撤出深渊
+                                </button>
+                            </div>
+                        `;
+                        return;
+                    }
 
-                return `
-                    <div class="bg-slate-900/85 border ${isCurrent ? 'border-purple-400' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-xs sm:text-sm text-white truncate">${s.name}</span>
-                                ${isCleared ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">已肃清</span>' : ''}
+                    const curSectorGalaxy = SECTORS[this.state.sectorIdx] ? SECTORS[this.state.sectorIdx].galaxyId : 0;
+                    if (this.selectedGalaxyTab === undefined || this._lastTrackedSectorIdx !== this.state.sectorIdx) {
+                        this.selectedGalaxyTab = curSectorGalaxy;
+                        this._lastTrackedSectorIdx = this.state.sectorIdx;
+                    }
+                    const prevTabsEl = document.getElementById('galaxyTabsBar');
+                    const savedScrollLeft = prevTabsEl ? prevTabsEl.scrollLeft : null;
+
+                    const gTabs = `<div id="galaxyTabsBar" class="flex gap-1.5 overflow-x-auto pb-2 mb-2 border-b border-slate-800/80">` +
+                        GALAXIES.map(g => {
+                            const activeG = this.selectedGalaxyTab === g.id;
+                            return `<button data-gid="${g.id}" onclick="game.selectedGalaxyTab=${g.id};game.renderTabContent();" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold transition ${activeG ? 'bg-cyan-500 text-slate-950 shadow' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'}">${g.shortName || `第${g.id + 1}星系`}</button>`;
+                        }).join('') + `</div>`;
+                    const curGalaxy = GALAXIES[this.selectedGalaxyTab] || GALAXIES[0];
+                    const gHeader = `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 mb-2 flex items-center justify-between text-xs">
+                        <div><span class="font-bold" style="color:${curGalaxy.themeColor}">${curGalaxy.name}</span><span class="text-slate-400 ml-2">${curGalaxy.desc || ''}</span></div>
+                        <span class="text-[11px] text-slate-400">6 战区</span>
+                    </div>`;
+                    box.innerHTML = gTabs + gHeader + SECTORS.filter(s => s.galaxyId === this.selectedGalaxyTab).map(s => {
+                        const reqIdx = s.reqRankIdx !== undefined ? s.reqRankIdx : 0;
+                        const unlocked = this.state.rankIdx >= reqIdx;
+                        const reqLabel = s.reqRankTitle || (RANKS[reqIdx] ? RANKS[reqIdx].majorName : '更高军衔');
+                        const isCurrent = this.state.sectorIdx === s.id;
+                        const isCleared = this.state.clearedSectors.includes(s.id);
+
+                        return `
+                            <div class="bg-slate-900/85 border ${isCurrent ? 'border-purple-400' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-xs sm:text-sm text-white truncate">${s.name}</span>
+                                        ${isCleared ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/30 shrink-0">已肃清</span>' : ''}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">
+                                        ${s.bossName ? `首领: <span class="text-rose-300">${s.bossName}</span> · ` : ''}赏金倍率 <span class="text-amber-300">${s.rewardMult}x</span>
+                                    </div>
+                                </div>
+                                <button onclick="game.selectSector(${s.id})" ${unlocked ? '' : 'disabled'}
+                                    class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${isCurrent ? 'bg-purple-600 text-white' : (unlocked ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed')}">
+                                    ${isCurrent ? '作战中' : (unlocked ? '跃迁出击' : `需${reqLabel}`)}
+                                </button>
                             </div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">
-                                ${s.bossName ? `首领: <span class="text-rose-300">${s.bossName}</span> · ` : ''}赏金倍率 <span class="text-amber-300 font-sci">${this.formatNumber(s.rewardMult)}x</span>
-                            </div>
-                        </div>
-                        <button onclick="game.selectSector(${s.id})" ${unlocked ? '' : 'disabled'}
-                            class="sci-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${isCurrent ? 'bg-purple-600 text-white' : (unlocked ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer' : 'bg-slate-800/80 text-slate-500')}">
-                            ${isCurrent ? '作战中' : (unlocked ? '跃迁出击' : `需${reqLabel}`)}
-                        </button>
-                    </div>
-                `;
-            }).join('');
+                        `;
+                    }).join('');
+
+                    const newTabsEl = document.getElementById('galaxyTabsBar');
+                    if (newTabsEl) {
+                        if (savedScrollLeft !== null) {
+                            newTabsEl.scrollLeft = savedScrollLeft;
+                        } else {
+                            const activeBtn = newTabsEl.querySelector(`[data-gid="${this.selectedGalaxyTab}"]`);
+                            if (activeBtn) activeBtn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
+                        }
+                    }
             } else if (this.activeTab === 'ranks') {
                 const maxStarPreview = Math.max(5, rank.majorIdx === 9 ? rank.subIdx + 3 : 5);
                 box.innerHTML = BASE_RANKS.map((base, mIdx) => {
@@ -5336,88 +5410,58 @@ game.hasSupreme20Stars = function() {
         this.updateEndlessHud();
     };
 
-    game.renderEndlessSidePanel = function() {
-        const r = this.endlessRun;
-        let panel = document.getElementById('endlessSidePanel');
-        const tabContent = document.getElementById('tabContent') || document.querySelector('#zonePanelEndlessBtn')?.closest('.glass-panel, [class*="overflow-y"]');
-
-        if (!this.abyssMode || !r?.active) {
-            if (panel) panel.remove();
-            if (tabContent) {
-                Array.from(tabContent.children).forEach(el => {
-                    if (el.id !== 'endlessSidePanel') el.style.display = '';
-                });
-            }
-            return;
+    game.showEndlessSummaryModal = function(wave, bestWave, kills, dmEarned) {
+        let modal = document.getElementById('endlessSummaryOverlay');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'endlessSummaryOverlay';
+            modal.className = 'fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4';
+            document.body.appendChild(modal);
         }
-
-        if (tabContent) {
-            Array.from(tabContent.children).forEach(el => {
-                if (el.id !== 'endlessSidePanel') el.style.display = 'none';
-            });
-            if (!panel) {
-                panel = document.createElement('div');
-                panel.id = 'endlessSidePanel';
-                panel.className = 'p-4 space-y-3 bg-gradient-to-b from-rose-950/60 via-slate-900/90 to-slate-950/95 rounded-2xl border border-rose-500/40 shadow-xl';
-                tabContent.prepend(panel);
-            }
-
-            const pct = r.isBoss ? 100 : Math.min(100, Math.round((this.waveKills / Math.max(1, this.waveTarget)) * 100));
-            const nextBossWave = Math.ceil(r.wave / 5) * 5;
-            panel.innerHTML = `
-                <div class="flex items-center justify-between border-b border-rose-500/30 pb-2.5">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xl">${r.enemyIcon}</span>
-                        <div>
-                            <div class="text-sm font-black text-rose-300">∞ 无尽深渊 · 第 ${r.wave} 波</div>
-                            <div class="text-[11px] text-slate-400">${r.enemyName}</div>
-                        </div>
+        modal.innerHTML = `
+            <div class="w-full max-w-md bg-gradient-to-b from-slate-900 via-slate-900/95 to-rose-950/40 border border-rose-500/40 rounded-2xl p-6 shadow-2xl space-y-5 text-slate-100">
+                <div class="text-center space-y-1">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs font-bold">
+                        ∞ ENDLESS ABYSS REPORT
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">
-                        ${r.isBoss ? '首领决战' : `距首领 ${nextBossWave - r.wave} 波`}
-                    </span>
+                    <h3 class="text-xl font-black text-white tracking-wide pt-1">无尽深渊试炼结算</h3>
+                    <p class="text-xs text-slate-400">舰队已安全跃迁撤回主线战区并恢复满状态</p>
                 </div>
 
-                <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60 space-y-1.5">
-                    <div class="flex justify-between text-xs">
-                        <span class="text-slate-300 font-bold">${r.isBoss ? '当前首领状态' : '本波歼灭进度'}</span>
-                        <span class="text-amber-300 font-black">${r.isBoss ? '全力集火中' : `${this.waveKills} / ${this.waveTarget}`}</span>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
+                        <div class="text-[11px] text-slate-400">本次抵达深度</div>
+                        <div class="text-lg font-black text-rose-300 mt-0.5">第 ${wave} 波</div>
                     </div>
-                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-200" style="width:${pct}%"></div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
+                        <div class="text-[11px] text-slate-400">历史最高纪录</div>
+                        <div class="text-lg font-black text-amber-300 mt-0.5">第 ${bestWave} 波</div>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
+                        <div class="text-[11px] text-slate-400">累计击破敌舰</div>
+                        <div class="text-lg font-black text-cyan-300 mt-0.5">${kills} 艘</div>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
+                        <div class="text-[11px] text-slate-400">获得暗物质</div>
+                        <div class="text-lg font-black text-purple-300 mt-0.5">+${dmEarned} 🌌</div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
-                        <div class="text-[10px] text-slate-400">本次击破</div>
-                        <div class="text-sm font-black text-white mt-0.5">${r.kills} 艘</div>
-                    </div>
-                    <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
-                        <div class="text-[10px] text-slate-400">本局暗物质</div>
-                        <div class="text-sm font-black text-purple-300 mt-0.5">+${r.dmEarned} 🌌</div>
-                    </div>
-                    <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
-                        <div class="text-[10px] text-slate-400">历史最高</div>
-                        <div class="text-sm font-black text-amber-300 mt-0.5">第 ${this.state.endlessBestWave || 0} 波</div>
-                    </div>
-                </div>
-
-                <div class="text-[11px] text-rose-200/80 bg-rose-950/40 border border-rose-500/20 rounded-xl px-3 py-2 leading-relaxed">
-                    ⚠️ 深渊法则：每波敌人强化 <span class="text-amber-300 font-bold">+18%</span>，禁止紧急复活，战舰损毁或主动撤离即刻结算。
-                </div>
-
-                <button onclick="game.exitEndlessMode(true)" class="w-full py-2.5 rounded-xl text-xs font-black text-white bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 shadow-lg shadow-rose-950/50 transition">
-                    🚪 主动结算并撤出深渊
+                <button onclick="document.getElementById('endlessSummaryOverlay').classList.add('hidden')" class="w-full py-3 rounded-xl text-sm font-black text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 shadow-lg transition cursor-pointer">
+                    确认并返回主线战区
                 </button>
-            `;
-        }
+            </div>
+        `;
+        modal.classList.remove('hidden');
     };
 
     game.updateEndlessHud = function() {
         const banner = document.getElementById('endlessHudBanner');
         if (banner) banner.classList.add('hidden');
-        this.renderEndlessSidePanel();
+        this.updateHeaderHUD();
+        if (this.activeTab === 'sectors' && typeof this.renderTabContent === 'function') {
+            this.renderTabContent();
+        }
     };
 
     game.startEndlessMode = function() {
@@ -5445,6 +5489,7 @@ game.hasSupreme20Stars = function() {
         this.endlessMode = false;
         this.isRespawning = false;
         this.respawnTimer = 0;
+        this.activeTab = 'sectors';
         this.player.x = 120;
         this.player.y = this.height * 0.5;
         this.player.invulnTimer = 2.0;
@@ -5452,12 +5497,17 @@ game.hasSupreme20Stars = function() {
 
         this.spawnEndlessWave(1);
         this.updateHeaderHUD();
+        if (typeof this.renderTabContent === 'function') this.renderTabContent();
         this.showToast('∞ 已潜入无尽深渊！右侧已切换为深渊实时战况面板！');
     };
 
     game.exitEndlessMode = function(showSummary) {
         const r = this.endlessRun;
         if (!r.active && !this.abyssMode) return;
+        const finalWave = r.wave;
+        const finalKills = r.kills;
+        const finalDm = r.dmEarned;
+
         r.active = false;
         this.abyssMode = false;
         if (r.timer) {
@@ -5466,7 +5516,6 @@ game.hasSupreme20Stars = function() {
         }
         const banner = document.getElementById('endlessHudBanner');
         if (banner) banner.classList.add('hidden');
-        this.renderEndlessSidePanel();
 
         this.bossActive = false;
         this.sectorCleared = false;
@@ -5486,7 +5535,7 @@ game.hasSupreme20Stars = function() {
         this.saveState();
 
         if (showSummary) {
-            alert(`∞ 【无尽深渊试炼结算】\n\n本次抵达：第 ${r.wave} 波（历史最高：第 ${this.state.endlessBestWave || 0} 波）\n累计击破：${r.kills} 艘深渊敌舰\n获得暗物质：+${r.dmEarned} 🌌\n\n战舰已撤回主线战区并恢复满状态！`);
+            this.showEndlessSummaryModal(finalWave, this.state.endlessBestWave || 0, finalKills, finalDm);
         }
     };
   }, 300);
