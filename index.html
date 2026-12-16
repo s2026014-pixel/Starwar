@@ -3073,14 +3073,28 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
             this.showToast(`⚡ LV.${orbStats.lv} 轨道歼灭光束齐射！造成 ${this.formatNumber(totalBurst)} 毁灭伤害！`);
         }
 
-        spawnEnemy(isBoss = false) {
-            const sector = SECTORS[this.state.sectorIdx] || SECTORS[0];
-            const waveScale = 1 + (this.wave - 1) * 0.16;
+    spawnEnemy(isBoss = false) {
+        if (this.abyssMode) {
+            const r = this.endlessRun;
+            const wave = r ? r.wave : 1;
+            const sector120 = SECTORS[SECTORS.length - 1] || SECTORS[0];
+            const baseScale = Math.pow(1.24, 119) * Math.pow(1.18, wave - 1);
             const y = 55 + Math.random() * (this.height - 110);
 
             if (isBoss) {
                 this.bossActive = true;
-                const maxHp = Math.round(900 * sector.hpMult * waveScale);
+                const procBoss = wave === 5
+                    ? { name: '【第120关终焉领主·星核主宰】', hpMult: 5.0 }
+                    : this.generateProceduralBoss(wave);
+                const maxHp = Math.round(900 * baseScale * procBoss.hpMult);
+                if (r) {
+                    r.isBoss = true;
+                    r.enemyIcon = '👑';
+                    r.enemyName = procBoss.name;
+                    r.hp = maxHp;
+                    r.maxHp = maxHp;
+                    this.updateEndlessHud();
+                }
                 this.enemies.push({
                     x: this.width + 65,
                     y: this.height * 0.5,
@@ -3090,13 +3104,65 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                     hp: maxHp,
                     maxHp,
                     isBoss: true,
-                    name: sector.bossName,
+                    name: procBoss.name,
                     color: '#f43f5e',
                     fireTimer: 1.2,
-                    goldReward: Math.round(180 * sector.rewardMult),
-                    xpReward: Math.max(15, Math.round(22 * sector.rewardMult))
+                    goldReward: Math.round(180 * sector120.rewardMult),
+                    xpReward: Math.max(15, Math.round(22 * sector120.rewardMult))
                 });
                 return;
+            }
+
+            const roll = Math.random();
+            let type = 'scout', radius = 14, hpBase = 36, speed = 115 + Math.random() * 45, color = '#fb7185', goldBase = 10, xpBase = 2;
+            if (roll > 0.78) {
+                type = 'destroyer'; radius = 23; hpBase = 125; speed = 65 + Math.random() * 25; color = '#c084fc'; goldBase = 28; xpBase = 5;
+            } else if (roll > 0.48) {
+                type = 'interceptor'; radius = 16; hpBase = 62; speed = 92 + Math.random() * 35; color = '#f97316'; goldBase = 16; xpBase = 3;
+            }
+            const maxHp = Math.round(hpBase * baseScale);
+            this.enemies.push({
+                x: this.width + 35,
+                y,
+                vx: -speed,
+                vy: (Math.random() - 0.5) * 45,
+                radius,
+                hp: maxHp,
+                maxHp,
+                type,
+                isBoss: false,
+                color,
+                fireTimer: 1.0 + Math.random() * 1.4,
+                goldReward: Math.round(goldBase * sector120.rewardMult),
+                xpReward: Math.max(1, Math.round(xpBase * sector120.rewardMult))
+            });
+            return;
+        }
+
+        const sector = SECTORS[this.state.sectorIdx] || SECTORS[0];
+        const waveScale = 1 + (this.wave - 1) * 0.16;
+        const y = 55 + Math.random() * (this.height - 110);
+
+        if (isBoss) {
+            this.bossActive = true;
+            const maxHp = Math.round(900 * sector.hpMult * waveScale);
+            this.enemies.push({
+                x: this.width + 65,
+                y: this.height * 0.5,
+                vx: -48,
+                vy: 58,
+                radius: 44,
+                hp: maxHp,
+                maxHp,
+                isBoss: true,
+                name: sector.bossName,
+                color: '#f43f5e',
+                fireTimer: 1.2,
+                goldReward: Math.round(180 * sector.rewardMult),
+                xpReward: Math.max(15, Math.round(22 * sector.rewardMult))
+            });
+            return;
+        }
             }
 
             const roll = Math.random();
@@ -3182,10 +3248,58 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                 this.checkAutoPromote();
                 this.saveState();
 
-                if (enemy.isBoss) {
+                if (this.abyssMode && this.endlessRun?.active) {
+                    const r = this.endlessRun;
+                    r.kills += 1;
+                    this.state.endlessTotalKills = (this.state.endlessTotalKills || 0) + 1;
+                    if (enemy.isBoss) {
+                        this.bossActive = false;
+                        const clearedWave = r.wave;
+                        if (clearedWave > (this.state.endlessBestWave || 0)) {
+                            this.state.endlessBestWave = clearedWave;
+                        }
+                        const dmGain = Math.max(1, Math.floor(clearedWave / 5));
+                        r.dmEarned += dmGain;
+                        this.state.endlessTotalDm = (this.state.endlessTotalDm || 0) + dmGain;
+                        if ('darkMatter' in this.state) this.state.darkMatter = (this.state.darkMatter || 0) + dmGain;
+                        r.wave += 1;
+                        this.wave = r.wave;
+                        this.waveKills = 0;
+                        this.waveTarget = 8;
+                        r.isBoss = false;
+                        r.enemyIcon = '🚀';
+                        r.enemyName = `深渊第 ${r.wave} 波先锋舰队`;
+                        this.showToast(`🎉 击破第 ${clearedWave} 波深渊首领！获得 +${dmGain} 暗物质，进入第 ${r.wave} 波！`);
+                        this.updateEndlessHud();
+                        this.saveState();
+                    } else if (!this.bossActive) {
+                        this.waveKills += 1;
+                        if (this.waveKills >= this.waveTarget) {
+                            if (r.wave % 5 === 0) {
+                                this.waveKills = 0;
+                                this.enemies = [];
+                                this.spawnEnemy(true);
+                                this.showToast(`⚠️ 第 ${r.wave} 波小怪已肃清！深渊首领降临！`);
+                            } else {
+                                if (r.wave > (this.state.endlessBestWave || 0)) {
+                                    this.state.endlessBestWave = r.wave;
+                                }
+                                r.wave += 1;
+                                this.wave = r.wave;
+                                this.waveKills = 0;
+                                this.waveTarget = 8;
+                                r.isBoss = false;
+                                r.enemyIcon = '🚀';
+                                r.enemyName = `深渊第 ${r.wave} 波先锋舰队`;
+                                this.showToast(`🌊 突破！进入无尽深渊第 ${r.wave} 波！`);
+                                this.updateEndlessHud();
+                            }
+                        }
+                    }
+                } else if (enemy.isBoss) {
                     this.bossActive = false;
                     this.onSectorCleared();
-                    } else if (!this.endlessMode && this.wave <= WAVES_PER_SECTOR && !this.bossActive && !this.sectorCleared) {
+                } else if (!this.endlessMode && this.wave <= WAVES_PER_SECTOR && !this.bossActive && !this.sectorCleared) {
                     this.waveKills += 1;
                     if (this.waveKills >= this.waveTarget) {
                         if (this.wave < WAVES_PER_SECTOR) {
@@ -3686,10 +3800,14 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                 this.sound.playExplosion(true);
                 this.spawnExplosion(this.player.x, this.player.y, '#f43f5e', 32);
 
-                const reviveCost = 1000;
-                if (this.state.gold >= reviveCost) {
-                    // 情况 A：金币充足（≥1000），扣除 1000 金币并在 2.5 秒后原地复活继续当前波次
-                    this.state.gold -= reviveCost;
+                    const reviveCost = 1000;
+                    if (this.abyssMode) {
+                        this.exitEndlessMode(true);
+                        return;
+                    }
+                    if (this.state.gold >= reviveCost) {
+                        // 情况 A：金币充足 (≥1000)，扣除 1000 金币并在 2.5 秒后原地复活继续当前波次
+                        this.state.gold -= reviveCost;
                     this.isRespawning = true;
                     this.respawnTimer = 2.5;
                     this.saveState();
@@ -5203,137 +5321,105 @@ game.hasSupreme20Stars = function() {
     };
 
     game.spawnEndlessWave = function(wave) {
-      const r = this.endlessRun;
-      r.wave = wave;
-      const baseScale = 500000 * Math.pow(1.32, wave - 1);
-
-      if (wave === 5) {
-        // 第 5 波固定降临第 120 关终极 Boss
-        r.isBoss = true;
-        r.enemyIcon = '👑';
-        r.enemyName = '【第120关终焉领主·星核主宰】';
-        r.maxHp = Math.floor(baseScale * 8.0);
-        this.showToast('⚠️ 第 5 波警报！主线第 120 关终极 Boss 降临无尽深渊！');
-      } else if (wave >= 10 && wave % 5 === 0) {
-        // 第 10、15、20... 波自动生成随机词缀 Boss
-        const procBoss = this.generateProceduralBoss(wave);
-        r.isBoss = true;
-        r.enemyIcon = procBoss.icon;
-        r.enemyName = procBoss.name;
-        r.maxHp = Math.floor(baseScale * procBoss.hpMult);
-        this.showToast(`👾 第 ${wave} 波深渊异变！自动生成领主 ${procBoss.name}！`);
-      } else {
-        // 第 1~4, 6~9, 11~14... 波常规深渊舰队
-        r.isBoss = false;
-        r.enemyIcon = '🚀';
-        r.enemyName = `深渊第 ${wave} 波先锋舰队`;
-        r.maxHp = Math.floor(baseScale);
-      }
-
-      r.hp = r.maxHp;
-      this.updateEndlessHud();
+        const r = this.endlessRun;
+        r.wave = wave;
+        r.isBoss = (wave % 5 === 0);
+        r.enemyIcon = r.isBoss ? '👑' : '🚀';
+        r.enemyName = r.isBoss ? `深渊第 ${wave} 波首领战` : `深渊第 ${wave} 波先锋舰队`;
+        this.wave = wave;
+        this.waveKills = 0;
+        this.waveTarget = 8;
+        this.bossActive = false;
+        this.enemies = [];
+        this.projectiles = [];
+        this.spawnEnemy(false);
+        this.spawnEnemy(false);
+        this.updateEndlessHud();
     };
 
     game.updateEndlessHud = function() {
-      const r = this.endlessRun;
-      const iconEl = document.getElementById('endlessHudIcon');
-      const titleEl = document.getElementById('endlessHudTitle');
-      const statusEl = document.getElementById('endlessHudStatus');
-      if (!statusEl) return;
+        const r = this.endlessRun;
+        const iconEl = document.getElementById('endlessHudIcon');
+        const titleEl = document.getElementById('endlessHudTitle');
+        const statusEl = document.getElementById('endlessHudStatus');
+        if (!statusEl) return;
 
-      if (iconEl) iconEl.textContent = r.enemyIcon;
-      if (titleEl) {
-        titleEl.textContent = `第 ${r.wave} 波 · ${r.enemyName}`;
-        titleEl.className = r.isBoss
-          ? 'text-[10px] text-amber-300 font-black truncate'
-          : 'text-[10px] text-rose-300 font-bold truncate';
-      }
-      const pct = Math.max(0, Math.min(100, Math.ceil((r.hp / Math.max(1, r.maxHp)) * 100)));
-      const fmtHp = typeof this.formatNumber === 'function' ? this.formatNumber(r.hp) : Math.ceil(r.hp);
-      statusEl.textContent = `HP ${fmtHp} (${pct}%)`;
+        if (iconEl) iconEl.textContent = r.enemyIcon;
+        if (titleEl) {
+            titleEl.textContent = `第 ${r.wave} 波 · ${r.enemyName}`;
+            titleEl.className = r.isBoss
+                ? 'text-[10px] text-amber-300 font-black truncate'
+                : 'text-[10px] text-rose-300 font-bold truncate';
+        }
+        statusEl.textContent = r.isBoss
+            ? `首领降临中 · 已击破 ${r.kills} 敌舰`
+            : `波次进度 ${this.waveKills}/${this.waveTarget} · 已击破 ${r.kills} 敌舰`;
     };
 
     game.startEndlessMode = function() {
-      ensureEndlessState();
-      if (!this.canEnterEndless()) {
-        this.showToast('🔒 需先肃清全部主线战区（120关）且军衔达到【最高指挥官 20⭐】！');
-        return;
-      }
-      document.getElementById('endlessModalOverlay').classList.add('hidden');
-      if (typeof window.startBattleNow === 'function') {
-        window.startBattleNow();
-      }
-      const r = this.endlessRun;
-      r.active = true;
-      r.kills = 0;
-      r.goldEarned = 0;
-      r.gemEarned = 0;
-      r.dmEarned = 0;
-      this.spawnEndlessWave(1);
-      document.getElementById('endlessHudBanner').classList.remove('hidden');
-      this.showToast('♾️ 已潜入无尽深渊！第 5 波将迎战第 120 关终极 Boss！');
-
-      if (r.timer) clearInterval(r.timer);
-      r.timer = setInterval(() => {
-        if (!r.active) return;
-        const baseDps = typeof this.getTotalDamage === 'function'
-          ? this.getTotalDamage() * 4.0
-          : Math.max(5000, (typeof this.getCombatPower === 'function' ? this.getCombatPower() : 10000) * 0.5);
-        r.hp -= baseDps * 0.25;
-
-        if (r.hp <= 0) {
-          const clearedWave = r.wave;
-          r.kills += 1;
-          this.state.endlessTotalKills = (this.state.endlessTotalKills || 0) + 1;
-
-          const goldDrop = Math.floor(2500 * Math.pow(1.25, clearedWave - 1) * (r.isBoss ? 5 : 1));
-          r.goldEarned += goldDrop;
-          if (typeof this.addGold === 'function') {
-            this.addGold(goldDrop);
-          } else {
-            this.state.gold = (this.state.gold || 0) + goldDrop;
-          }
-
-          if (clearedWave > (this.state.endlessBestWave || 0)) {
-            this.state.endlessBestWave = clearedWave;
-          }
-
-          // 每击破第 5、10、15... 波 Boss 奖励钻石
-          if (clearedWave % 5 === 0) {
-            r.gemEarned += 30;
-            this.state.diamonds = (this.state.diamonds || 0) + 30;
-            this.showToast(`💎 击杀第 ${clearedWave} 波领主 Boss！奖励 +30 钻石！`);
-          }
-
-          // 每击破第 10、20、30... 波自动生成 Boss 额外提炼暗物质结晶
-          if (clearedWave % 10 === 0) {
-            r.dmEarned += 2;
-            this.state.darkMatter = (this.state.darkMatter || 0) + 2;
-            this.state.endlessTotalDm = (this.state.endlessTotalDm || 0) + 2;
-            this.showToast(`💠 征服深渊第 ${clearedWave} 波！提炼 +2 暗物质结晶！`);
-          }
-
-          this.spawnEndlessWave(clearedWave + 1);
-        } else {
-          this.updateEndlessHud();
+        ensureEndlessState();
+        if (!this.canEnterEndless()) {
+            this.showToast('⚠️ 需先肃清全部 120 关战区且晋升至【最高指挥官 20⭐】！');
+            return;
         }
-      }, 250);
+        document.getElementById('endlessModalOverlay').classList.add('hidden');
+        document.getElementById('endlessHudBanner').classList.remove('hidden');
+
+        const r = this.endlessRun;
+        if (r.timer) { clearInterval(r.timer); r.timer = null; }
+        r.active = true;
+        r.wave = 1;
+        r.kills = 0;
+        r.goldEarned = 0;
+        r.gemEarned = 0;
+        r.dmEarned = 0;
+
+        this.abyssMode = true;
+        this.gameStarted = true;
+        this.sectorCleared = false;
+        this.endlessMode = false;
+        this.isRespawning = false;
+        this.respawnTimer = 0;
+        this.player.x = 120;
+        this.player.y = this.height * 0.5;
+        this.player.invulnTimer = 2.0;
+        this.recalculateStats(true);
+
+        this.spawnEndlessWave(1);
+        this.updateHeaderHUD();
+        this.showToast('∞ 已潜入无尽深渊！真画布波次交火开启，战舰损毁即结算退出！');
     };
 
     game.exitEndlessMode = function(showSummary) {
-      const r = this.endlessRun;
-      if (!r.active) return;
-      r.active = false;
-      if (r.timer) {
-        clearInterval(r.timer);
-        r.timer = null;
-      }
-      document.getElementById('endlessHudBanner').classList.add('hidden');
-      if (typeof this.saveGame === 'function') this.saveGame();
-      if (typeof this.updateUI === 'function') this.updateUI();
-      if (showSummary) {
-        alert(`♾️ 【无尽深渊试炼结算】\n\n本次抵达：第 ${r.wave} 波（历史最高：第 ${this.state.endlessBestWave} 波）\n累计击破：${r.kills} 波深渊舰队\n获得钻石：+${r.gemEarned} 💎\n提炼暗物质：+${r.dmEarned} 💠`);
-      }
+        const r = this.endlessRun;
+        if (!r.active && !this.abyssMode) return;
+        r.active = false;
+        this.abyssMode = false;
+        if (r.timer) {
+            clearInterval(r.timer);
+            r.timer = null;
+        }
+        document.getElementById('endlessHudBanner').classList.add('hidden');
+
+        this.bossActive = false;
+        this.sectorCleared = false;
+        this.isRespawning = false;
+        this.respawnTimer = 0;
+        this.wave = 1;
+        this.waveKills = 0;
+        this.waveTarget = 8;
+        this.enemies = [];
+        this.projectiles = [];
+        this.player.x = 120;
+        this.player.y = this.height * 0.5;
+        this.player.invulnTimer = 2.0;
+        this.recalculateStats(true);
+        this.updateHeaderHUD();
+        this.saveState();
+
+        if (showSummary) {
+            alert(`∞ 【无尽深渊试炼结算】\n\n本次抵达：第 ${r.wave} 波（历史最高：第 ${this.state.endlessBestWave || 0} 波）\n累计击破：${r.kills} 艘深渊敌舰\n获得暗物质：+${r.dmEarned} 🌌\n\n战舰已撤回主线战区并恢复满状态！`);
+        }
     };
   }, 300);
 })();
