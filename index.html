@@ -3575,7 +3575,190 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
             this.renderTabContent();
         }
         // ==================== 主循环更新与渲染 ====================
+        update(dt) {
+            this.stars.forEach(s => {
+                s.x -= s.speed * dt;
+                if (s.x < 0) {
+                    s.x = this.width + 5;
+                    s.y = Math.random() * this.height;
+                }
+            });
 
+            if (!this.gameStarted || this.paused || this.sectorCleared) return;
+
+           if (this.state.xp >= RANKS[this.state.rankIdx].xpReq) {
+             this.checkAutoPromote();
+         }
+
+            if (this.player.shield < this.player.maxShield) {
+                this.player.shield = Math.min(this.player.maxShield, this.player.shield + this.stats.shieldRegen * dt);
+            }
+            if (this.player.ultCooldown > 0) {
+                this.player.ultCooldown = Math.max(0, this.player.ultCooldown - dt);
+                document.getElementById('ultStatusText').textContent = this.player.ultCooldown > 0
+                    ? `${this.player.ultCooldown.toFixed(1)}s`
+                    : '就绪';
+            }
+
+            if (this.isRespawning) {
+                this.respawnTimer -= dt;
+                if (this.respawnTimer <= 0) {
+                    this.isRespawning = false;
+                    this.recalculateStats(true);
+                    this.player.invulnTimer = 2.0;
+                    this.showToast('🛡️ 紧急逃生舱维修完毕，战舰重新投入战斗！');
+                }
+                this.updatePlayerBars();
+                return;
+            }
+            if (this.player.invulnTimer > 0) this.player.invulnTimer -= dt;
+
+            const moveSpeed = 320;
+            const padVec = this.pollGamepadInput();
+            if (padVec) {
+                this.player.x += padVec.x * moveSpeed * dt;
+                this.player.y += padVec.y * moveSpeed * dt;
+                this.pointerTarget = null;
+        } else if (this.joystickVec.active) {
+            this.player.x += this.joystickVec.x * moveSpeed * dt;
+            this.player.y += this.joystickVec.y * moveSpeed * dt;
+        } else if (this.autoMode) {
+            let targetX = 140 + Math.sin(performance.now() * 0.0018) * 35;
+            let targetY = this.height * 0.5 + Math.sin(performance.now() * 0.0025) * 110;
+
+            if (this.enemies.length > 0) {
+                let bestEnemy = this.enemies[0];
+                for (const e of this.enemies) {
+                    if (e.x < bestEnemy.x) bestEnemy = e;
+                }
+                targetY = bestEnemy.y;
+            }
+
+            if (this.enemyProjectiles && this.enemyProjectiles.length > 0) {
+                for (const b of this.enemyProjectiles) {
+                    const dx = b.x - this.player.x;
+                    const dy = b.y - this.player.y;
+                    if (dx > -20 && dx < 220 && Math.abs(dy) < 55) {
+                        targetY = dy >= 0 ? this.player.y - 95 : this.player.y + 95;
+                        break;
+                    }
+                }
+            }
+
+            this.player.x += (targetX - this.player.x) * Math.min(1, 8 * dt);
+            this.player.y += (targetY - this.player.y) * Math.min(1, 9 * dt);
+
+            if (this.player.ultCooldown <= 0 && this.enemies.length >= 2 && this.triggerUltimate) {
+                this.triggerUltimate();
+            }
+        } else if (this.pointerTarget) {
+            this.player.x = this.pointerTarget.x;
+            this.player.y = this.pointerTarget.y;
+        }
+
+        this.player.x = Math.max(32, Math.min(this.width * 0.62, this.player.x));
+        this.player.y = Math.max(32, Math.min(this.height - 32, this.player.y));
+            this.player.fireTimer -= dt;
+            let burstGuard = 0;
+            while (this.player.fireTimer <= 0 && burstGuard < 20) {
+                this.player.fireTimer += this.stats.fireInterval;
+                burstGuard++;
+                const count = this.stats.multiShot;
+                const spacing = 9;
+                for (let i = 0; i < count; i++) {
+                    const offsetY = (i - (count - 1) / 2) * spacing;
+                    this.fireProjectile(
+                        this.player.x + this.player.radius + 6,
+                        this.player.y + offsetY,
+                        0,
+                        this.stats.damage,
+                        true,
+                        '#38bdf8',
+                        700,
+                        3.5
+                    );
+                }
+                this.sound.playLaser(560);
+            }
+
+            const nowSec = performance.now() * 0.001;
+            this.allies.forEach((ally, idx) => {
+                const angle = nowSec * 1.4 + ally.angleOffset;
+                const tx = this.player.x + Math.cos(angle) * ally.orbitDist * 0.65;
+                const ty = this.player.y + Math.sin(angle) * ally.orbitDist;
+                ally.x += (tx - ally.x) * 6 * dt;
+                ally.y += (ty - ally.y) * 6 * dt;
+
+                ally.fireTimer -= dt;
+                if (ally.fireTimer <= 0 && this.enemies.length > 0) {
+                    ally.fireTimer = 0.75 + (idx % 3) * 0.12;
+                    const target = this.enemies[0];
+                    const aimAngle = Math.atan2(target.y - ally.y, target.x - ally.x);
+                    this.fireProjectile(ally.x + 8, ally.y, aimAngle, Math.round(ally.def.dps * 0.75), true, ally.def.color, 640, 3);
+                }
+            });
+
+            if ((this.endlessMode || this.wave <= WAVES_PER_SECTOR) && !this.bossActive) {
+                this.spawnTimer -= dt;
+                if (this.spawnTimer <= 0 && this.enemies.length < 10) {
+                    this.spawnEnemy(false);
+                    this.spawnTimer = Math.max(0.55, 1.35 - this.wave * 0.1);
+                }
+            }
+
+            for (let i = this.enemies.length - 1; i >= 0; i--) {
+                const e = this.enemies[i];
+                if (e.isBoss) {
+                    if (e.x > this.width * 0.76) {
+                        e.x += e.vx * dt;
+                    } else {
+                        e.y += e.vy * dt;
+                        if (e.y < 70 || e.y > this.height - 70) e.vy *= -1;
+                    }
+                } else {
+                    e.x += e.vx * dt;
+                    e.y += e.vy * dt;
+                    if (e.y < 35 || e.y > this.height - 35) e.vy *= -1;
+                }
+
+                e.fireTimer -= dt;
+                if (e.fireTimer <= 0 && e.x < this.width - 20) {
+                    if (e.isBoss) {
+                        e.fireTimer = 1.1;
+                        const baseAngle = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+                        [-0.24, 0, 0.24].forEach(spread => {
+                            this.fireProjectile(e.x - e.radius, e.y, baseAngle + spread, Math.round(14 * (SECTORS[this.state.sectorIdx].hpMult * 0.55 + 0.5)), false, '#fb7185', 340, 5);
+                        });
+                    } else {
+                        e.fireTimer = 2.1 + Math.random() * 1.2;
+                        this.fireProjectile(e.x - e.radius, e.y, Math.PI, Math.round(8 * (SECTORS[this.state.sectorIdx].hpMult * 0.45 + 0.6)), false, '#f97316', 310, 3.5);
+                    }
+                }
+
+                if (!e.isBoss && e.x < -50) this.enemies.splice(i, 1);
+            }
+
+            for (let i = this.projectiles.length - 1; i >= 0; i--) {
+                const p = this.projectiles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+
+                if (p.life <= 0 || p.x < -30 || p.x > this.width + 30 || p.y < -30 || p.y > this.height + 30) {
+                    this.projectiles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.isPlayer) {
+                    for (let j = this.enemies.length - 1; j >= 0; j--) {
+                        const e = this.enemies[j];
+                        if (Math.hypot(p.x - e.x, p.y - e.y) < e.radius + p.radius) {
+                            this.projectiles.splice(i, 1);
+                            this.spawnExplosion(p.x, p.y, p.color, 4);
+                            this.damageEnemy(e, p.damage, false);
+                            break;
+                        }
+                    }
                 } else if (this.player.invulnTimer <= 0) {
                     if (Math.hypot(p.x - this.player.x, p.y - this.player.y) < this.player.radius + p.radius) {
                         this.projectiles.splice(i, 1);
