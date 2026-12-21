@@ -5855,9 +5855,11 @@ setInterval(() => {
     btn.innerHTML = `<span class="text-2xl">⚔️</span><span class="text-xs font-bold text-cyan-200">竞技场</span>`;
     endlessBtn.parentNode.insertBefore(btn, endlessBtn.nextSibling);
   }
-}, 1000);
+  }, 1000);
 </script>
-</script>
-</script>
+<button id="pvp-force-btn" onclick="if(window.pvpManager && window.pvpManager.openModal){window.pvpManager.openModal();}else{alert('pvpManager 未加载');}"
+  style="position:fixed; top:16px; right:16px; z-index:99999; padding:10px 16px; background:#ef4444; color:#fff; border:2px solid #fff; border-radius:10px; font-weight:bold; font-size:15px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.5);">
+  ⚔️ 竞技场
+</button>
 </body>
 </html>
