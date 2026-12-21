@@ -3575,190 +3575,7 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
             this.renderTabContent();
         }
         // ==================== 主循环更新与渲染 ====================
-        update(dt) {
-            this.stars.forEach(s => {
-                s.x -= s.speed * dt;
-                if (s.x < 0) {
-                    s.x = this.width + 5;
-                    s.y = Math.random() * this.height;
-                }
-            });
 
-            if (!this.gameStarted || this.paused || this.sectorCleared) return;
-
-           if (this.state.xp >= RANKS[this.state.rankIdx].xpReq) {
-             this.checkAutoPromote();
-         }
-
-            if (this.player.shield < this.player.maxShield) {
-                this.player.shield = Math.min(this.player.maxShield, this.player.shield + this.stats.shieldRegen * dt);
-            }
-            if (this.player.ultCooldown > 0) {
-                this.player.ultCooldown = Math.max(0, this.player.ultCooldown - dt);
-                document.getElementById('ultStatusText').textContent = this.player.ultCooldown > 0
-                    ? `${this.player.ultCooldown.toFixed(1)}s`
-                    : '就绪';
-            }
-
-            if (this.isRespawning) {
-                this.respawnTimer -= dt;
-                if (this.respawnTimer <= 0) {
-                    this.isRespawning = false;
-                    this.recalculateStats(true);
-                    this.player.invulnTimer = 2.0;
-                    this.showToast('🛡️ 紧急逃生舱维修完毕，战舰重新投入战斗！');
-                }
-                this.updatePlayerBars();
-                return;
-            }
-            if (this.player.invulnTimer > 0) this.player.invulnTimer -= dt;
-
-            const moveSpeed = 320;
-            const padVec = this.pollGamepadInput();
-            if (padVec) {
-                this.player.x += padVec.x * moveSpeed * dt;
-                this.player.y += padVec.y * moveSpeed * dt;
-                this.pointerTarget = null;
-        } else if (this.joystickVec.active) {
-            this.player.x += this.joystickVec.x * moveSpeed * dt;
-            this.player.y += this.joystickVec.y * moveSpeed * dt;
-        } else if (this.autoMode) {
-            let targetX = 140 + Math.sin(performance.now() * 0.0018) * 35;
-            let targetY = this.height * 0.5 + Math.sin(performance.now() * 0.0025) * 110;
-
-            if (this.enemies.length > 0) {
-                let bestEnemy = this.enemies[0];
-                for (const e of this.enemies) {
-                    if (e.x < bestEnemy.x) bestEnemy = e;
-                }
-                targetY = bestEnemy.y;
-            }
-
-            if (this.enemyProjectiles && this.enemyProjectiles.length > 0) {
-                for (const b of this.enemyProjectiles) {
-                    const dx = b.x - this.player.x;
-                    const dy = b.y - this.player.y;
-                    if (dx > -20 && dx < 220 && Math.abs(dy) < 55) {
-                        targetY = dy >= 0 ? this.player.y - 95 : this.player.y + 95;
-                        break;
-                    }
-                }
-            }
-
-            this.player.x += (targetX - this.player.x) * Math.min(1, 8 * dt);
-            this.player.y += (targetY - this.player.y) * Math.min(1, 9 * dt);
-
-            if (this.player.ultCooldown <= 0 && this.enemies.length >= 2 && this.triggerUltimate) {
-                this.triggerUltimate();
-            }
-        } else if (this.pointerTarget) {
-            this.player.x = this.pointerTarget.x;
-            this.player.y = this.pointerTarget.y;
-        }
-
-        this.player.x = Math.max(32, Math.min(this.width * 0.62, this.player.x));
-        this.player.y = Math.max(32, Math.min(this.height - 32, this.player.y));
-            this.player.fireTimer -= dt;
-            let burstGuard = 0;
-            while (this.player.fireTimer <= 0 && burstGuard < 20) {
-                this.player.fireTimer += this.stats.fireInterval;
-                burstGuard++;
-                const count = this.stats.multiShot;
-                const spacing = 9;
-                for (let i = 0; i < count; i++) {
-                    const offsetY = (i - (count - 1) / 2) * spacing;
-                    this.fireProjectile(
-                        this.player.x + this.player.radius + 6,
-                        this.player.y + offsetY,
-                        0,
-                        this.stats.damage,
-                        true,
-                        '#38bdf8',
-                        700,
-                        3.5
-                    );
-                }
-                this.sound.playLaser(560);
-            }
-
-            const nowSec = performance.now() * 0.001;
-            this.allies.forEach((ally, idx) => {
-                const angle = nowSec * 1.4 + ally.angleOffset;
-                const tx = this.player.x + Math.cos(angle) * ally.orbitDist * 0.65;
-                const ty = this.player.y + Math.sin(angle) * ally.orbitDist;
-                ally.x += (tx - ally.x) * 6 * dt;
-                ally.y += (ty - ally.y) * 6 * dt;
-
-                ally.fireTimer -= dt;
-                if (ally.fireTimer <= 0 && this.enemies.length > 0) {
-                    ally.fireTimer = 0.75 + (idx % 3) * 0.12;
-                    const target = this.enemies[0];
-                    const aimAngle = Math.atan2(target.y - ally.y, target.x - ally.x);
-                    this.fireProjectile(ally.x + 8, ally.y, aimAngle, Math.round(ally.def.dps * 0.75), true, ally.def.color, 640, 3);
-                }
-            });
-
-            if ((this.endlessMode || this.wave <= WAVES_PER_SECTOR) && !this.bossActive) {
-                this.spawnTimer -= dt;
-                if (this.spawnTimer <= 0 && this.enemies.length < 10) {
-                    this.spawnEnemy(false);
-                    this.spawnTimer = Math.max(0.55, 1.35 - this.wave * 0.1);
-                }
-            }
-
-            for (let i = this.enemies.length - 1; i >= 0; i--) {
-                const e = this.enemies[i];
-                if (e.isBoss) {
-                    if (e.x > this.width * 0.76) {
-                        e.x += e.vx * dt;
-                    } else {
-                        e.y += e.vy * dt;
-                        if (e.y < 70 || e.y > this.height - 70) e.vy *= -1;
-                    }
-                } else {
-                    e.x += e.vx * dt;
-                    e.y += e.vy * dt;
-                    if (e.y < 35 || e.y > this.height - 35) e.vy *= -1;
-                }
-
-                e.fireTimer -= dt;
-                if (e.fireTimer <= 0 && e.x < this.width - 20) {
-                    if (e.isBoss) {
-                        e.fireTimer = 1.1;
-                        const baseAngle = Math.atan2(this.player.y - e.y, this.player.x - e.x);
-                        [-0.24, 0, 0.24].forEach(spread => {
-                            this.fireProjectile(e.x - e.radius, e.y, baseAngle + spread, Math.round(14 * (SECTORS[this.state.sectorIdx].hpMult * 0.55 + 0.5)), false, '#fb7185', 340, 5);
-                        });
-                    } else {
-                        e.fireTimer = 2.1 + Math.random() * 1.2;
-                        this.fireProjectile(e.x - e.radius, e.y, Math.PI, Math.round(8 * (SECTORS[this.state.sectorIdx].hpMult * 0.45 + 0.6)), false, '#f97316', 310, 3.5);
-                    }
-                }
-
-                if (!e.isBoss && e.x < -50) this.enemies.splice(i, 1);
-            }
-
-            for (let i = this.projectiles.length - 1; i >= 0; i--) {
-                const p = this.projectiles[i];
-                p.x += p.vx * dt;
-                p.y += p.vy * dt;
-                p.life -= dt;
-
-                if (p.life <= 0 || p.x < -30 || p.x > this.width + 30 || p.y < -30 || p.y > this.height + 30) {
-                    this.projectiles.splice(i, 1);
-                    continue;
-                }
-
-                if (p.isPlayer) {
-                    for (let j = this.enemies.length - 1; j >= 0; j--) {
-                        const e = this.enemies[j];
-                        if (Math.hypot(p.x - e.x, p.y - e.y) < e.radius + p.radius) {
-                            this.projectiles.splice(i, 1);
-                            this.spawnExplosion(p.x, p.y, p.color, 4);
-                            this.damageEnemy(e, p.damage, false);
-                            break;
-                        }
-                    }
                 } else if (this.player.invulnTimer <= 0) {
                     if (Math.hypot(p.x - this.player.x, p.y - this.player.y) < this.player.radius + p.radius) {
                         this.projectiles.splice(i, 1);
@@ -3982,7 +3799,7 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                 ctx.fill();
             });
             ctx.globalAlpha = 1;
-
+         
             ctx.font = 'bold 12px Orbitron, Inter, sans-serif';
             ctx.textAlign = 'center';
             this.floatingTexts.forEach(ft => {
@@ -3991,6 +3808,7 @@ document.addEventListener('DOMContentLoaded', () => i18nManager.applyToDOM());
                 ctx.fillText(ft.text, ft.x, ft.y);
             });
             ctx.globalAlpha = 1;
+         if (window.pvpManager && window.pvpManager.active) window.pvpManager.tickAndRender(this.ctx, 0.016);
         }
         // ==================== UI 刷新与四栏面板渲染 ====================
         switchTab(tab) {
@@ -5543,6 +5361,319 @@ game.hasSupreme20Stars = function() {
     };
   }, 300);
 })();
+ <!-- 双人竞技场联机弹窗 -->
+<div id="pvpModalOverlay" class="fixed inset-0 z-[998] hidden flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+  <div class="w-full max-w-md bg-gradient-to-b from-slate-900 via-slate-900/95 to-cyan-950/40 border border-cyan-500/40 rounded-2xl p-6 shadow-2xl space-y-5 text-slate-100">
+    <div class="text-center space-y-1">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold">
+        ⚔️ REALTIME PVP ARENA
+      </div>
+      <h3 class="text-xl font-black text-white pt-1">双人联机竞技场</h3>
+      <p class="text-xs text-slate-400">输入相同房间号即可实时匹配对战（零流量落盘）</p>
+    </div>
+
+    <div class="space-y-3">
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">房间号（4位数字或字母）</label>
+        <input id="pvpRoomInput" type="text" maxlength="8" placeholder="例如：8888" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-center font-mono text-lg tracking-widest focus:border-cyan-400 focus:outline-none" />
+      </div>
+      <div id="pvpStatusText" class="text-xs text-center text-amber-300 min-h-[18px]"></div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="pvpManager.createOrJoin(true)" class="py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 cursor-pointer transition">
+        创建房间
+      </button>
+      <button onclick="pvpManager.createOrJoin(false)" class="py-2.5 rounded-xl text-sm font-bold text-white bg-slate-800 border border-cyan-500/40 hover:bg-slate-700 cursor-pointer transition">
+        加入房间
+      </button>
+    </div>
+
+    <button onclick="document.getElementById('pvpModalOverlay').classList.add('hidden')" class="w-full py-2 text-xs text-slate-400 hover:text-white cursor-pointer">
+      取消返回
+    </button>
+  </div>
+</div>
+
+<!-- 竞技场对战 HUD 提示条 -->
+<div id="pvpHudBar" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[900] flex items-center gap-4 px-4 py-2 rounded-full bg-slate-950/90 border border-cyan-500/40 backdrop-blur-md text-xs shadow-lg">
+  <span class="text-cyan-300 font-bold" id="pvpMyName">我方</span>
+  <div class="w-24 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+    <div id="pvpMyHpBar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div>
+  </div>
+  <span class="text-slate-500 font-black">VS</span>
+  <div class="w-24 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+    <div id="pvpEnemyHpBar" class="h-full bg-rose-400 transition-all" style="width:100%"></div>
+  </div>
+  <span class="text-rose-300 font-bold" id="pvpEnemyName">等待对手...</span>
+  <button onclick="pvpManager.leaveRoom(true)" class="ml-2 px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/40 cursor-pointer">退出</button>
+</div>
+
+<script>
+window.pvpManager = {
+  channel: null,
+  roomId: null,
+  active: false,
+  connected: false,
+  myId: 'p_' + Math.random().toString(36).slice(2, 8),
+  syncTimer: null,
+  myHp: 100,
+  myMaxHp: 100,
+  enemy: { x: 0, y: 200, hp: 100, maxHp: 100, name: '对手', alive: false },
+  enemyBullets: [],
+
+  getSupabaseClient() {
+    // 自动兼容常见的 supabase 全局变量名
+    return window.supabaseClient || window.sb || window._supabase || (window.game && window.game.supabase) || null;
+  },
+
+  openModal() {
+    document.getElementById('pvpModalOverlay').classList.remove('hidden');
+    document.getElementById('pvpStatusText').textContent = '';
+  },
+
+  createOrJoin(isHost) {
+    const sb = this.getSupabaseClient();
+    if (!sb) {
+      document.getElementById('pvpStatusText').textContent = '⚠️ 未检测到 Supabase 客户端，请确认已初始化 supabaseClient';
+      return;
+    }
+
+    let room = document.getElementById('pvpRoomInput').value.trim();
+    if (isHost && !room) {
+      room = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('pvpRoomInput').value = room;
+    }
+    if (!room) {
+      document.getElementById('pvpStatusText').textContent = '⚠️ 请输入房间号！';
+      return;
+    }
+
+    this.roomId = room;
+    this.leaveRoom(false);
+
+    document.getElementById('pvpStatusText').textContent = `正在连接房间 ${room} ...`;
+
+    const ch = sb.channel(`starwar-pvp-${room}`, {
+      config: { broadcast: { self: false } }
+    });
+
+    ch.on('broadcast', { event: 'join' }, ({ payload }) => {
+      if (payload.id === this.myId) return;
+      this.enemy.name = payload.name || '对手';
+      this.enemy.alive = true;
+      this.connected = true;
+      this.startBattle();
+      // 回复对方我也在线
+      ch.send({ type: 'broadcast', event: 'ready', payload: { id: this.myId, name: this.getMyName() } });
+    });
+
+    ch.on('broadcast', { event: 'ready' }, ({ payload }) => {
+      if (payload.id === this.myId) return;
+      this.enemy.name = payload.name || '对手';
+      this.enemy.alive = true;
+      this.connected = true;
+      this.startBattle();
+    });
+
+    ch.on('broadcast', { event: 'state' }, ({ payload }) => {
+      if (payload.id === this.myId) return;
+      this.enemy.x = payload.x;
+      this.enemy.y = payload.y;
+      this.enemy.hp = payload.hp;
+      this.enemy.maxHp = payload.maxHp || 100;
+      this.updateHud();
+    });
+
+    ch.on('broadcast', { event: 'fire' }, ({ payload }) => {
+      if (payload.id === this.myId || !window.game) return;
+      const g = window.game;
+      // 镜像生成对手发射的子弹（从右向左飞）
+      this.enemyBullets.push({
+        x: g.width - payload.x,
+        y: payload.y,
+        vx: -Math.abs(payload.vx || 480),
+        dmg: payload.dmg || 8
+      });
+    });
+
+    ch.on('broadcast', { event: 'result' }, ({ payload }) => {
+      if (payload.winnerId === this.myId) {
+        this.finishBattle(true);
+      } else {
+        this.finishBattle(false);
+      }
+    });
+
+    ch.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        document.getElementById('pvpStatusText').textContent = `✅ 已进入房间 ${room}，等待对手加入...`;
+        ch.send({
+          type: 'broadcast',
+          event: 'join',
+          payload: { id: this.myId, name: this.getMyName() }
+        });
+      }
+    });
+
+    this.channel = ch;
+  },
+
+  getMyName() {
+    if (window.game && window.game.state && window.game.state.playerName) return window.game.state.playerName;
+    return '指挥官-' + this.myId.slice(-3);
+  },
+
+  startBattle() {
+    const g = window.game;
+    this.active = true;
+    this.myMaxHp = 100;
+    this.myHp = 100;
+    this.enemy.hp = 100;
+    this.enemy.maxHp = 100;
+    this.enemyBullets = [];
+
+    document.getElementById('pvpModalOverlay').classList.add('hidden');
+    document.getElementById('pvpHudBar').classList.remove('hidden');
+    document.getElementById('pvpMyName').textContent = this.getMyName();
+    document.getElementById('pvpEnemyName').textContent = this.enemy.name;
+    this.updateHud();
+
+    // 暂停主线刷怪，清空场上的 NPC 敌人
+    if (g) {
+      g.enemies = [];
+      g.bossActive = false;
+      g.gameStarted = true;
+      if (typeof g.showToast === 'function') {
+        g.showToast(`⚔️ 联机对战开始！房间号：${this.roomId}`);
+      }
+    }
+
+    // 每 50ms 广播一次自己位置和血量
+    if (this.syncTimer) clearInterval(this.syncTimer);
+    this.syncTimer = setInterval(() => {
+      if (!this.active || !this.channel || !window.game) return;
+      this.channel.send({
+        type: 'broadcast',
+        event: 'state',
+        payload: {
+          id: this.myId,
+          x: Math.round(window.game.player.x),
+          y: Math.round(window.game.player.y),
+          hp: Math.round(this.myHp),
+          maxHp: this.myMaxHp
+        }
+      });
+    }, 50);
+  },
+
+  // 供我方开火时调用（在主循环里或开火函数里调用 pvpManager.sendFire()）
+  sendFire(dmg = 8) {
+    if (!this.active || !this.channel || !window.game) return;
+    this.channel.send({
+      type: 'broadcast',
+      event: 'fire',
+      payload: {
+        id: this.myId,
+        x: Math.round(window.game.player.x + 24),
+        y: Math.round(window.game.player.y),
+        vx: 480,
+        dmg
+      }
+    });
+  },
+
+  // 在游戏主渲染循环里绘制对手战舰与敌方子弹
+  tickAndRender(ctx, dt) {
+    if (!this.active || !window.game) return;
+    const g = window.game;
+
+    // 1. 绘制镜像对手战舰（右侧红色战舰）
+    const ex = g.width - this.enemy.x;
+    const ey = this.enemy.y;
+    ctx.save();
+    ctx.translate(ex, ey);
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath();
+    ctx.moveTo(-22, 0);
+    ctx.lineTo(16, -14);
+    ctx.lineTo(10, 0);
+    ctx.lineTo(16, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(this.enemy.name, 0, -20);
+    ctx.restore();
+
+    // 2. 更新并绘制对手子弹 + 命中检测
+    for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+      const b = this.enemyBullets[i];
+      b.x += b.vx * dt;
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(b.x - 8, b.y - 2, 16, 4);
+
+      // 命中我方战舰
+      const dist = Math.hypot(b.x - g.player.x, b.y - g.player.y);
+      if (dist < 22) {
+        this.enemyBullets.splice(i, 1);
+        this.myHp = Math.max(0, this.myHp - b.dmg);
+        this.updateHud();
+        if (this.myHp <= 0) {
+          this.channel.send({ type: 'broadcast', event: 'result', payload: { winnerId: 'enemy' } });
+          this.finishBattle(false);
+          return;
+        }
+        continue;
+      }
+      if (b.x < -30) this.enemyBullets.splice(i, 1);
+    }
+  },
+
+  updateHud() {
+    document.getElementById('pvpMyHpBar').style.width = `${Math.max(0, (this.myHp / this.myMaxHp) * 100)}%`;
+    document.getElementById('pvpEnemyHpBar').style.width = `${Math.max(0, (this.enemy.hp / this.enemy.maxHp) * 100)}%`;
+  },
+
+  finishBattle(isWin) {
+    this.leaveRoom(false);
+    if (window.game && typeof window.game.showToast === 'function') {
+      window.game.showToast(isWin ? '🏆 竞技场胜利！你击毁了对手战舰！' : '💥 竞技场战败，再接再厉！');
+    } else {
+      alert(isWin ? '🏆 竞技场胜利！' : '💥 竞技场战败！');
+    }
+  },
+
+  leaveRoom(notify) {
+    this.active = false;
+    this.connected = false;
+    if (this.syncTimer) { clearInterval(this.syncTimer); this.syncTimer = null; }
+    if (this.channel) {
+      if (notify) {
+        this.channel.send({ type: 'broadcast', event: 'result', payload: { winnerId: 'enemy' } });
+      }
+      this.channel.unsubscribe();
+      this.channel = null;
+    }
+    this.enemyBullets = [];
+    document.getElementById('pvpHudBar').classList.add('hidden');
+  }
+};
+
+// 自动在界面注入「⚔️ 竞技场」入口按钮（排在「∞ 无尽」按钮旁边）
+setInterval(() => {
+  const endlessBtn = document.getElementById('lobbyEndlessBtn');
+  if (endlessBtn && !document.getElementById('lobbyPvpBtn')) {
+    const btn = document.createElement('button');
+    btn.id = 'lobbyPvpBtn';
+    btn.onclick = () => pvpManager.openModal();
+    btn.className = 'w-20 sm:w-24 h-20 glass-panel hover:bg-cyan-950/45 border border-cyan-500/50 hover:border-cyan-400 rounded-2xl flex flex-col items-center justify-center gap-1 transition cursor-pointer';
+    btn.innerHTML = `<span class="text-2xl">⚔️</span><span class="text-xs font-bold text-cyan-200">竞技场</span>`;
+    endlessBtn.parentNode.insertBefore(btn, endlessBtn.nextSibling);
+  }
+}, 1000);
+</script>
 </script>
 </script>
 </body>
